@@ -35,6 +35,8 @@ struct CombatView: View {
     var body: some View {
         ZStack {
             DungeonBackgroundView(intensity: dungeonIntensity)
+                // A new room eases the canvas once, by a spring with no bounce; under Reduce Motion it just changes.
+                .animation(reduceMotion ? nil : .smooth(duration: 0.8), value: dungeonIntensity)
                 .offset(x: shakeOffset)
 
             content
@@ -105,8 +107,14 @@ struct CombatView: View {
         combat.undoLastDecision(hero: hero, context: modelContext)
     }
 
+    /// How far down the dive is, for the canvas: 0 in the first room to 1 in the last (`LightSource.descent`). A tour
+    /// launch can force it (`-UITestDepth`), because a screenshot cannot play four rooms first.
     private var dungeonIntensity: Double {
-        Double(min(combat.roomNumber - 1, CombatViewModel.totalRoomsPerSession - 1)) / Double(CombatViewModel.totalRoomsPerSession - 1)
+        if let tenths = UITestSupport.forcedDepthTenths {
+            let clamped: Int = min(max(tenths, 0), 10)
+            return Double(clamped) / 10
+        }
+        return LightSource.descent(room: combat.roomNumber, of: CombatViewModel.totalRoomsPerSession)
     }
 
     @ViewBuilder
