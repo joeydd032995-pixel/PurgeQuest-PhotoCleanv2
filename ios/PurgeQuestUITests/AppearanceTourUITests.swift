@@ -425,12 +425,20 @@ final class AppearanceTourUITests: XCTestCase {
     /// Light and Dark. The app is told the combo (`-UITestCombo`, in tenths), because a tour cannot earn one. Best-effort,
     /// and last, like the poses. The video vignette and the Live Photo glow are not shot: they need a video and a Live
     /// Photo in the simulator's library, which the synthetic library does not have.
+    ///
+    /// It also shoots the dive's canvas in its first and last room (`-UITestDepth 0` and `10`), in Light and Dark. They
+    /// live here, not in a test of their own, because `ios.yml` skips this test in the gate job (whose time is tight)
+    /// and runs it only in the tour. The name stays, so that skip line keeps working.
     @MainActor
     func testZComboRim() {
         for mode in ["dark", "light"] {
             for tenths in ["15", "20"] {
                 captureFirstCard(mode, label: "combo x\(tenths)", shotName: "\(mode)-17-combo-\(tenths)",
                                  extra: ["-UITestCombo", tenths])
+            }
+            for (room, tenths) in [("room1", "0"), ("room5", "10")] {
+                captureFirstCard(mode, label: "depth \(room)", shotName: "\(mode)-18-depth-\(room)",
+                                 extra: ["-UITestDepth", tenths])
             }
         }
     }
