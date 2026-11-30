@@ -3,8 +3,9 @@
 //  PurgeQuest
 //
 //  The numbers behind the combat card's depth and commit feel (design:
-//  docs/superpowers/specs/2026-11-27-combat-card-depth-design.md, sections 3 and 4), and the torch every screen
-//  shares (docs/superpowers/specs/2026-11-28-atmosphere-and-light-design.md, section 4). Views render what this
+//  docs/superpowers/specs/2026-11-27-combat-card-depth-design.md, sections 3 and 4), the torch every screen
+//  shares, and how the canvas goes down with a dive's rooms
+//  (docs/superpowers/specs/2026-11-28-atmosphere-and-light-design.md, sections 4 and 5). Views render what this
 //  decides and decide nothing themselves. Foundation only, so the Linux harness checks it.
 //
 
@@ -57,9 +58,6 @@ nonisolated enum LightSource {
     /// How far the torch's pool reaches, in points. It fades linearly to nothing at this distance.
     static let torchReach: Double = 420
 
-    /// How far the shade at the far corner reaches in Light, in points.
-    static let farShadeReach: Double = 520
-
     /// The torch's strength at its centre. Dark: the "Glow" the owner chose on 28 November 2026, a gold light. Light:
     /// a warm wash that must not darken the cream (the dark-brown pool it replaces lowered it by about 12%).
     static func torchAlpha(isDark: Bool) -> Double {
@@ -75,6 +73,88 @@ nonisolated enum LightSource {
     /// The faint rim a flat tile takes from the torch: white on the side the light comes from, black on the far side.
     static let rimHighlightAlpha: Double = 0.16
     static let rimShadeAlpha: Double = 0.16
+
+    // MARK: Depth: the canvas as a dive goes down
+
+    /// How far down a dive is: 0 in its first room, 1 in its last. It is called `descent`, not depth, so it is not
+    /// mistaken for a shadow's `depth`, which is a distance in points. A room before the first, a room past the last
+    /// (a dive that has just ended counts one more) and a dive of one room are all clamped, so a caller never has to.
+    static func descent(room: Int, of totalRooms: Int) -> Double {
+        guard totalRooms > 1 else { return 0 }
+        let lastIndex: Int = totalRooms - 1
+        let index: Int = min(max(room - 1, 0), lastIndex)
+        return Double(index) / Double(lastIndex)
+    }
+
+    /// The share of its strength the torch still has in the last room. It burns low and never goes out.
+    static let torchLeftInTheLastRoom: Double = 0.4
+
+    /// The vignette's strength where it is full, before any descent. Dark shades with black, Light with the palette's
+    /// own faint tint (`vignetteInk`).
+    static func vignetteAlpha(isDark: Bool) -> Double {
+        isDark ? 0.35 : 0.07
+    }
+
+    /// Dark's vignette in the last room: heavier. Light's grows by a third, as far as its text contrast allows.
+    static let deepDarkVignetteAlpha: Double = 0.50
+    static let lightVignetteGrowth: Double = 1.0 / 3.0
+
+    /// The two radii, in points from the screen's centre, between which the vignette fades in: none inside the first,
+    /// full outside the second. In Dark's last room both close in.
+    static let vignetteStartRadius: Double = 260
+    static let vignetteEndRadius: Double = 720
+    static let deepVignetteStartRadius: Double = 200
+    static let deepVignetteEndRadius: Double = 600
+
+    /// What the vignette is drawn in: black in Dark, the palette's faint tint in Light.
+    static func vignetteInk(isDark: Bool, neutrals: ThemeNeutrals) -> ThemeRGB {
+        isDark ? ThemeRGB(red: 0, green: 0, blue: 0) : neutrals.lightVignetteTint
+    }
+
+    /// What the canvas draws at a descent. Descent 0 is the canvas every screen outside a dive has. The torch burns lower
+    /// and the vignette darkens with every room, and in Dark it closes in. Light's vignette keeps its reach: its dimmest
+    /// text has only a little contrast to spare at the corners.
+    static func look(descent: Double, isDark: Bool) -> CanvasLook {
+        let t: Double = min(max(descent, 0), 1)
+        let torchKept: Double = 1 - (1 - torchLeftInTheLastRoom) * t
+        let torch: Double = torchAlpha(isDark: isDark) * torchKept
+        let base: Double = vignetteAlpha(isDark: isDark)
+        if isDark {
+            let darkAlpha: Double = mix(base, deepDarkVignetteAlpha, t)
+            let darkStart: Double = mix(vignetteStartRadius, deepVignetteStartRadius, t)
+            let darkEnd: Double = mix(vignetteEndRadius, deepVignetteEndRadius, t)
+            return CanvasLook(torchAlpha: torch, vignetteAlpha: darkAlpha, vignetteStart: darkStart, vignetteEnd: darkEnd)
+        }
+        let growth: Double = 1 + lightVignetteGrowth * t
+        let lightAlpha: Double = base * growth
+        return CanvasLook(torchAlpha: torch, vignetteAlpha: lightAlpha,
+                          vignetteStart: vignetteStartRadius, vignetteEnd: vignetteEndRadius)
+    }
+
+    private static func mix(_ from: Double, _ to: Double, _ t: Double) -> Double {
+        from + (to - from) * t
+    }
+}
+
+/// What the canvas draws at one descent: the torch's strength and the vignette's strength and reach. Views draw it
+/// and decide nothing.
+nonisolated struct CanvasLook: Equatable {
+    /// The torch's strength at its centre.
+    let torchAlpha: Double
+    /// The vignette's strength where it is full.
+    let vignetteAlpha: Double
+    /// The radii, in points from the screen's centre, where the vignette begins and where it is full.
+    let vignetteStart: Double
+    let vignetteEnd: Double
+
+    /// The vignette's strength `radius` points from the screen's centre: none inside `vignetteStart`, full outside
+    /// `vignetteEnd`, a straight ramp between, as the canvas's radial gradient draws it.
+    func vignetteStrength(atRadius radius: Double) -> Double {
+        let span: Double = vignetteEnd - vignetteStart
+        guard span > 0 else { return radius >= vignetteEnd ? vignetteAlpha : 0 }
+        let along: Double = min(max((radius - vignetteStart) / span, 0), 1)
+        return vignetteAlpha * along
+    }
 }
 
 /// What a drag looks like: how far toward Delete or Keep, how the card tilts and lifts, whether the commit line has
