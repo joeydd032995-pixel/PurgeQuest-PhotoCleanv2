@@ -42,7 +42,9 @@ falls along the light.
 11. **One torch.** Every lit surface takes its light from `LightSource`: the canvas's gold torch (top edge,
     30% across), a panel's sheen from the lit corner, shadows offset along the light
     (`LightSource.shadowOffset`), and `.litEdge(cornerRadius:)` on flat tiles. Do not hand-roll a sheen or a
-    shadow offset.
+    shadow offset. In a dive the canvas goes down with the rooms (`LightSource.look`): the torch burns lower
+    and the vignette darkens, eased once when the room changes. Text on the canvas keeps 4.5:1 at every depth,
+    the far corner included.
 
 ## Seeing a change
 
