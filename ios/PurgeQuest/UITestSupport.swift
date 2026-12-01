@@ -15,6 +15,7 @@
 //    -UITestCardPose <L|R><points>  draw the front card mid-drag, e.g. L125 (toward Delete) or R55 (toward Keep)
 //    -UITestFamily <skin>   force a family skin (dragons, undead, relics, behemoths, phantoms, glitch) onto the front card
 //    -UITestNoSkins         turn every family skin off, for comparison shots
+//    -UITestDepth <tenths>  force the dive canvas's descent, 0 (the first room) to 10 (the last), e.g. 10
 //
 
 import Foundation
@@ -96,6 +97,17 @@ enum UITestSupport {
     static var forcedComboTenths: Int? {
         #if DEBUG
         guard isTour, let raw = UserDefaults.standard.string(forKey: "UITestCombo") else { return nil }
+        return Int(raw)
+        #else
+        return nil
+        #endif
+    }
+
+    /// The descent a tour launch forces onto the dive's canvas, from `-UITestDepth 10` (tenths: 0 is the first room, 10 the
+    /// last), or nil. A tour cannot play four rooms before the screenshot.
+    static var forcedDepthTenths: Int? {
+        #if DEBUG
+        guard isTour, let raw = UserDefaults.standard.string(forKey: "UITestDepth") else { return nil }
         return Int(raw)
         #else
         return nil

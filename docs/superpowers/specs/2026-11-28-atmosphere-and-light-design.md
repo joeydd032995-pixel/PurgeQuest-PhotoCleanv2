@@ -1,6 +1,6 @@
 # Atmosphere and light (design)
 
-**Status:** Part 1 (one torch) was approved by the owner on 28 November 2026 and is in implementation. Part 2 (depth and environments) is designed next, section by section, and is not approved yet. Nothing merges without the owner's explicit ask.
+**Status:** Part 1 (one torch) was approved on 28 November 2026 and merged in #50. Part 2a (depth, rooms 1 to 5, section 5.1) was approved on 30 November 2026 and is in implementation; it also corrects one element of Part 1 (section 5.2). Part 2b (environments and motes, section 5.3) is designed next, section by section, and is not approved yet. Nothing merges without the owner's explicit ask.
 
 **Source:** the owner's "Deep-dive UI/UX specification" of 27 November 2026, section 2 ("Atmosphere & Environmental Polish"), the second of its seven workstreams. The first, the combat card, is built and merged (#46 to #49). This document designs the second only; the other five each get their own design.
 
@@ -31,7 +31,7 @@ Elsewhere the light does not agree with itself. The combat card's frame already 
 
 Approach A, the shape the combat card used: a pure, Foundation-only model decides every number and thin views draw them. Part 1 grows `LightSource` (`Models/CardFX.swift`, already in the Linux harness). Part 2 adds an `Atmosphere` model beside it. The alternatives were rejected: a dive-only overlay with the torch left in the canvas (the numbers would live in two places, and the overlay cannot dim a torch it does not own), and logic inside the views (nothing to unit-test, and every calibration is a view edit).
 
-The canvas is drawn in 16 places in 15 files, `BarScrims` included. `BarScrims` redraws `DungeonBackgroundView` masked to the screen's top and bottom, so anything the canvas draws, the scrims match for free.
+The canvas is drawn in 16 places in 15 files, `BarScrims` included. `BarScrims` redraws `DungeonBackgroundView` masked to the screen's top and bottom, so anything the canvas draws, the scrims match for free. Part 2a makes it 15 places in 14 files: `RoomSummaryView` drew its own canvas over the dive's, which would have snapped back to full strength between rooms, so the dive now has one canvas.
 
 ## 4. Part 1: one torch (approved 28 November 2026)
 
@@ -40,7 +40,7 @@ The canvas is drawn in 16 places in 15 files, `BarScrims` included. `BarScrims` 
 - **Position and reach.** `LightSource.torchX` = 0.30, a share of the screen's width, on the top edge; left of centre, so light travels right, as the card's does. `LightSource.torchReach` = 420 pt, fading linearly to nothing, as today's pool does.
 - **Colour and strength.** Dark: `ThemePalette.Gold.plateStops[2]` (`#DCBB6A`, the brand's mid-plate gold, `Color.goldFill`) at 0.08. Light: `ThemePalette.Gold.bevel` (`#FFF3C9`) at 0.14, a warm wash that does not darken. Its luminance lands within 0.8% of the canvas's, where the pool it replaces was about 12% darker. Both are existing tokens (rule 9), and `LightSource.torchColor(isDark:)` and `torchAlpha(isDark:)` are the one source for the canvas and the tests. The Light numbers are first values, to be set from the tour.
 - **Where.** `DungeonBackgroundView` replaces its dark-brown pool. Its `intensity` parameter stays unused until Part 2.
-- **Light only: the far corner.** The existing `canvasVignette` tint, radially from the bottom-trailing corner, 0 to `LightSource.farShadeReach` = 520 pt, so the side away from the torch shades a little deeper. Dark keeps the vignette it has.
+- **Light only: the far corner (removed in Part 2a).** PR 1 shaded the bottom trailing corner with the vignette's tint at 7%, radially, 0 to `farShadeReach` = 520 pt, so the side away from the torch shaded a little deeper. It took the dimmest text to 4.2:1 at the far corner of the largest iPhone, under the 4.5:1 floor. Section 5.2 has the measurement and the fix.
 
 ### 4.2 What responds
 
@@ -57,7 +57,7 @@ Only shared primitives, so about eight code files and no sweep.
 ### 4.3 Invariants
 
 1. **No motion in Part 1.** Rule 8 is untouched.
-2. **Text stays readable on the lit canvas.** Measured at the torch's brightest point on `canvasTop`, the lowest contrast in all four looks is 5.3:1 (the dimmest text colour in Verdigris, both appearances, and in Classic Light). Classic Dark's is 5.9:1. The floor is 4.5:1, and a test pins it.
+2. **Text stays readable on the lit canvas.** Measured at the torch's brightest point on `canvasTop`, the lowest contrast in all four looks is 5.3:1 (the dimmest text colour in Verdigris, both appearances, and in Classic Light). Classic Dark's is 5.9:1. The floor is 4.5:1, and a test pins it. That measurement covered the torch only. The far corner was not measured, and section 5.2 shows it fell below the floor; Part 2a's test covers the corner too.
 3. **Nothing touches a photo.** The canvas is behind everything, and every layer keeps `allowsHitTesting(false)`.
 4. **The combat card is unchanged.** It already follows the light.
 
@@ -65,15 +65,49 @@ Only shared primitives, so about eight code files and no sweep.
 
 The vignette in Dark, any screen's layout, elevation levels and materials (workstream 7), the card, and gameplay.
 
-## 5. Part 2: depth and environments (to be designed and approved next)
+## 5. Part 2: depth and environments
+
+### 5.1 Depth, rooms 1 to 5 (Part 2a, approved 30 November 2026)
+
+`dungeonIntensity` already ran 0 to 1 across the five rooms in `CombatView`, and the canvas ignored it. Now the canvas goes down with the rooms. In the code the number is `descent` (0 in the first room, 1 in the last), so it is not mistaken for a shadow's `depth`, which is a distance in points. A deeper room has a denser vignette and a cooler light; with D9, cooler means a weaker gold torch.
+
+| | Room 1 (descent 0) | Room 5 (descent 1) |
+|---|---|---|
+| Torch strength | Dark 8%, Light 14% | 40% of that: Dark 3.2%, Light 5.6% |
+| Dark vignette (black) | 35%, fading in from 260 pt to 720 pt out from the centre | 50%, from 200 pt to 600 pt: heavier and closing in |
+| Light vignette (the palette's tint) | 7% | 9.3% (a third stronger), same radii |
+
+Rooms 2 to 4 are straight lines between them, at descent 0.25, 0.5 and 0.75. `LightSource.look(descent:isDark:)` returns the numbers as a `CanvasLook`; `DungeonBackgroundView` draws them and decides nothing.
+
+- **Every other screen is room 1's canvas.** Descent defaults to 0, so the 14 other canvases do not change (apart from section 5.2).
+- **The change is eased once, by a spring.** When the room changes, `CombatView` animates the descent with `.smooth(duration: 0.8)` (a spring with no bounce). That is rule 8 as written: a value changed. Under Reduce Motion it changes at once. Nothing loops or drifts.
+- **One canvas for the whole dive.** `RoomSummaryView` no longer draws its own, so the summary between rooms shows the room's canvas and the next room eases from it.
+- **After the last room.** A dive that has ended counts a sixth room; the canvas holds the last room's look.
+- **What it looks like**, in 8-bit levels on a 402 x 874 pt screen. Classic Dark: the torch's centre goes from 31, 29, 22 to 18, 18, 15 (13 levels) and the corners get 5 to 10 levels darker. Verdigris Dark: 21, 25, 17 to 10, 14, 10. Light is faint by construction: its torch and corners change by 2 to 3 levels, because its dimmest text clears the 4.5:1 floor at the far corner by only 0.1 to 0.3 (section 5.2).
+- **Tour hook.** `-UITestDepth <tenths>` (0 to 10) forces the canvas's descent, as `-UITestCombo` forces the combo.
+
+### 5.2 A correction to Part 1: the Light far shade is removed
+
+While setting Part 2a's numbers I measured text contrast at the far corner of the largest iPhone (440 x 956 pt), which Part 1's check had not covered: it measured the torch's peak only. With the formulas the code uses, the dimmest of the three text tiers there measures:
+
+| Light, bottom trailing corner | Classic | Verdigris |
+|---|---|---|
+| The canvas before Part 1 (vignette only) | 4.77:1 | 4.73:1 |
+| PR 1's canvas (vignette and the far shade at 7%) | 4.29:1 | 4.21:1 |
+| Part 2a, room 1 and room 5 (vignette only) | 4.77 and 4.67 | 4.73 and 4.62 |
+
+The floor is 4.5:1 (`ThemePalette` promises it for all three tiers on the canvas), so the far shade is removed. Any shade strong enough to see used up the margin: the corner can take about 2.5% at the last room, which is under 4 levels and invisible. The torch's wash and the panels' corner sheen carry Light's direction. A test now measures the corner at every descent in all four looks.
+
+Real text rarely sits on that pixel, but the floor is a documented rule, and a corner is where a scrolling screen's last line can end up. Keeping a visible far shade would need darker dimmest text in Light: a palette change that touches every screen, and the owner's call. It is not made here.
+
+### 5.3 Environments and motes (Part 2b, to be designed and approved next)
 
 What the owner's spec asks, and what is already settled:
 
-- **Depth, rooms 1 to 5.** `dungeonIntensity` already runs 0 to 1 across the five rooms in `CombatView` and is ignored by the canvas. A deeper room has a denser vignette and a cooler light. With D9, cooler means a weaker gold torch. The mock the owner saw with the Glow choice had room 5 keep 40% of room 1's torch with the vignette closing in; those numbers are a proposal to confirm, not a decision.
 - **Environments.** The four named in the spec, Blur, Screenshots and Clutter, Large Video and Storage, and Old and Archive, match `RoomBucket` (`blur`, `screenshots`, `largeVideo`, `old`) one to one. The auto-chosen `DungeonTheme` has seven values and none for blur. Proposed: the player's focus decides, and the auto theme decides when no focus is set (`clutterCatacombs`, `vaultOfExcess`, `archiveDepths` map onto the same three). The other themes get depth only. Each is light and weight only: Blur a neutral haze and a softer vignette, Clutter a ragged vignette edge, Large Video a heavier vignette, Archive a stronger torch and dust.
 - **Motes.** An optional, very faint layer: embers (gold) in later rooms, dust (neutral) for Archive, a small fixed count, stopped under Reduce Motion and Low Power Mode, where they become a still sprinkle. This needs the one narrow amendment to rule 8, recorded by that sub-project (D7).
 - **Reduce Motion.** The torch, vignette and haze are static, so they stay under Reduce Motion. Only the motes move, so only they are gated.
-- **Testing hooks.** The tour needs launch flags to start at a given room and environment, as `-UITestCombo` did for the combo rim.
+- **Testing hooks.** Part 2a adds `-UITestDepth`. This part needs one more flag, for the environment, as `-UITestCombo` did for the combo rim.
 
 ## 6. Testing and verification
 
@@ -85,15 +119,23 @@ What the owner's spec asks, and what is already settled:
 4. Text contrast at the torch's brightest point is at least 4.5:1 for all three text colours in all four looks.
 5. The rim stays faint: both rim alphas are above 0 and at most 0.3, so it can never become a frame.
 
-**The tour.** Every screen in Light and Dark already shoots the canvas and the panels, so the existing tour shows Part 1 with no new test. The owner judges from it.
+Part 2a adds five to the same suite (473 to 478 in the harness):
+
+6. Descent 0 is the canvas every other screen has: the look equals the torch and vignette numbers above, and the vignette's ink is black in Dark and the palette's tint in Light.
+7. At every step from descent 0 to 1 the torch is weaker and the vignette darker; in Dark the vignette also closes in, and in Light its radii do not move.
+8. The last room keeps 40% of the torch (a deliberate pin, as with Glow), and the vignette reaches 50% in Dark and 9.3% in Light.
+9. Rooms 1 to 5 map to 0, 0.25, 0.5, 0.75 and 1. A room before the first, a room past the last and a dive of one room all clamp.
+10. Text keeps 4.5:1 at the torch's peak and at the far corner of a 440 x 956 pt screen, at five descents, in all four looks. This is the test that would have caught the far shade.
+
+**The tour.** Every screen in Light and Dark already shoots the canvas and the panels, so the existing tour shows Part 1 with no new test. The owner judges from it. Part 2a adds four launches to `testZComboRim`, a screenshot-only test the gate job already skips: room 1 and room 5 of a dive (`-UITestDepth 0` and `10`) in Light and Dark, shot as `*-18-depth-room1` and `*-18-depth-room5`. They run in the tour workflow only (it has no skip list), so the gate job's thin headroom is untouched. The test keeps its name, because renaming it would mean editing the skip list in `ios.yml`.
 
 **Not verifiable in the authoring container, and not claimed.** There is no Swift toolchain here, so CI is the first compile. A device pass is the owner's: whether a faint radial gradient bands on an OLED screen, and Reduce Transparency, Increase Contrast and Dynamic Type.
 
 ## 7. Rollout and doc amendments
 
-**Two PRs.** PR 1 (this part): one torch, on every screen. PR 2: depth and environments in the dive, once Part 2 is approved.
+**Three PRs.** PR 1 (merged, #50): one torch, on every screen. PR 2a: depth, rooms 1 to 5 in the dive, and the far-shade correction. PR 2b: environments and motes, once section 5.3 is approved.
 
-**Amendments, kept narrow (D7).** `DESIGN_SYSTEM.md` gets a sentence in its Direction paragraph and a new rule 11, "One torch"; no existing rule is relaxed. `UI_ASSESSMENT.md` records D9 and D10. PR 2 will amend rule 8 for the motes, and nothing else.
+**Amendments, kept narrow (D7).** `DESIGN_SYSTEM.md` got a sentence in its Direction paragraph and a new rule 11, "One torch"; no existing rule is relaxed. `UI_ASSESSMENT.md` records D9 and D10. PR 2a adds one sentence to rule 11 (the canvas goes down with the rooms) and leaves rule 8 alone: easing a changed value is what it says. PR 2b will amend rule 8 for the motes, and nothing else.
 
 ## 8. Not in this design
 
@@ -107,3 +149,5 @@ The hero companion and celebrations, the dashboard, sound and haptics, onboardin
 | The Light wash is too faint to read as a torch (a warm cast of about 6 blue levels at its centre) | The numbers are first values; set them from the tour |
 | The sheen and shadow change is too small to see (an 0.8 pt shadow shift) | The corner sheen and `litEdge` carry the direction; the shadow offset is for consistency |
 | Scope creep into workstream 7 (elevation and material) | Only light direction changes here; no level, radius, fill or border changes |
+| Light's depth is too faint to see (2 to 3 levels) | By construction: the dimmest Light text has 0.1 to 0.3 of contrast to spare at the corner. Say so, and offer the palette change in section 5.2 rather than break the floor |
+| The canvas does not ease between rooms (a view that conforms to `Animatable` should, but the tour shows end states only) | The end states are tested and shot; the easing is a device pass for the owner. If it snaps, the room still shows the right canvas |

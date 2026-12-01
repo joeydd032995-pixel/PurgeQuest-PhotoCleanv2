@@ -47,7 +47,7 @@ private struct ThemeColors {
     let textSecondary: Color
     let textTertiary: Color
     let onAccent: Color
-    let vignette: Color
+    let vignetteInk: Color
 
     init(_ neutrals: ThemeNeutrals) {
         canvas = Color(neutrals.canvas)
@@ -59,12 +59,11 @@ private struct ThemeColors {
         textSecondary = Color(neutrals.textSecondary)
         textTertiary = Color(neutrals.textTertiary)
         onAccent = Color(neutrals.onAccent)
-        let lightTint = neutrals.lightVignetteTint
-        vignette = Color(uiColor: UIColor { traits in
-            traits.userInterfaceStyle == .dark
-                ? UIColor(white: 0, alpha: 0.35)
-                : UIColor(lightTint, alpha: 0.07)
-        })
+        // The vignette's ink, opaque. How strong it is and how far it reaches belong to `LightSource.look`.
+        vignetteInk = Color(ThemePair(
+            light: LightSource.vignetteInk(isDark: false, neutrals: neutrals),
+            dark: LightSource.vignetteInk(isDark: true, neutrals: neutrals)
+        ))
     }
 
     static let classic = ThemeColors(ThemePalette.classic)
@@ -101,8 +100,9 @@ extension Color {
     /// Ink for text/icons on an accent fill (dark on bright dark-mode accents, cream on deep light-mode ones).
     static var onAccent: Color          { ThemeColors.current.onAccent }
 
-    /// Edge shading for the canvas: deep shadow in Dark, a faint tint in Light.
-    static var canvasVignette: Color    { ThemeColors.current.vignette }
+    /// The ink of the canvas's edge shading: black in Dark, a faint palette tint in Light. Opaque: how strong it is
+    /// comes from `LightSource.look`.
+    static var canvasVignetteInk: Color { ThemeColors.current.vignetteInk }
 
     // Accents (gamified zones only): shared by every palette.
     static let questAmber        = Color(ThemePalette.amber)           // treasure gold

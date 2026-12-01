@@ -52,7 +52,6 @@ import Foundation
         #expect(LightSource.torchX > 0 && LightSource.torchX < 0.5)
         #expect(LightSource.direction.x > 0, "left of centre, so the light travels right, as the card's does")
         #expect(LightSource.torchReach > 0)
-        #expect(LightSource.farShadeReach > 0)
     }
 
     @Test func theDarkTorchIsTheGlowTheOwnerChose() {
@@ -90,6 +89,94 @@ import Foundation
     @Test func theRimIsFaintAndNeverAFrame() {
         #expect(LightSource.rimHighlightAlpha > 0 && LightSource.rimHighlightAlpha <= 0.3)
         #expect(LightSource.rimShadeAlpha > 0 && LightSource.rimShadeAlpha <= 0.3)
+    }
+
+    // MARK: Depth
+
+    @Test func theFirstRoomIsTheCanvasEveryOtherScreenHas() {
+        for isDark in [true, false] {
+            let first = LightSource.look(descent: 0, isDark: isDark)
+            #expect(first.torchAlpha == LightSource.torchAlpha(isDark: isDark), "dark: \(isDark)")
+            #expect(first.vignetteAlpha == LightSource.vignetteAlpha(isDark: isDark), "dark: \(isDark)")
+            #expect(first.vignetteStart == 260 && first.vignetteEnd == 720, "dark: \(isDark)")
+        }
+        #expect(close(LightSource.vignetteAlpha(isDark: true), 0.35), "Dark shades with black at 35%")
+        #expect(close(LightSource.vignetteAlpha(isDark: false), 0.07), "Light shades with its tint at 7%")
+        for theme in ColorTheme.allCases {
+            let n = ThemePalette.neutrals(for: theme)
+            #expect(LightSource.vignetteInk(isDark: true, neutrals: n) == ThemeRGB(red: 0, green: 0, blue: 0), "\(theme)")
+            #expect(LightSource.vignetteInk(isDark: false, neutrals: n) == n.lightVignetteTint, "\(theme)")
+        }
+    }
+
+    @Test func aDeeperRoomHasAWeakerTorchAndADarkerEdge() {
+        for isDark in [true, false] {
+            var previous = LightSource.look(descent: 0, isDark: isDark)
+            for step in 1...4 {
+                let descent: Double = Double(step) / 4
+                let now = LightSource.look(descent: descent, isDark: isDark)
+                #expect(now.torchAlpha < previous.torchAlpha, "the torch burns lower with every room, dark: \(isDark)")
+                #expect(now.vignetteAlpha > previous.vignetteAlpha, "the edge darkens with every room, dark: \(isDark)")
+                if isDark {
+                    #expect(now.vignetteStart < previous.vignetteStart, "and closes in")
+                    #expect(now.vignetteEnd < previous.vignetteEnd, "and closes in")
+                } else {
+                    #expect(now.vignetteStart == previous.vignetteStart, "Light's vignette keeps its reach")
+                    #expect(now.vignetteEnd == previous.vignetteEnd, "Light's vignette keeps its reach")
+                }
+                previous = now
+            }
+        }
+    }
+
+    @Test func theLastRoomKeepsFortyPercentOfTheTorch() {
+        for isDark in [true, false] {
+            let last = LightSource.look(descent: 1, isDark: isDark)
+            let expected: Double = LightSource.torchAlpha(isDark: isDark) * 0.4
+            #expect(close(last.torchAlpha, expected), "a dive burns low and never goes dark, dark: \(isDark)")
+        }
+        let darkest = LightSource.look(descent: 1, isDark: true)
+        #expect(close(darkest.vignetteAlpha, 0.50), "Dark's vignette in the last room")
+        let palest = LightSource.look(descent: 1, isDark: false)
+        let lightLast: Double = 0.07 * 4 / 3
+        #expect(close(palest.vignetteAlpha, lightLast), "Light's vignette is a third stronger in the last room")
+    }
+
+    @Test func roomsMapToDescentAndEveryInputIsClamped() {
+        let expected: [Double] = [0, 0.25, 0.5, 0.75, 1]
+        for (index, want) in expected.enumerated() {
+            #expect(close(LightSource.descent(room: index + 1, of: 5), want), "room \(index + 1) of 5")
+        }
+        #expect(LightSource.descent(room: 0, of: 5) == 0, "before the first room")
+        #expect(LightSource.descent(room: 6, of: 5) == 1, "a dive that has just ended counts a sixth room")
+        #expect(LightSource.descent(room: 3, of: 1) == 0, "a dive of one room has no depth")
+        #expect(LightSource.look(descent: -2, isDark: true) == LightSource.look(descent: 0, isDark: true))
+        #expect(LightSource.look(descent: 9, isDark: false) == LightSource.look(descent: 1, isDark: false))
+    }
+
+    @Test func textStaysReadableAtEveryDescentAtTheTorchAndTheFarCorner() {
+        // 440 x 956 pt is the biggest iPhone. Its far corner is where a phone's vignette is strongest, and a scrolling
+        // screen's last line can end up there. Part 1's check measured the torch only, and missed that corner.
+        let corner: Double = (220.0 * 220.0 + 478.0 * 478.0).squareRoot()
+        for theme in ColorTheme.allCases {
+            let n = ThemePalette.neutrals(for: theme)
+            for isDark in [true, false] {
+                let canvas = n.canvas.resolved(isDark: isDark)
+                let canvasTop = n.canvasTop.resolved(isDark: isDark)
+                let ink = LightSource.vignetteInk(isDark: isDark, neutrals: n)
+                for step in 0...4 {
+                    let descent: Double = Double(step) / 4
+                    let look = LightSource.look(descent: descent, isDark: isDark)
+                    let edge = ink.over(canvas, alpha: look.vignetteStrength(atRadius: corner))
+                    let lit = LightSource.torchColor(isDark: isDark).over(canvasTop, alpha: look.torchAlpha)
+                    for text in [n.textPrimary, n.textSecondary, n.textTertiary] {
+                        let color = text.resolved(isDark: isDark)
+                        #expect(color.contrast(with: edge) >= 4.5, "\(theme), dark: \(isDark), descent \(descent), far corner")
+                        #expect(color.contrast(with: lit) >= 4.5, "\(theme), dark: \(isDark), descent \(descent), torch peak")
+                    }
+                }
+            }
+        }
     }
 
     // MARK: Progress and arming

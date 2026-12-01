@@ -19,6 +19,8 @@ struct RoomSummaryView: View {
     private var keptCount: Int { combat.pendingDecisions.count - combat.markedCount }
     private var isLastRoom: Bool { combat.progress.room >= combat.progress.totalRooms }
 
+    /// No canvas of its own: the dive's, behind this view, is at the room's depth. A second one drew room 1's canvas over
+    /// it, and the torch snapped back to full strength between rooms.
     var body: some View {
         ScrollView {
             VStack(spacing: 16) {
@@ -31,7 +33,6 @@ struct RoomSummaryView: View {
             .padding(.top, 8)
             .padding(.bottom, 16)
         }
-        .background(DungeonBackgroundView())
         // The commit is pinned: on a 20-item room it used to sit about a screen and a third down the page.
         .safeAreaInset(edge: .bottom, spacing: 0) { commitBar }
     }
