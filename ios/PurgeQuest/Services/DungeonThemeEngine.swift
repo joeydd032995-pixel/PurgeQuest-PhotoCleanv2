@@ -103,6 +103,28 @@ enum DungeonTheme: String, CaseIterable, Codable, Sendable {
     }
 }
 
+extension DungeonTheme {
+    /// The canvas environment this theme asks for when the player named no focus (design spec, section 5.3). Three themes
+    /// mirror a kind of clutter; the rest keep depth only.
+    var environment: DiveEnvironment {
+        switch self {
+        case .clutterCatacombs: return .clutter
+        case .vaultOfExcess:    return .largeVideo
+        case .archiveDepths:    return .archive
+        case .wildGallery, .dragonsHoard, .phantomTheater, .glitchAbyss: return .plain
+        }
+    }
+}
+
+extension DiveEnvironment {
+    /// The player's focus decides; with none, the dungeon theme may. Main actor, like the theme it reads.
+    @MainActor
+    static func resolve(focus: RoomBucket?, theme: DungeonTheme) -> DiveEnvironment {
+        if let focus { return DiveEnvironment(focus: focus) }
+        return theme.environment
+    }
+}
+
 enum DungeonThemeEngine {
 
     /// Share thresholds. Order is priority: the most actionable signal wins.
