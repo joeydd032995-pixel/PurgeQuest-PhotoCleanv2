@@ -34,7 +34,7 @@ struct CombatView: View {
 
     var body: some View {
         ZStack {
-            DungeonBackgroundView(intensity: dungeonIntensity)
+            DungeonBackgroundView(intensity: dungeonIntensity, environment: diveEnvironment)
                 // A new room eases the canvas once, by a spring with no bounce; under Reduce Motion it just changes.
                 .animation(reduceMotion ? nil : .smooth(duration: 0.8), value: dungeonIntensity)
                 .offset(x: shakeOffset)
@@ -115,6 +115,14 @@ struct CombatView: View {
             return Double(clamped) / 10
         }
         return LightSource.descent(room: combat.roomNumber, of: CombatViewModel.totalRoomsPerSession)
+    }
+
+    /// What the dive is clearing, for the canvas: the player's focus decides, and with none the dungeon theme may
+    /// (`DiveEnvironment.resolve`). A tour launch can force it (`-UITestEnv`), because it cannot know which theme its
+    /// synthetic library earns.
+    private var diveEnvironment: DiveEnvironment {
+        if let forced = UITestSupport.forcedEnvironment { return forced }
+        return DiveEnvironment.resolve(focus: appState.diveFocus, theme: combat.theme)
     }
 
     @ViewBuilder

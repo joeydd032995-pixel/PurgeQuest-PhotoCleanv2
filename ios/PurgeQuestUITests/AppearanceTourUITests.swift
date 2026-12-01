@@ -429,6 +429,9 @@ final class AppearanceTourUITests: XCTestCase {
     /// It also shoots the dive's canvas in its first and last room (`-UITestDepth 0` and `10`), in Light and Dark. They
     /// live here, not in a test of their own, because `ios.yml` skips this test in the gate job (whose time is tight)
     /// and runs it only in the tour. The name stays, so that skip line keeps working.
+    ///
+    /// And the four environments (`-UITestEnv`) at the dive's last room, in Dark only: Light's environments change by a few
+    /// levels at most.
     @MainActor
     func testZComboRim() {
         for mode in ["dark", "light"] {
@@ -439,6 +442,10 @@ final class AppearanceTourUITests: XCTestCase {
             for (room, tenths) in [("room1", "0"), ("room5", "10")] {
                 captureFirstCard(mode, label: "depth \(room)", shotName: "\(mode)-18-depth-\(room)",
                                  extra: ["-UITestDepth", tenths])
+            }
+            for name in ["blur", "clutter", "video", "archive"] where mode == "dark" {
+                captureFirstCard(mode, label: "environment \(name)", shotName: "\(mode)-19-env-\(name)",
+                                 extra: ["-UITestEnv", name, "-UITestDepth", "10"])
             }
         }
     }
