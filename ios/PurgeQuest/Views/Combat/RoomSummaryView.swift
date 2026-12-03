@@ -66,8 +66,8 @@ struct RoomSummaryView: View {
 
     private var lootSummary: some View {
         HStack(spacing: 10) {
-            StatTile(icon: "internaldrive.fill", label: "To move", value: ByteCountFormatter.string(fromByteCount: combat.pendingDeleteByteTotal, countStyle: .file), tint: .videoSapphire)
-            StatTile(icon: "arrow.up.forward", label: "XP", value: "+\(estimatedXP)", tint: .questAmber)
+            StatTile(icon: "internaldrive.fill", label: "To move", value: ByteCountFormatter.string(fromByteCount: combat.pendingDeleteByteTotal, countStyle: .file), tint: .ice)
+            StatTile(icon: "arrow.up.forward", label: "XP", value: "+\(estimatedXP)", tint: .brass)
             StatTile(icon: "diamond.fill", label: "Gems", value: "+\(estimatedGems)", tint: .gemEmerald)
         }
     }
@@ -176,7 +176,7 @@ struct RoomSummaryView: View {
             }
         }
         .padding(12)
-        .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1)))
+        .background(DungeonPanelBackground())
     }
 
     /// The pinned bar. One destructive button that says how many and where, then a quiet way to keep the
@@ -197,10 +197,10 @@ struct RoomSummaryView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(Color.combatCrimson)
+                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.combatCrimsonDeep))
+                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.combatCrimson, lineWidth: 1))
+                    .litEdge(cornerRadius: 12)
                     .foregroundStyle(.white)
-                    .clipShape(RoundedRectangle(cornerRadius: 12))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.combatCrimsonDeep, lineWidth: 1))
                 }
                 .disabled(combat.phase == .purging)
                 .accessibilityHint("Photos asks you to confirm. You can restore them for 30 days.")
@@ -254,42 +254,46 @@ private struct DecisionTile: View {
                     .clipShape(RoundedRectangle(cornerRadius: 8))
                     .overlay(
                         RoundedRectangle(cornerRadius: 8)
-                            .stroke(decision.willDelete ? Color.combatCrimson : Color.dungeonAsh, lineWidth: 2)
+                            .stroke(decision.willDelete ? Color.ember : Color.dungeonAsh, lineWidth: 2)
                     )
                 if decision.item.kind == .video {
                     VStack {
                         HStack {
                             Image(systemName: "play.fill")
-                                .font(.caption2.weight(.bold))
+                                .font(.pqMeta.weight(.bold))
                                 .padding(4)
-                                .background(Circle().fill(.black.opacity(0.6)))
-                                .foregroundStyle(.white)
+                                .background(Circle().fill(Color.glassFill))
+                                .foregroundStyle(Color.onGlass)
                             Spacer()
                         }
                         Spacer()
                         HStack {
                             Spacer()
                             Text(decision.item.formattedDuration)
-                                .font(.caption2.monospacedDigit().weight(.bold))
+                                .font(.pqMeta.monospacedDigit().weight(.bold))
                                 .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(RoundedRectangle(cornerRadius: 4).fill(.black.opacity(0.7)))
-                                .foregroundStyle(.white)
+                                .background(Capsule().fill(Color.glassFill))
+                                .foregroundStyle(Color.onGlass)
                         }
                     }
                     .padding(6)
                 }
                 if !decision.willDelete {
-                    RoundedRectangle(cornerRadius: 8).fill(Color.gemEmerald.opacity(0.35))
+                    RoundedRectangle(cornerRadius: 8).fill(Color.patina.opacity(0.35))
+                    // A chip of glass under the glyph. A glyph drawn in its own veil's color measured 1.1:1 to 3.9:1
+                    // over a mid-grey or white photo; on the glass it is 6.3:1 or better over any photo.
                     Image(systemName: "shield.fill")
-                        .font(.title)
-                        .foregroundStyle(.gemEmerald)
+                        .font(.title3)
+                        .foregroundStyle(Color.patinaOnGlass)
+                        .padding(8)
+                        .background(Circle().fill(Color.glassFill))
                 } else {
                     VStack(spacing: 3) {
                         Spacer()
                         Image(systemName: "trash.fill")
                             .font(.caption.weight(.bold))
                             .padding(4)
-                            .background(Circle().fill(Color.combatCrimson))
+                            .background(Circle().fill(Color.combatCrimsonDeep))
                             .foregroundStyle(.white)
                     }
                 }

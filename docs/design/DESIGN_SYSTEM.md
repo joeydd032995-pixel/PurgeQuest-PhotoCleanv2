@@ -27,7 +27,9 @@ falls along the light.
    screen). Continuous corners.
 5. **One progress bar**: `DungeonProgressBar`. Not `ProgressView`.
 6. **Numbers are the reward.** Bold, monospaced digits, larger than their label. Labels are small
-   capitals in `.dungeonCaption`; explanations are `.caption2` in the secondary text color.
+   capitals in `.dungeonCaption`; explanations are `.pqMeta` (Dynamic Type `.caption`, 12 pt) in the secondary
+   text color. New text is never set below 12 pt, so `.caption2` (11 pt) is not used; existing `.caption2` sites
+   move to `.pqMeta` when their screen is next touched. *(Amended 3 December 2026; it said `.caption2`.)*
 7. **Wording that says what is measured stays.** The storage ledger's titles and captions separate
    an estimate from a measurement; restyle them, never shorten them.
 8. **Motion is a spring when a value changes.** Nothing loops, drifts or pulses on its own, with two
@@ -37,7 +39,12 @@ falls along the light.
    feedback on the card (tilt, lift, a detent, a pull) follows the finger and is not ambient. A family's hue
    may appear on the combat card's frame and edge layer, never on a chip, a control or the photo.
 9. **No new hues.** Use the tokens in `Color+Theme.swift`. No neon, pastel or purple. White and
-   black appear only at low opacity, as sheen and shadow.
+   black appear only at low opacity, as sheen and shadow. The one exception is solid white ink on the deep
+   fills `combatCrimsonDeep` and `gemEmeraldDeep` (7.2:1 or better), as on the combat Delete and Keep buttons
+   and the Room Summary commit button. The four role colors are `brass` (reward, focus, selected outline),
+   `ember` (destruction, loss), `patina` (keep, success, measured results) and `ice` (information, pending;
+   gems once D4 lands). They are the amber, crimson, emerald and sapphire families retuned to clear 4.5:1 in
+   all four looks, not new hues, and each carries one meaning. *(Amended 3 December 2026.)*
 10. **Check all four looks**: Light and Dark, Classic and Verdigris.
 11. **One torch.** Every lit surface takes its light from `LightSource`: the canvas's gold torch (top edge,
     30% across), a panel's sheen from the lit corner, shadows offset along the light

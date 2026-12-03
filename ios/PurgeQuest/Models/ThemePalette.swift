@@ -170,6 +170,26 @@ nonisolated enum ThemePalette {
     static let coral = ThemePair(light: 0xA8452C, dark: ThemeRGB(hex: 0xE0785C))
     static let rose = ThemePair(light: 0xA8353F, dark: ThemeRGB(hex: 0xDE7074))
 
+    // MARK: Role colors (UI_ASSESSMENT 7.3)
+
+    // Four colors with one meaning each. They are the amber, crimson, emerald and sapphire families retuned so every
+    // one clears 4.5:1 as text on the canvas, the surface and the raised surface in all four looks, and on its own 16%
+    // tint (ThemePaletteTests). The Dark values are the ones the glass strip prints (`Glass.brass`, `Glass.patina`).
+
+    /// Reward, focus, selected outline.
+    static let brass = ThemePair(light: 0x7A5508, dark: ThemeRGB(hex: 0xE6B84A))
+    /// Destruction and loss.
+    static let ember = ThemePair(light: 0xA2392A, dark: ThemeRGB(hex: 0xF28F7A))
+    /// Keep, success, measured results.
+    static let patina = ThemePair(light: 0x10634E, dark: ThemeRGB(hex: 0x5ED0A8))
+    /// Information and pending (gems too, once D4 lands).
+    static let ice = ThemePair(light: 0x275F83, dark: ThemeRGB(hex: 0x86BEE0))
+
+    /// The four role colors, for tests and documentation.
+    static let roleColors: [(name: String, pair: ThemePair)] = [
+        ("brass", brass), ("ember", ember), ("patina", patina), ("ice", ice)
+    ]
+
     /// Wordmark and display titles: deep bronze on cream, bright gold on dark.
     static let goldTitle = ThemePair(light: 0x6B4E1C, dark: amber.dark)
 
@@ -223,9 +243,12 @@ nonisolated enum ThemePalette {
 
     // MARK: Reference lists (used by tests and documentation)
 
-    /// Accents that appear as text or icons on canvas/surface in the app.
-    static let textAccents: [(name: String, pair: ThemePair)] = [
-        ("amber", amber), ("crimson", crimson), ("emerald", emerald), ("jade", jade),
-        ("sapphire", sapphire), ("indigo", indigo), ("coral", coral), ("rose", rose)
-    ]
+    /// Accents that appear as text or icons on canvas/surface in the app, and the four role colors.
+    static let textAccents: [(name: String, pair: ThemePair)] = {
+        let families: [(name: String, pair: ThemePair)] = [
+            ("amber", amber), ("crimson", crimson), ("emerald", emerald), ("jade", jade),
+            ("sapphire", sapphire), ("indigo", indigo), ("coral", coral), ("rose", rose)
+        ]
+        return families + roleColors
+    }()
 }
