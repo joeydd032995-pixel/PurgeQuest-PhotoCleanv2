@@ -13,7 +13,11 @@ permissions:
 jobs:
   unit-tests:
     runs-on: macos-latest
-    timeout-minutes: 45
+    # 60, not 45: with the two onboarding screens' shots and the sample-card shots (sub-plan 1.5c) the tour alone takes
+    # about 24 minutes (about 21 before them) and the job reached its 45 minute cap while starting the gating onboarding
+    # reset test below, which was cancelled
+    # (run 47438437030: "The job has exceeded the maximum execution time of 45m0s").
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
