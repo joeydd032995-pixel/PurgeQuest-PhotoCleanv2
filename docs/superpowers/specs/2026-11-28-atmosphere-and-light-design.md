@@ -1,6 +1,6 @@
 # Atmosphere and light (design)
 
-**Status:** Part 1 (one torch) was approved on 28 November 2026 and merged in #50. Part 2a (depth, rooms 1 to 5, section 5.1) was approved on 30 November 2026 and merged in #51; it also corrected one element of Part 1 (section 5.2). Part 2b (environments, section 5.3) was approved on 1 December 2026 and is in implementation. Part 2c (motes, section 5.4) is designed next and is not approved yet. Nothing merges without the owner's explicit ask.
+**Status:** Part 1 (one torch) was approved on 28 November 2026 and merged in #50. Part 2a (depth, rooms 1 to 5, section 5.1) was approved on 30 November 2026 and merged in #51; it also corrected one element of Part 1 (section 5.2). Part 2b (environments, section 5.3) was approved on 1 December 2026 and merged in #52. Part 2c (motes, section 5.4) was not built: on 4 December 2026 the owner asked to keep the aesthetic minimal, as it is now (D11). That closes the workstream. Nothing merges without the owner's explicit ask.
 
 **Source:** the owner's "Deep-dive UI/UX specification" of 27 November 2026, section 2 ("Atmosphere & Environmental Polish"), the second of its seven workstreams. The first, the combat card, is built and merged (#46 to #49). This document designs the second only; the other five each get their own design.
 
@@ -8,8 +8,9 @@
 
 | # | Decision | Chosen | Date |
 |---|---|---|---|
-| D9 | May an environment tint the canvas? The spec asks for "cooler" deeper rooms, a "necrotic" clutter edge and "warmer, dustier" archive light | **No tint: light and weight only.** An environment changes the torch's strength (warm or cool), the vignette's size and edge, a neutral haze (Blur) and motes (Archive, and later rooms). Rule 9 and the family-hue rule stand. Rule 8 gets one narrow exception, for the motes (section 5) | 28 Nov 2026 |
+| D9 | May an environment tint the canvas? The spec asks for "cooler" deeper rooms, a "necrotic" clutter edge and "warmer, dustier" archive light | **No tint: light and weight only.** An environment changes the torch's strength (warm or cool), the vignette's size and edge, a neutral haze (Blur) and motes (Archive, and later rooms). Rule 9 and the family-hue rule stand. Rule 8 gets one narrow exception, for the motes (section 5). *D11 later declined the motes, so rule 8 is unchanged.* | 28 Nov 2026 |
 | D10 | How strong is the torch at the canvas's top left in Dark | **Glow**: the brand's mid-plate gold at 8% at its centre. The brightest point lifts about 14 levels of 255 over the unlit canvas | 28 Nov 2026 |
+| D11 | Motes (Part 2c): gold embers in later rooms, neutral dust for Archive | **None: keep the aesthetic minimal, as it is now.** No motes, so no PR 2c and no change to rule 8. Depth (Part 2a) and the four environments (Part 2b) stay as merged | 4 Dec 2026 |
 
 D7 and D8 (`docs/design/UI_ASSESSMENT.md`) still govern: the owner's spec supersedes the older rules, amended narrowly and only where a sub-project uses it; effects are procedural SwiftUI, with no new art, no Metal and no new dependencies.
 
@@ -116,15 +117,15 @@ A dive can be dressed for what it is clearing. The four environments in the owne
 
 Light gets only what lightens or leaves its corner alone (section 5.2). A heavier or ragged edge would take its dimmest text under the 4.5:1 floor, so it is skipped there.
 - **How it is drawn.** `LightSource.look(descent:isDark:environment:)` adds a haze strength and a ragged-edge flag to `CanvasLook`. `DungeonBackgroundView` draws the haze between the torch and the vignette, and the discs (`LightSource.raggedBlobs`, one `Canvas`) over the vignette. Nothing moves, so Reduce Motion changes nothing.
-- **Tests and the tour.** The text-contrast test now covers every environment at five descents in all four looks, stacking the haze, the torch and the vignette at the torch's point and at the far corner. Its lowest is 4.62:1 (Verdigris Light, the far corner). Blur's haze keeps Verdigris Dark at 4.85:1 at the torch's peak; a haze of 8% would not. `-UITestEnv <blur|clutter|video|archive>` forces the environment, and four launches (one per environment, Dark, last room) join `testZComboRim`, which the gate job skips: about 3 minutes more on a tour that took 58 of its 70.
+- **Tests and the tour.** The text-contrast test now covers every environment at five descents in all four looks, stacking the haze, the torch and the vignette at the torch's point and at the far corner. Its lowest is 4.62:1 (Verdigris Light, the far corner). Blur's haze keeps Verdigris Dark at 4.85:1 at the torch's peak; a haze of 8% would not. `-UITestEnv <blur|clutter|video|archive>` forces the environment, and four launches (one per environment, Dark, last room) join `testZComboRim`, which the gate job skips: estimated at about 3 minutes more on a tour that took 58 of its 70. Measured on #52, the tour job took 63 and 66 minutes of its 70 (the estimate was low), so a new shot needs the cap raised in `ui-snapshots.yml`, which is the owner's call.
 
-### 5.4 Motes (Part 2c, to be designed and approved next)
+### 5.4 Motes (Part 2c, not built: declined 4 December 2026)
 
-What the owner's spec asks, and what is already settled:
+The owner's spec asks for an optional, very faint layer of motes: gold embers in later rooms and neutral dust for Archive, a small fixed count. On 4 December 2026, with depth and the environments built and the tour's screenshots in hand, the owner asked to keep the aesthetic minimal, as it is now (D11). That is read as a decision against motes, with these consequences:
 
-- **Motes.** An optional, very faint layer: embers (gold) in later rooms, dust (neutral) for Archive, a small fixed count, stopped under Reduce Motion and Low Power Mode, where they become a still sprinkle. This needs the one narrow amendment to rule 8, recorded by that sub-project (D7).
-- **Reduce Motion.** The torch, vignette, haze and ragged edge are static, so they stay under Reduce Motion. Only the motes move, so only they are gated.
-- **Testing hooks.** Part 2a added `-UITestDepth` and Part 2b adds `-UITestEnv`; the motes reuse both.
+- **Not built.** No motes, no PR 2c, and no third exception to rule 8, which keeps the card's family edge layer and the video preview's breath. In a dive the canvas holds still: the torch, the depth look and an environment's light and weight, eased once when the room changes.
+- **Kept as merged.** Depth (section 5.1) and the four environments (section 5.3) stay as they are, Clutter's ragged edge and Archive's stronger torch included. They are faint by construction (the 4.5:1 floor, section 5.2), and in Light they change almost nothing.
+- **If it is ever reopened.** What had been settled: embers and dust only, a small fixed count, drawn in the canvas and never over text; stopped under Reduce Motion and Low Power Mode, where they become a still sprinkle (`FXGate`); `-UITestDepth` and `-UITestEnv` reused for the tour. It would need its own narrow amendment to rule 8 (D7) and, because the tour took 66 of its 70 minutes on #52, a higher cap.
 
 ## 6. Testing and verification
 
@@ -161,13 +162,13 @@ Three more run in the app's unit tests, because `DungeonTheme` imports SwiftUI a
 
 ## 7. Rollout and doc amendments
 
-**Four PRs.** PR 1 (merged, #50): one torch, on every screen. PR 2a (merged, #51): depth, rooms 1 to 5 in the dive, and the far-shade correction. PR 2b: environments. PR 2c: motes, once section 5.4 is approved. Motes get their own PR so that the one amendment to rule 8 is a separate, small decision.
+**Three PRs.** PR 1 (merged, #50): one torch, on every screen. PR 2a (merged, #51): depth, rooms 1 to 5 in the dive, and the far-shade correction. PR 2b (merged, #52): environments. A fourth, PR 2c (motes), was planned as its own PR so that the one amendment to rule 8 would be a separate, small decision. It was not built (D11), and a docs-only PR closed the workstream.
 
-**Amendments, kept narrow (D7).** `DESIGN_SYSTEM.md` got a sentence in its Direction paragraph and a new rule 11, "One torch"; no existing rule is relaxed. `UI_ASSESSMENT.md` records D9 and D10. PR 2a adds one sentence to rule 11 (the canvas goes down with the rooms) and leaves rule 8 alone: easing a changed value is what it says. PR 2b adds a sentence to rule 11 (environments) and leaves rule 8 alone. PR 2c will amend rule 8 for the motes, and nothing else.
+**Amendments, kept narrow (D7).** `DESIGN_SYSTEM.md` got a sentence in its Direction paragraph and a new rule 11, "One torch"; no existing rule is relaxed. `UI_ASSESSMENT.md` records D9, D10 and D11. PR 2a adds one sentence to rule 11 (the canvas goes down with the rooms) and leaves rule 8 alone: easing a changed value is what it says. PR 2b adds a sentence to rule 11 (environments) and leaves rule 8 alone. Rule 8 is not amended, because there are no motes (D11). The close-out adds a clause to rule 11 saying so and records D11 in `UI_ASSESSMENT.md`.
 
 ## 8. Not in this design
 
-The hero companion and celebrations, the dashboard, sound and haptics, onboarding, the share card, the elevation, typography and material systems, any tint from a theme or family colour (D9), a flickering torch, and Metal.
+The hero companion and celebrations, the dashboard, sound and haptics, onboarding, the share card, the elevation, typography and material systems, any tint from a theme or family colour (D9), motes (D11), a flickering torch, and Metal.
 
 ## 9. Risks
 
