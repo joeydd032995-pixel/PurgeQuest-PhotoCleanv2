@@ -52,11 +52,22 @@ nonisolated enum FirstRunFlow {
         }
     }
 
+    /// The words on the quiet control a player the app cannot help yet is offered (sub-plan 1.5c).
+    static let sampleControlTitle = "Try three sample cards"
+
+    /// Whether the permission screen offers the sample cards: when access is off and the player cannot be sent
+    /// into a dive of their own library. A new install that has not been asked is asked first; it is not offered
+    /// samples before it has had the chance to say yes.
+    static func offersSamples(on step: Step, access: PhotoAccess) -> Bool {
+        step == .permission && (access == .denied || access == .restricted)
+    }
+
     /// The controls the player presses, in order, from the first screen to the first card, when the library is in
     /// the state `access` at the start. A system prompt is the system's own button and is not listed.
     ///
     /// The three of them for a new install are "Continue", "Allow photo access" and "Enter the Dungeon"; the
-    /// system's "Allow Full Access" sits between the second and the third.
+    /// system's "Allow Full Access" sits between the second and the third. A player who has said no gets a card in
+    /// two: "Continue" and the sample cards. (Their own photos come once access is on, from the same screen.)
     static func appTapsToFirstRoom(startingWith access: PhotoAccess) -> [String] {
         var taps: [String] = []
         if let title = plate(on: .promise, access: access).title { taps.append(title) }
@@ -64,6 +75,7 @@ nonisolated enum FirstRunFlow {
         // Once the prompt is answered with access, the permission screen's plate is the way in.
         let after: PhotoAccess = access == .notAsked ? .full : access
         if let title = plate(on: .permission, access: after).title { taps.append(title) }
+        if offersSamples(on: .permission, access: after) { taps.append(sampleControlTitle) }
         return taps
     }
 }

@@ -1,6 +1,6 @@
 # Phase 1.5 expanded: Onboarding rebuild, in three PRs (plan only)
 
-**Status:** plan, written 3 December 2026 and checked again against `main` at `530bd36` (PR #53 merged) on 4 December. **1.5a is merged (PR #54, with owner decisions B and C). 1.5b is built in the PR that carries this edit; see "1.5a as built" and "1.5b as built" below for where each differs from the task text. 1.5c is still an outline.** The owner answered decisions B and C on 4 December; the rest of section 3 is built on the defaults there, and any of them can be overturned in review. It expands sub-plan 1.5 of `2026-11-14-phase-1-clarity.md` (slice A). 1.1 and 1.2 are built and merged, so 1.5's one dependency (the first-card coach mark from 1.2) is in `main`.
+**Status:** plan, written 3 December 2026 and checked again against `main` at `530bd36` (PR #53 merged) on 4 December. **1.5a is merged (PR #54, with owner decisions B and C). 1.5b and 1.5c are built in the PR that carries this edit; see "1.5a as built", "1.5b as built" and "1.5c as built" below for where each differs from the task text.** The owner answered decisions B and C on 4 December; the rest of section 3 is built on the defaults there, and any of them can be overturned in review. It expands sub-plan 1.5 of `2026-11-14-phase-1-clarity.md` (slice A). 1.1 and 1.2 are built and merged, so 1.5's one dependency (the first-card coach mark from 1.2) is in `main`.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -453,6 +453,17 @@ The master plan's own rule is that code is written against the tree as it stands
 4. After the third card, the permission screen returns. Reset and a denial later both behave as built.
 
 1.5c is the only part of 1.5 that touches the dive's core. If the owner prefers, it can slip to after slice A without blocking 1.0: a denied player already has Open Settings.
+
+### 1.5c as built
+
+The outline above said 1.5c would touch the dive's core. It does not, and this is the one place the build departs from the outline on purpose.
+
+1. **A small view of its own, not the dive.** `SampleRoomView` deals the three cards on the same `SwipeMediaCard`, edge arrows and first-card coach mark the dive uses, but it has no `CombatViewModel`, no database context, no hero and no photo-library code. The outline's three guards (no `SparedMediaRecord`, no `deleteAssets`, no payment) are met by absence instead of by three checks in a shared path. `SampleCardsTests.theSampleRoomHasNoWayToRecordPayOrDeleteAnything` reads the view's source (comments stripped) and fails if any of `SwiftData`, `ModelContext`, `SparedMediaRecord`, `DeletedMediaRecord`, `deleteAssets`, `PhotoLibraryService`, `Photos`, `CombatViewModel`, `Hero`, gems, XP or `FetchDescriptor` appears in it. A choice, by swipe or by the Delete and Keep buttons, only moves to the next card.
+2. **No `FirstRoomSource`, no `bootstrapSamples`.** Both belonged to the dive-core design. What is pure is `SampleCards` (the three cards: id, picture name, monster, size, intended verdict, caption, `isSample(id:)`) and `FirstRunFlow.offersSamples`, which says when the permission screen offers them: access is `.denied` or `.restricted`. A new install that has not been asked yet is asked first and is not offered samples before it can say yes.
+3. **Where it sits.** On the permission screen, a quiet "Try three sample cards" control under the gold plate's own control (Open Settings), so the page still shows one plate. It opens a full-screen cover; "Back to photo access" or the close button returns to the permission screen, which updates by itself when access is granted.
+4. **Three taps for a denied player is two.** `FirstRunFlow.appTapsToFirstRoom(startingWith: .denied)` is `["Continue", "Try three sample cards"]`, pinned in `OnboardingTapCountTests`. Their own photos still come from the same screen once access is on.
+5. **The pictures** are drawn by `tools/ci/make_sample_cards.py` (a blurred landscape the player deletes, a screenshot of a list the player deletes, a sharp landscape the player keeps), committed under `Assets.xcassets/SampleCards`. The `assets` job runs the script with `--check`, which compares pixels (not file bytes) and the catalog's `Contents.json`, so a changed script cannot leave stale pictures behind. `docs/CREDITS.md` records "made for the app by script".
+6. **Tests.** Pure, in the harness: `SampleCardsTests` (five) and the two denied-path tests in `OnboardingTapCountTests`. UI: `OnboardingResetUITests.testADeniedPlayerCanTryThreeSampleCardsAndComesBackToThePermissionScreen` (launch with `-UITestPhotoAccess denied`, Continue, assert Open Settings is there and Enter the Dungeon is not, tap the sample cards, Delete, Delete, Keep, Back to photo access, assert Open Settings is back and the sample cards are gone). The tour adds shots `05-onboarding-sample-card`, `06-onboarding-sample-keeper` and `07-onboarding-samples-done`.
 
 ## 7. Risks
 

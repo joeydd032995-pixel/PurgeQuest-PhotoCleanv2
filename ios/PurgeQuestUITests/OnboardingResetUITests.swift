@@ -81,6 +81,43 @@ final class OnboardingResetUITests: XCTestCase {
         XCTAssertTrue(found, "The Hero tab does not show the new hero. Texts on screen: \(visibleTexts(app))")
     }
 
+    /// A player who has said no to photo access can still see what a card is (sub-plan 1.5c): three bundled samples,
+    /// nothing from their library, and the permission screen is back under them afterwards. This needs no scan, so
+    /// the app answers every query throughout.
+    @MainActor
+    func testADeniedPlayerCanTryThreeSampleCardsAndComesBackToThePermissionScreen() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-UITestTour", "-UITestPhase", "onboarding", "-UITestPhotoAccess", "denied"]
+        app.launch()
+
+        let next = app.buttons["Continue"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 25), "onboarding did not appear")
+        next.tap()
+
+        // Access is off: Settings is the way to their own photos, and there is no plate that would open an empty room.
+        XCTAssertTrue(app.buttons["Open Settings"].waitForExistence(timeout: 10), "the permission screen did not offer Open Settings")
+        XCTAssertFalse(app.buttons["Enter the Dungeon"].exists, "a denied player must not be offered a room of their own library")
+        let samples = app.buttons["Try three sample cards"]
+        XCTAssertTrue(samples.waitForExistence(timeout: 5), "the sample cards were not offered")
+        samples.tap()
+
+        // Three cards: delete, delete, keep. Either button only moves on; nothing is stored.
+        for (position, button) in ["Delete", "Delete", "Keep"].enumerated() {
+            let decide = app.buttons[button].firstMatch
+            XCTAssertTrue(decide.waitForExistence(timeout: 10), "the \(button) button is missing from sample card \(position + 1). Texts on screen: \(visibleTexts(app))")
+            if position == 0 { attachScreenshot("5-sample-card") }
+            decide.tap()
+        }
+
+        let back = app.buttons["Back to photo access"]
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "the sample room did not end after the third card. Texts on screen: \(visibleTexts(app))")
+        attachScreenshot("6-samples-done")
+        back.tap()
+
+        XCTAssertTrue(app.buttons["Open Settings"].waitForExistence(timeout: 10), "the permission screen did not come back after the samples")
+        XCTAssertFalse(app.buttons["Keep"].exists, "the sample room is still on screen")
+    }
+
     // MARK: - Helpers
 
     /// Opens Settings, which iPhone folds under "More".

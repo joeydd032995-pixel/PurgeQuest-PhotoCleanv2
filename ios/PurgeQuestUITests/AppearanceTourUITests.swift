@@ -555,6 +555,39 @@ final class AppearanceTourUITests: XCTestCase {
             }
             app.terminate()
         }
+
+        // The sample cards a player who said no is offered (sub-plan 1.5c): the first card, the keeper, and the end.
+        let samples = launch(mode, phase: "onboarding", extra: ["-UITestPhotoAccess", "denied"])
+        if samples.buttons["Continue"].waitForExistence(timeout: 20) {
+            samples.buttons["Continue"].tap()
+            let offer = samples.buttons["Try three sample cards"]
+            if offer.waitForExistence(timeout: 10) {
+                offer.tap()
+                if samples.buttons["Delete"].waitForExistence(timeout: 10) {
+                    settle(1.0)
+                    shot("\(mode)-05-onboarding-sample-card")
+                    for _ in 0..<2 {
+                        samples.buttons["Delete"].tap()
+                        settle(0.8)
+                    }
+                    shot("\(mode)-06-onboarding-sample-keeper")
+                    samples.buttons["Keep"].tap()
+                    if samples.buttons["Back to photo access"].waitForExistence(timeout: 10) {
+                        settle(0.8)
+                        shot("\(mode)-07-onboarding-samples-done")
+                    } else {
+                        XCTFail("the sample room did not end after the third card (\(mode))")
+                    }
+                } else {
+                    XCTFail("the sample card did not appear (\(mode))")
+                }
+            } else {
+                XCTFail("the permission screen did not offer the sample cards (\(mode))")
+            }
+        } else {
+            XCTFail("onboarding intro did not appear (\(mode), samples)")
+        }
+        samples.terminate()
     }
 
     /// Reports where a screen's one plate sits, so the report can say it is above the fold and how big it is.

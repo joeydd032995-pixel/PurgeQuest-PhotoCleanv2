@@ -44,10 +44,24 @@ import Foundation
         #expect(FirstRunFlow.appTapsToFirstRoom(startingWith: .limited) == ["Continue", "Enter the Dungeon"])
     }
 
-    @Test func aDeniedPlayerIsNotSentIntoAnEmptyRoom() {
+    /// Photo access is off, so the dive of their own library would be empty. They are offered the three sample cards
+    /// instead, and Settings stays the way to their own photos.
+    @Test func aDeniedPlayerReachesACardInTwoTapsAndIsNotSentIntoAnEmptyRoom() {
         for access in [PhotoAccess.denied, .restricted] {
             let taps = FirstRunFlow.appTapsToFirstRoom(startingWith: access)
-            #expect(taps == ["Continue"], "\(access): Settings is the way on, and the plate comes back when access does")
+            #expect(taps == ["Continue", "Try three sample cards"], "\(access)")
+            #expect(!taps.contains("Enter the Dungeon"), "\(access)")
+        }
+    }
+
+    @Test func samplesAreOfferedOnlyOnThePermissionScreenAndOnlyWithoutAccess() {
+        for access in [PhotoAccess.denied, .restricted] {
+            #expect(FirstRunFlow.offersSamples(on: .permission, access: access), "\(access)")
+            #expect(!FirstRunFlow.offersSamples(on: .promise, access: access), "\(access)")
+        }
+        // Not asked yet: the player gets to say yes first. With access: their own photos are the room.
+        for access in [PhotoAccess.notAsked, .full, .limited] {
+            #expect(!FirstRunFlow.offersSamples(on: .permission, access: access), "\(access)")
         }
     }
 

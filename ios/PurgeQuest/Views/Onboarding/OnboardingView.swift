@@ -5,7 +5,8 @@
 //  Two screens, then the first room (sub-plan 1.5b): the promise, and the photo permission. There is nothing to
 //  choose here. Race, class and look arrive later as "Level up your look" (1.5a), and the hero is made with its
 //  defaults when the last plate is pressed. What the plate says on each screen is `FirstRunFlow`'s rule, which the
-//  Linux harness checks.
+//  Linux harness checks. A player who has said no to photo access is offered three sample cards (1.5c) from the
+//  permission screen, and Settings stays the way to their own library.
 //
 
 import SwiftUI
@@ -16,6 +17,7 @@ struct OnboardingView: View {
     @Environment(\.modelContext) private var modelContext
     @State private var pageIndex: Int = 0
     @State private var requestingPermission: Bool = false
+    @State private var showingSamples: Bool = false
 
     private var step: FirstRunFlow.Step {
         FirstRunFlow.steps[min(max(pageIndex, 0), FirstRunFlow.steps.count - 1)]
@@ -49,6 +51,11 @@ struct OnboardingView: View {
                     .padding(.horizontal, 20)
                     .padding(.bottom, 24)
             }
+        }
+        // The sample cards (sub-plan 1.5c): a player the app cannot open the library for sees what swiping is, and
+        // the permission screen is under them when they leave.
+        .fullScreenCover(isPresented: $showingSamples) {
+            SampleRoomView { showingSamples = false }
         }
     }
 
@@ -97,6 +104,15 @@ struct OnboardingView: View {
 
             statusChip(access)
             permissionAction(access)
+            if FirstRunFlow.offersSamples(on: .permission, access: access) {
+                Button(FirstRunFlow.sampleControlTitle) { showingSamples = true }
+                    .buttonStyle(.plain)
+                    .font(.callout.weight(.semibold))
+                    .foregroundStyle(.textPrimary)
+                    .padding(.horizontal, 20)
+                    .frame(minHeight: 44)
+                    .background(DungeonPanelBackground())
+            }
             Spacer()
         }
     }
