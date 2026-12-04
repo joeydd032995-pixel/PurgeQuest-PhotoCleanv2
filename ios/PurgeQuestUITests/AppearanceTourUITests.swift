@@ -545,7 +545,7 @@ final class AppearanceTourUITests: XCTestCase {
             if open(tab: name, in: app) {
                 settle(1.5)
                 shot("\(mode)-\(20 + index)-\(name.lowercased())")
-                if name == "Hero" { captureForge(app, mode) }
+                if name == "Hero" { captureForge(app, mode); captureLevelUp(app, mode) }
             }
         }
         for (index, name) in ["Trophies", "Settings"].enumerated() {
@@ -588,6 +588,22 @@ final class AppearanceTourUITests: XCTestCase {
         shot("\(mode)-23-forge")
         let cancel = app.buttons["Cancel editing without saving"]
         if cancel.waitForExistence(timeout: 3) { cancel.tap() }
+        settle(1.0)
+    }
+
+    /// "Level up your look", the sheet over the Hero tab (sub-plan 1.5a).
+    @MainActor
+    private func captureLevelUp(_ app: XCUIApplication, _ mode: String) {
+        let levelUp = app.buttons["hero.levelup"]
+        guard levelUp.waitForExistence(timeout: 5) else {
+            XCTFail("Level up your look button not found on the Hero tab (\(mode))")
+            return
+        }
+        levelUp.tap()
+        settle(2.0)
+        shot("\(mode)-24-levelup")
+        let close = app.buttons["Close without saving"]
+        if close.waitForExistence(timeout: 3) { close.tap() }
         settle(1.0)
     }
 
