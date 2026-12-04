@@ -124,7 +124,7 @@ My reading, not a measurement: the SUS target of 80 is a judgment on the whole e
 
 ### 1.5 Onboarding rebuild: 3 screens, deferred look, coached first room
 
-**Expanded:** `docs/superpowers/plans/2026-12-03-phase-1-5-onboarding.md`. It reorders the split: 1.5a "Level up your look" (additive) first, then 1.5b the three screens, then 1.5c the denied-access sample cards, because nothing but onboarding edits the hero's class or name, so cutting those pages first would strand them.
+**Expanded:** `docs/superpowers/plans/2026-12-03-phase-1-5-onboarding.md` (1.5a built in PR #54, awaiting review). It reorders the split: 1.5a "Level up your look" (additive) first, then 1.5b the three screens, then 1.5c the denied-access sample cards, because nothing but onboarding edits the hero's class or name, so cutting those pages first would strand them.
 
 **Goal:** Nine taps and seven screens become three screens and a coached first room; race, class and look arrive as a reward.
 

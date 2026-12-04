@@ -1,6 +1,6 @@
 # Phase 1.5 expanded: Onboarding rebuild, in three PRs (plan only)
 
-**Status:** plan, written 3 December 2026 and checked again against `main` at `530bd36` (PR #53 merged) on 4 December. This document changes no code. The owner has not yet answered the decisions in section 3, so 1.5a is built on the defaults there; any of them can be overturned in review. It expands sub-plan 1.5 of `2026-11-14-phase-1-clarity.md` (slice A). 1.1 and 1.2 are built and merged, so 1.5's one dependency (the first-card coach mark from 1.2) is in `main`.
+**Status:** plan, written 3 December 2026 and checked again against `main` at `530bd36` (PR #53 merged) on 4 December. **1.5a is built in PR #54, awaiting review; see "1.5a as built" below for where it differs from the task text.** 1.5b and 1.5c are still outlines. The owner has not yet answered the decisions in section 3, so 1.5a is built on the defaults there; any of them can be overturned in review. It expands sub-plan 1.5 of `2026-11-14-phase-1-clarity.md` (slice A). 1.1 and 1.2 are built and merged, so 1.5's one dependency (the first-card coach mark from 1.2) is in `main`.
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
@@ -397,6 +397,18 @@ Guard (decision E): `@Query` the `CosmeticItem`s; if any `isEquipped`, or `Ances
 ### 1.5a acceptance
 
 A player can change name, class, race and look from the Hero tab and from the first Room Summary; the choice lands on the hero with nothing in `UserDefaults`; a skipped offer leaves the default hero; reset brings the offer back; the six-page onboarding and `OnboardingResetUITests` are unchanged and green; every new surface has a Light and a Dark shot.
+
+### 1.5a as built (PR #54)
+
+What differs from the task text above, and why. The tasks above are left as written, because 1.5b and 1.5c are built on the same ideas.
+
+1. **The rules are pure, so the Linux harness runs them.** `LevelUpChoice` holds only name, class, race and look, so its seven tests run in `swift-pure-logic` (task 2 had made all of them CI-only). Only the bridge to a `Hero` (`LevelUpChoice+Hero.swift`) needed SwiftData; its four tests run in the iOS job. The first CI run of the harness is the check: 499 tests in 37 suites. The README had said 484; it was already four short on `main`, and is now 499.
+2. **The pickers take values and closures, not bindings.** `RacePicker(selected:previewHero:identifierPrefix:onSelect:)`, `ClassPicker(selected:onSelect:)` and `LookPicker(look:race:)`. What a tap means (a class that follows the race, a look that resets) is the caller's, and onboarding keeps its old behaviour exactly: a tap there still resets class and look. The race cards take an identifier prefix, so onboarding keeps `onboarding.race.<race>` and the sheet uses `levelup.race.<race>`.
+3. **A kept look has a note, not a Forge button.** A hero who wears gear, or whose look has custom colours, sees race and look replaced by a short note that says where the Forge is. It is decided once, when the sheet opens, so choosing a paint job inside the sheet cannot take the controls away.
+4. **The offer sits under the loot, not above the header.** Above the header it would move the exit button down in room 1 and back up in room 2.
+5. **A hero still called "Hero" opens on an empty field,** with "Hero name" as the placeholder, so typing is the whole edit. An emptied field keeps the name "Hero" (decision D).
+6. **A failed save puts the hero back.** Done uses the Forge's `ForgeSaveCoordinator`: the hero is restored, the sheet stays open and the reason is shown.
+7. **Not covered by a UI test: the offer on the Room Summary.** Reaching it takes a dive, which the tour cannot reliably play. `LevelUpUITests` covers the Hero-tab path end to end (type a name, Done, the name shows); the offer's rule is in the harness, its placement is checked by the compile and by reading the diff. That gap is why the owner should look at it on a device or in a screenshot before 1.5b relies on it.
 
 ---
 
