@@ -6,7 +6,7 @@ import XCTest
 /// The hero and the achievement / cosmetic / quest seeds used to be created only at app launch.
 /// "Reset all PurgeQuest data" deletes them and returns to onboarding, and finishing onboarding
 /// did not create them again, so the main tabs opened on an empty store. This follows that exact
-/// path (Settings > Reset > onboarding > Lost Souls > Hero tab) against the in-memory store the
+/// path (Settings > Reset > onboarding > Hero tab) against the in-memory store the
 /// DEBUG tour mode uses (see UITestSupport), so it never touches real data.
 final class OnboardingResetUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -37,12 +37,18 @@ final class OnboardingResetUITests: XCTestCase {
         XCTAssertTrue(next.isEnabled, "Continue should be enabled on the permission page once photo access is granted")
         next.tap()
 
-        // Choose Lost Souls. Its card sits in a lazy grid, so wait for the page and scroll to it.
+        // Every race but the Valkyrie unlocks with gems (owner decision B), and a new hero has none, so the Valkyrie is
+        // the one choice here and tapping a locked race must not select it. Its card sits in a lazy grid, so wait
+        // for the page, check the Valkyrie first, then scroll to Lost Souls.
         XCTAssertTrue(app.staticTexts["Choose Your Race"].waitForExistence(timeout: 10), "race page did not appear")
+        let valkyrie = app.buttons["onboarding.race.valkyrie"]
+        XCTAssertTrue(valkyrie.waitForExistence(timeout: 5), "the Valkyrie card is missing")
+        XCTAssertTrue(valkyrie.isSelected, "the Valkyrie should start selected")
         let lostSouls = app.buttons["onboarding.race.necromancer"]
         scroll(to: lostSouls, in: app)
         lostSouls.tap()
-        attachScreenshot("1-lost-souls-selected")
+        XCTAssertFalse(lostSouls.isSelected, "a locked race must not be chosen in onboarding")
+        attachScreenshot("1-lost-souls-locked")
 
         // race > class > look > tutorial, then Enter the Dungeon.
         for _ in 0..<3 {
@@ -59,7 +65,7 @@ final class OnboardingResetUITests: XCTestCase {
         XCTAssertTrue(heroTab.waitForExistence(timeout: 5), "Hero tab not found")
         heroTab.tap()
 
-        let summary = app.staticTexts["Lost Souls · Unholy Paladin · LV 1"]
+        let summary = app.staticTexts["Valkyrie · Holy Paladin · LV 1"]
         let found = summary.waitForExistence(timeout: 10)
         attachScreenshot("2-hero-tab-after-reset")
 

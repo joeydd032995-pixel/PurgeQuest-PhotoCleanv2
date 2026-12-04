@@ -224,6 +224,9 @@ final class Hero {
     var appearanceData: Data?
     /// Permanent Titan Blade upgrade: doubles the size of the held weapon.
     var titanWeaponUnlocked: Bool = false
+    /// Races bought with gems (`RaceUnlocks`), as the saved form `RaceUnlocks.encode` writes. Empty for a hero that has
+    /// bought none; the Valkyrie is free and never stored. Ownership lives on the hero beside the gems that paid for it.
+    var unlockedRacesRaw: String = ""
 
     var heroClass: HeroClass {
         get {
@@ -255,7 +258,12 @@ final class Hero {
     /// records written before this field existed.
     var appearance: HeroAppearance {
         get { HeroAppearance.decode(appearanceData, for: archetype) }
-        set { appearanceData = newValue.encoded() }
+        set {
+            // A race the hero has worn stays theirs: leaving it never means buying it back (`RaceUnlocks`).
+            let before = race
+            appearanceData = newValue.encoded()
+            if race != before { rememberRace(before) }
+        }
     }
 
     init(

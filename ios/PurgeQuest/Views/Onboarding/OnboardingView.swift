@@ -188,62 +188,30 @@ struct OnboardingView: View {
             Text("Eight illustrated races. Every paint job recolorable.")
                 .font(.callout)
                 .foregroundStyle(.textSecondary)
+            Text(RaceUnlocks.onboardingNote)
+                .font(.pqMeta)
+                .foregroundStyle(.textSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
 
             ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 12) {
-                    ForEach(HeroRace.allCases, id: \.self) { race in
-                        raceCard(race)
+                // Nothing can be bought here: a new hero has no gems and no store yet. Only the free race can be chosen.
+                RacePicker(selected: selectedRace, previewHero: previewHero, identifierPrefix: "onboarding.race",
+                           isOwned: { RaceUnlocks.isFree($0) }) { race in
+                    guard RaceUnlocks.isFree(race) else {
+                        HapticsService.shared.warning()
+                        return
+                    }
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                        selectedRace = race
+                        selectedClass = race.recommendedClass
+                        draftLook = .default(for: race)
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 4)
             }
         }
-    }
-
-    private func raceCard(_ race: HeroRace) -> some View {
-        let selected = selectedRace == race
-        return Button {
-            HapticsService.shared.light()
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                selectedRace = race
-                selectedClass = race.recommendedClass
-                draftLook = .default(for: race)
-            }
-        } label: {
-            VStack(spacing: 8) {
-                HeroSpriteView(hero: previewHero, appearance: .default(for: race), size: 104, isAnimated: false)
-                    .frame(height: 104)
-                Text(race.displayName)
-                    .font(.headline)
-                    .foregroundStyle(.textPrimary)
-                Text(race.tagline)
-                    .font(.caption)
-                    .foregroundStyle(.textSecondary)
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-            }
-            .padding(12)
-            .frame(maxWidth: .infinity)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.dungeonStone)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: 12)
-                            .stroke(selected ? race.accent : Color.dungeonAsh, lineWidth: selected ? 2 : 1)
-                    )
-            )
-            .overlay(alignment: .topTrailing) {
-                if selected {
-                    Image(systemName: "checkmark.circle.fill")
-                        .font(.title3)
-                        .foregroundStyle(race.accent)
-                        .padding(8)
-                }
-            }
-        }
-        .buttonStyle(.plain)
-        .accessibilityIdentifier("onboarding.race.\(race.rawValue)")
     }
 
     // MARK: Class page
@@ -263,64 +231,15 @@ struct OnboardingView: View {
                 .padding(.horizontal, 20)
 
             ScrollView {
-                VStack(spacing: 16) {
-                    ForEach(HeroDiscipline.allCases, id: \.self) { discipline in
-                        VStack(alignment: .leading, spacing: 8) {
-                            Label(discipline.displayName, systemImage: discipline.symbol)
-                                .font(.caption.weight(.bold))
-                                .tracking(0.8)
-                                .foregroundStyle(.textSecondary)
-                                .frame(maxWidth: .infinity, alignment: .leading)
-                            ForEach(HeroClass.allCases.filter { $0.discipline == discipline }, id: \.self) { hc in
-                                classRow(hc)
-                            }
-                        }
+                ClassPicker(selected: selectedClass) { hc in
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
+                        selectedClass = hc
                     }
                 }
                 .padding(.horizontal, 20)
                 .padding(.top, 4)
             }
         }
-    }
-
-    private func classRow(_ hc: HeroClass) -> some View {
-        let selected = selectedClass == hc
-        return Button {
-            HapticsService.shared.light()
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                selectedClass = hc
-            }
-        } label: {
-            HStack(spacing: 14) {
-                Image(systemName: hc.symbol)
-                    .font(.title2)
-                    .foregroundStyle(selected ? Color.goldInk : Color.questAmber)
-                    .frame(width: 48, height: 48)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10).fill(selected ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStoneLight))
-                    )
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(hc.displayName)
-                        .font(.headline)
-                        .foregroundStyle(.textPrimary)
-                    Text(hc.perkDescription)
-                        .font(.caption)
-                        .foregroundStyle(.textSecondary)
-                }
-                Spacer()
-                if selected {
-                    Image(systemName: "checkmark.circle.fill").foregroundStyle(Color.gemEmerald)
-                }
-            }
-            .padding(12)
-            .background(
-                RoundedRectangle(cornerRadius: 10)
-                    .fill(Color.dungeonStone)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(selected ? Color.questAmber : Color.dungeonAsh, lineWidth: selected ? 2 : 1))
-            )
-        }
-        .buttonStyle(.plain)
     }
 
     // MARK: Look page
@@ -337,14 +256,7 @@ struct OnboardingView: View {
 
             ScrollView {
                 VStack(spacing: 16) {
-                    paintChips
-                    let capabilities = lookCapabilities
-                    swatchRow("Skin tone", Array(SkinTone.allCases), selection: draftLook.chosenSkinTone,
-                              availability: capabilities.skin, offersAsPainted: true) { draftLook = draftLook.choosingSkin($0) }
-                    swatchRow("Hair color", Array(HairColor.allCases), selection: draftLook.chosenHairColor,
-                              availability: capabilities.hair, offersAsPainted: true) { draftLook = draftLook.choosingHair($0) }
-                    swatchRow("Armor dye", Array(ArmorDye.allCases), selection: draftLook.armorDye,
-                              availability: capabilities.armorDye, offersAsPainted: false) { if let dye = $0 { draftLook.armorDye = dye } }
+                    LookPicker(look: $draftLook, race: selectedRace)
                     Text("Deep customization lives in the Hero Forge after onboarding.")
                         .font(.caption2)
                         .foregroundStyle(.textTertiary)
@@ -352,98 +264,6 @@ struct OnboardingView: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 4)
             }
-        }
-    }
-
-    private var paintChips: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text("PAINT JOB")
-                .font(.caption.weight(.bold))
-                .tracking(0.8)
-                .foregroundStyle(.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            HStack(spacing: 10) {
-                ForEach(1...max(selectedRace.variantCount, 1), id: \.self) { variant in
-                    Button {
-                        HapticsService.shared.light()
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {
-                            draftLook.paintVariant = variant
-                        }
-                    } label: {
-                        Text("Paint \(variant)")
-                            .font(.callout.weight(.semibold))
-                            .padding(.vertical, 9)
-                            .frame(maxWidth: .infinity)
-                            .background(
-                                RoundedRectangle(cornerRadius: 10)
-                                    .fill(draftLook.paintVariant == variant ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStone))
-                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(draftLook.paintVariant == variant ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
-                            )
-                            .foregroundStyle(draftLook.paintVariant == variant ? AnyShapeStyle(.goldInk) : AnyShapeStyle(.textPrimary))
-                    }
-                    .buttonStyle(.plain)
-                }
-            }
-        }
-    }
-
-    /// Which look controls change the sprite on the paint being previewed (see LookCapabilities).
-    private var lookCapabilities: LookCapabilities {
-        LookCapabilities.forPaint(
-            race: selectedRace, variant: draftLook.paintVariant,
-            parts: ModularAssetCatalog.shared.parts(forPack: selectedRace.artBase(variant: draftLook.paintVariant)))
-    }
-
-    /// One row of swatches. `selection` is the applied swatch, nil for the art as painted; skin and hair offer an
-    /// "As painted" chip first. A row with nothing to change on this paint is dimmed and says why.
-    private func swatchRow<T: ForgeSwatch>(
-        _ title: String,
-        _ options: [T],
-        selection: T?,
-        availability: LookAvailability,
-        offersAsPainted: Bool,
-        onSelect: @escaping (T?) -> Void
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Text(title.uppercased())
-                .font(.caption.weight(.bold))
-                .tracking(0.8)
-                .foregroundStyle(.textSecondary)
-                .frame(maxWidth: .infinity, alignment: .leading)
-            ScrollView(.horizontal, showsIndicators: false) {
-                HStack(spacing: 10) {
-                    if offersAsPainted {
-                        AsPaintedChip(isSelected: selection == nil) {
-                            HapticsService.shared.light()
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { onSelect(nil) }
-                        }
-                    }
-                    ForEach(options, id: \.self) { option in
-                        Button {
-                            HapticsService.shared.light()
-                            withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) { onSelect(option) }
-                        } label: {
-                            Circle()
-                                .fill(option.color)
-                                .frame(width: 40, height: 40)
-                                .overlay(Circle().stroke(Color.black.opacity(0.35), lineWidth: 1))
-                                .overlay(
-                                    Circle().strokeBorder(
-                                        selection == option ? Color.questAmber : Color.clear,
-                                        lineWidth: 3
-                                    )
-                                )
-                        }
-                        .buttonStyle(.plain)
-                        .accessibilityLabel(option.displayName)
-                        .accessibilityAddTraits(selection == option ? .isSelected : [])
-                    }
-                }
-                .padding(.horizontal, 2)
-            }
-            .disabled(!availability.isAvailable)
-            .opacity(availability.isAvailable ? 1 : 0.4)
-            LookUnavailableNote(availability: availability)
         }
     }
 

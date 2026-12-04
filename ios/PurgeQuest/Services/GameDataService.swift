@@ -102,6 +102,7 @@ enum GameDataService {
         DateScopeStore.clear(in: defaults)
         GlossaryStore.clear(in: defaults)
         CoachMarkStore.clear(in: defaults)
+        LookOfferStore.clear(in: defaults)
     }
 
     // MARK: - Cosmetics

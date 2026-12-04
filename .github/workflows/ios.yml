@@ -62,6 +62,24 @@ jobs:
             -only-testing:PurgeQuestUITests/ForgeUITests \
             CODE_SIGNING_ALLOWED=NO \
             test
+      - name: Run Level up your look UI test
+        # Hero tab > Level up your look > a typed name > Done must save onto the hero and close the sheet. It runs
+        # before the tour (which is allowed to fail and is the long step) so a slow tour can never skip it; the
+        # tour launch clears the offer's saved flag, so the order cannot leak into the screenshots either way.
+        env:
+          TEST_RUNNER_SNAPSHOT_DIR: ${{ runner.temp }}/ui-snapshots
+        run: |
+          xcrun simctl boot "$SIMULATOR_UDID" 2>/dev/null || true
+          xcrun simctl privacy "$SIMULATOR_UDID" grant photos com.purgequest.app || true
+          xcodebuild \
+            -project ios/PurgeQuest.xcodeproj \
+            -scheme PurgeQuest \
+            -configuration Debug \
+            -destination "platform=iOS Simulator,id=$SIMULATOR_UDID" \
+            -parallel-testing-enabled NO \
+            -only-testing:PurgeQuestUITests/LevelUpUITests \
+            CODE_SIGNING_ALLOWED=NO \
+            test
       - name: Capture Light/Dark appearance tour
         # Opt-in screenshots of the real app; never fails the build. It gates nothing but it runs before the
         # onboarding reset regression test below, which does gate, so its length is this job's budget: the card

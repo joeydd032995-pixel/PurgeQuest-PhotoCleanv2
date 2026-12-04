@@ -84,6 +84,8 @@ struct HeroForgeView: View {
     @State private var draftEquipped: [String: String]?
     /// A race change waiting on the player's whole-look / anatomy-only / cancel choice.
     @State private var pendingRace: HeroRace?
+    /// A race the hero does not own yet, tapped: the unlock prompt shows while it is set (`RaceUnlocks`).
+    @State private var lockedRace: HeroRace?
     /// Increments when a paint job, dye, or colour lands; drives the preview's light-sweep flash.
     @State private var paintTick = 0
     /// Set when persisting fails; the Forge stays open and shows it.
@@ -189,6 +191,7 @@ struct HeroForgeView: View {
         } message: {
             Text("\(saveError ?? "") Your changes are still in the Forge; nothing was applied.")
         }
+        .raceUnlockAlert(hero: hero, race: $lockedRace) { requestRaceChange($0) }
     }
 
     // MARK: - Header
@@ -411,6 +414,11 @@ struct HeroForgeView: View {
     private func requestRaceChange(_ race: HeroRace) {
         let current = draftRace
         guard race != current else { return }
+        guard hero.ownsRace(race) else {
+            HapticsService.shared.light()
+            lockedRace = race
+            return
+        }
         if AncestryChange.hasCustomization(draft, currentRace: current) {
             HapticsService.shared.light()
             pendingRace = race
@@ -485,6 +493,11 @@ struct HeroForgeView: View {
                                 .font(.caption2.weight(.semibold))
                                 .lineLimit(1)
                                 .foregroundStyle(.textSecondary)
+                            if !hero.ownsRace(race) {
+                                Label("\(RaceUnlocks.gemPrice)", systemImage: "lock.fill")
+                                    .font(.pqMeta.weight(.semibold))
+                                    .foregroundStyle(Color.brass)
+                            }
                         }
                         .padding(.vertical, 10)
                         .frame(maxWidth: .infinity)
@@ -498,7 +511,9 @@ struct HeroForgeView: View {
                         )
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel("\(race.displayName) race")
+                    .accessibilityLabel(hero.ownsRace(race)
+                        ? "\(race.displayName) race"
+                        : "\(race.displayName) race, locked, \(RaceUnlocks.gemPrice) gems")
                     .accessibilityAddTraits(draft.race == race ? .isSelected : [])
                 }
             }
