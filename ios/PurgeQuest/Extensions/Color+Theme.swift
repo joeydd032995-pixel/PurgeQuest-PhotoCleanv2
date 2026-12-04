@@ -120,6 +120,13 @@ extension Color {
     static let dragonCoral       = Color(ThemePalette.coral)
     static let glitchRose        = Color(ThemePalette.rose)
 
+    // Role colors (UI_ASSESSMENT 7.3): one meaning each. New code uses these. The older names above stay until the
+    // 7.9 migration moves their last call sites.
+    static let brass  = Color(ThemePalette.brass)    // reward, focus, selected outline
+    static let ember  = Color(ThemePalette.ember)    // destruction and loss
+    static let patina = Color(ThemePalette.patina)   // keep, success, measured results
+    static let ice    = Color(ThemePalette.ice)      // information and pending
+
     /// Wordmark and display titles.
     static let goldTitle         = Color(ThemePalette.goldTitle)
 
@@ -157,6 +164,10 @@ extension ShapeStyle where Self == Color {
     static var behemothIndigo: Color    { .behemothIndigo }
     static var dragonCoral: Color       { .dragonCoral }
     static var glitchRose: Color        { .glitchRose }
+    static var brass: Color             { .brass }
+    static var ember: Color             { .ember }
+    static var patina: Color            { .patina }
+    static var ice: Color               { .ice }
     static var textPrimary: Color       { .textPrimary }
     static var textSecondary: Color     { .textSecondary }
     static var textTertiary: Color      { .textTertiary }

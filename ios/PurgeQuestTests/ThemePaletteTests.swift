@@ -94,9 +94,9 @@ struct ThemePaletteTests {
     @Test(arguments: ColorTheme.allCases)
     func darkAccentsKeepAtLeastTheirOriginalLegibility(theme: ColorTheme) {
         // Brick red is the weakest dark accent (about 3.4:1 to 3.9:1 on cards), so
-        // the floor is 3:1. Hues added for the Bestiary families must do better.
+        // the floor is 3:1. Hues added for the Bestiary families, and the four role colors, must do better.
         let neutrals = ThemePalette.neutrals(for: theme)
-        let added: Set<String> = ["indigo", "coral", "rose"]
+        let added: Set<String> = ["indigo", "coral", "rose", "brass", "ember", "patina", "ice"]
         for accent in ThemePalette.textAccents {
             for background in [neutrals.canvas, neutrals.surface] {
                 let ratio = accent.pair.dark.contrast(with: background.dark)
@@ -119,6 +119,49 @@ struct ThemePaletteTests {
         let ink = ThemePalette.neutrals(for: theme).onAccent.light
         for deep in [ThemePalette.amberDeep, ThemePalette.crimsonDeep, ThemePalette.emeraldDeep] {
             #expect(ink.contrast(with: deep.light) >= 7)
+        }
+    }
+
+    // MARK: Role colors (brass, ember, patina, ice)
+
+    @Test(arguments: ColorTheme.allCases, [false, true])
+    func roleColorsClearAAAsTextOnEveryGround(theme: ColorTheme, isDark: Bool) {
+        // UI_ASSESSMENT 7.3 worked these values out on its own proposed grounds. This holds them to the grounds the
+        // app ships: canvas, surface and raised, in both palettes and both appearances.
+        let neutrals = ThemePalette.neutrals(for: theme)
+        for role in ThemePalette.roleColors {
+            let text = role.pair.resolved(isDark: isDark)
+            for background in neutrals.textBackgrounds {
+                let ratio = text.contrast(with: background.pair.resolved(isDark: isDark))
+                #expect(ratio >= 4.5, "\(theme) \(role.name) on \(background.name) is \(ratio) (dark: \(isDark))")
+            }
+        }
+    }
+
+    @Test(arguments: ColorTheme.allCases, [false, true])
+    func roleColorsReadOnTheirOwnTint(theme: ColorTheme, isDark: Bool) {
+        // A role color is also drawn as a chip: itself at a low opacity behind itself. 16% is a little heavier
+        // than the 15% chip fill the onboarding status chip uses today.
+        let surface = ThemePalette.neutrals(for: theme).surface.resolved(isDark: isDark)
+        for role in ThemePalette.roleColors {
+            let color = role.pair.resolved(isDark: isDark)
+            let ratio = color.contrast(with: color.over(surface, alpha: 0.16))
+            #expect(ratio >= 4.5, "\(theme) \(role.name) on its own tint is \(ratio) (dark: \(isDark))")
+        }
+    }
+
+    @Test func theGlassStripPrintsTheDarkRoleValues() {
+        // The glass is one dark strip in every look, so what is printed on it is the Dark role value. If a role is
+        // retuned, this fails until `Glass` follows.
+        #expect(ThemePalette.Glass.brass == ThemePalette.brass.dark)
+        #expect(ThemePalette.Glass.patina == ThemePalette.patina.dark)
+    }
+
+    @Test func everyDarkRoleColorHoldsOnTheGlassOverAWhitePhoto() {
+        let ground = ThemePalette.Glass.lightestGround
+        for role in ThemePalette.roleColors {
+            let ratio = role.pair.dark.contrast(with: ground)
+            #expect(ratio >= 4.5, "\(role.name) on the glass over white is \(ratio)")
         }
     }
 

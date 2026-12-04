@@ -146,21 +146,21 @@ struct DashboardView: View {
                     caption: appState.dateScope.isActive
                         ? "Estimated size of items selected for cleanup, within your date range."
                         : "Estimated size of items selected for cleanup.",
-                    tint: .questAmber
+                    tint: .brass
                 )
                 hairline
                 measurementRow(
                     title: "Pending deletion",
                     value: formattedBytes(pendingDeletionBytes),
                     caption: "Items moved into Recently Deleted, still potentially occupying storage.",
-                    tint: .videoSapphire
+                    tint: .ice
                 )
                 hairline
                 measurementRow(
                     title: "Actually reclaimed",
                     value: reclaimValue,
                     caption: "Confirmed reduction in device storage, measured separately.",
-                    tint: .gemEmerald,
+                    tint: .patina,
                     isPlaceholder: reclaimValue == Self.noReading
                 )
             }
@@ -200,7 +200,7 @@ struct DashboardView: View {
                         .foregroundStyle(.textSecondary)
                 }
                 Text(caption)
-                    .font(.caption2)
+                    .font(.pqMeta)
                     .foregroundStyle(.textSecondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
@@ -631,7 +631,7 @@ private struct QuestRow: View {
                     Text("+\(quest.rewardXP) XP")
                         .foregroundStyle(.questAmber)
                 }
-                .font(.caption2.monospacedDigit().weight(.bold))
+                .font(.pqMeta.monospacedDigit().weight(.bold))
             }
         }
         .padding(12)

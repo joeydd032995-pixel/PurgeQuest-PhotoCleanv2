@@ -37,6 +37,9 @@ extension Font {
     static let dungeonDisplay = Font.custom("Cinzel-Bold", size: 44, relativeTo: .largeTitle)
     /// Labels on the gold plate button.
     static let dungeonButton = Font.custom("Cinzel-Bold", size: 17, relativeTo: .headline)
+    /// The smallest text in the app: Dynamic Type's `.caption` (12 pt at the default size). Captions, explanations
+    /// and labels use it; nothing new is set in `.caption2` (11 pt). DESIGN_SYSTEM rule 6.
+    static let pqMeta = Font.caption
 
     static func dungeon(_ size: CGFloat, relativeTo style: Font.TextStyle = .headline) -> Font {
         Font.custom("Cinzel-SemiBold", size: size, relativeTo: style)
