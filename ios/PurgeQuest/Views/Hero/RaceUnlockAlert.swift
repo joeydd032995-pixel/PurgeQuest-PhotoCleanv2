@@ -9,6 +9,7 @@
 //
 
 import SwiftUI
+import SwiftData
 
 private struct RaceUnlockAlert: ViewModifier {
     let hero: Hero
