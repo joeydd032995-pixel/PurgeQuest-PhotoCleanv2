@@ -53,15 +53,16 @@ falls along the light.
     and the vignette darkens, eased once when the room changes. Text on the canvas keeps 4.5:1 at every depth,
     the far corner included.
     A dive can be dressed for what it clears (`DiveEnvironment`): Blur's haze, Clutter's ragged edge, Large Video's
-    heavier vignette, Archive's stronger torch. No tint (D9). In the Light appearance only what lightens, or leaves
-    its corner alone, applies.
+    heavier vignette, Archive's stronger torch. No tint (D9) and no motes (D11): between rooms the canvas holds
+    still. In the Light appearance only what lightens, or leaves its corner alone, applies.
 
 ## Seeing a change
 
 Open a pull request that touches `ios/PurgeQuest/`. The "UI snapshots" workflow builds the app,
 fills the simulator's library with synthetic pictures (`tools/ci/make_library_fixtures.py`) and
-uploads every screen of the Light/Dark tour as the artifact `ui-snapshots-tour`, in about fifteen
-minutes.
+uploads every screen of the Light/Dark tour as the artifact `ui-snapshots-tour`, in about an hour. The job
+took 53 to 66 minutes on the atmosphere PRs (#50 to #52) against its 70-minute cap, so a new shot needs the
+cap raised in `ui-snapshots.yml`.
 
 ## Not yet brought into line
 
