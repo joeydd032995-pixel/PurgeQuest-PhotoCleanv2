@@ -1,6 +1,6 @@
 # Atmosphere and light (design)
 
-**Status:** Part 1 (one torch) was approved on 28 November 2026 and merged in #50. Part 2a (depth, rooms 1 to 5, section 5.1) was approved on 30 November 2026 and is in implementation; it also corrects one element of Part 1 (section 5.2). Part 2b (environments and motes, section 5.3) is designed next, section by section, and is not approved yet. Nothing merges without the owner's explicit ask.
+**Status:** Part 1 (one torch) was approved on 28 November 2026 and merged in #50. Part 2a (depth, rooms 1 to 5, section 5.1) was approved on 30 November 2026 and merged in #51; it also corrected one element of Part 1 (section 5.2). Part 2b (environments, section 5.3) was approved on 1 December 2026 and is in implementation. Part 2c (motes, section 5.4) is designed next and is not approved yet. Nothing merges without the owner's explicit ask.
 
 **Source:** the owner's "Deep-dive UI/UX specification" of 27 November 2026, section 2 ("Atmosphere & Environmental Polish"), the second of its seven workstreams. The first, the combat card, is built and merged (#46 to #49). This document designs the second only; the other five each get their own design.
 
@@ -29,7 +29,7 @@ Elsewhere the light does not agree with itself. The combat card's frame already 
 
 ## 3. Architecture
 
-Approach A, the shape the combat card used: a pure, Foundation-only model decides every number and thin views draw them. Part 1 grows `LightSource` (`Models/CardFX.swift`, already in the Linux harness). Part 2 adds an `Atmosphere` model beside it. The alternatives were rejected: a dive-only overlay with the torch left in the canvas (the numbers would live in two places, and the overlay cannot dim a torch it does not own), and logic inside the views (nothing to unit-test, and every calibration is a view edit).
+Approach A, the shape the combat card used: a pure, Foundation-only model decides every number and thin views draw them. Part 1 grows `LightSource` (`Models/CardFX.swift`, already in the Linux harness). Part 2 grows it again: `CanvasLook` and `look(descent:isDark:environment:)` (depth, section 5.1) and `DiveEnvironment` (section 5.3). The alternatives were rejected: a dive-only overlay with the torch left in the canvas (the numbers would live in two places, and the overlay cannot dim a torch it does not own), and logic inside the views (nothing to unit-test, and every calibration is a view edit).
 
 The canvas is drawn in 16 places in 15 files, `BarScrims` included. `BarScrims` redraws `DungeonBackgroundView` masked to the screen's top and bottom, so anything the canvas draws, the scrims match for free. Part 2a makes it 15 places in 14 files: `RoomSummaryView` drew its own canvas over the dive's, which would have snapped back to full strength between rooms, so the dive now has one canvas.
 
@@ -100,14 +100,31 @@ The floor is 4.5:1 (`ThemePalette` promises it for all three tiers on the canvas
 
 Real text rarely sits on that pixel, but the floor is a documented rule, and a corner is where a scrolling screen's last line can end up. Keeping a visible far shade would need darker dimmest text in Light: a palette change that touches every screen, and the owner's call. It is not made here.
 
-### 5.3 Environments and motes (Part 2b, to be designed and approved next)
+### 5.3 Environments (Part 2b, approved 1 December 2026)
+
+A dive can be dressed for what it is clearing. The four environments in the owner's spec match `RoomBucket` one to one (`blur`, `screenshots`, `largeVideo`, `old`). In the code they are `DiveEnvironment`: `blur`, `clutter`, `largeVideo`, `archive`, and `plain` for none.
+
+- **Which one.** The player's focus decides (`AppState.diveFocus`). With no focus, the auto-chosen theme does: `clutterCatacombs` is Clutter, `vaultOfExcess` is Large Video, `archiveDepths` is Archive. The fallback `wildGallery`, and `dragonsHoard`, `phantomTheater` and `glitchAbyss`, have none and keep depth only. A focused dive has its environment from the first frame. An auto dive gets it when the scan has chosen the theme, which is when the first card appears; the canvas changes then without easing (a focused dive never does).
+- **What each does**, in light and weight only (D9), on top of the depth look:
+
+| Environment | Dark | Light |
+|---|---|---|
+| Blur | A pale haze of 5% white over the canvas, and the vignette at 60% of its strength | The same haze (nearly invisible on cream) and the softer vignette |
+| Clutter | Twelve soft discs of shade along the screen's edges, so the vignette's edge is ragged and irregular, fixed in place | None |
+| Large Video | The vignette 1.4 times as strong (at most 70%), starting and ending 15% closer in | None |
+| Archive | The torch 1.5 times as strong | The same |
+
+Light gets only what lightens or leaves its corner alone (section 5.2). A heavier or ragged edge would take its dimmest text under the 4.5:1 floor, so it is skipped there.
+- **How it is drawn.** `LightSource.look(descent:isDark:environment:)` adds a haze strength and a ragged-edge flag to `CanvasLook`. `DungeonBackgroundView` draws the haze between the torch and the vignette, and the discs (`LightSource.raggedBlobs`, one `Canvas`) over the vignette. Nothing moves, so Reduce Motion changes nothing.
+- **Tests and the tour.** The text-contrast test now covers every environment at five descents in all four looks, stacking the haze, the torch and the vignette at the torch's point and at the far corner. Its lowest is 4.62:1 (Verdigris Light, the far corner). Blur's haze keeps Verdigris Dark at 4.85:1 at the torch's peak; a haze of 8% would not. `-UITestEnv <blur|clutter|video|archive>` forces the environment, and four launches (one per environment, Dark, last room) join `testZComboRim`, which the gate job skips: about 3 minutes more on a tour that took 58 of its 70.
+
+### 5.4 Motes (Part 2c, to be designed and approved next)
 
 What the owner's spec asks, and what is already settled:
 
-- **Environments.** The four named in the spec, Blur, Screenshots and Clutter, Large Video and Storage, and Old and Archive, match `RoomBucket` (`blur`, `screenshots`, `largeVideo`, `old`) one to one. The auto-chosen `DungeonTheme` has seven values and none for blur. Proposed: the player's focus decides, and the auto theme decides when no focus is set (`clutterCatacombs`, `vaultOfExcess`, `archiveDepths` map onto the same three). The other themes get depth only. Each is light and weight only: Blur a neutral haze and a softer vignette, Clutter a ragged vignette edge, Large Video a heavier vignette, Archive a stronger torch and dust.
 - **Motes.** An optional, very faint layer: embers (gold) in later rooms, dust (neutral) for Archive, a small fixed count, stopped under Reduce Motion and Low Power Mode, where they become a still sprinkle. This needs the one narrow amendment to rule 8, recorded by that sub-project (D7).
-- **Reduce Motion.** The torch, vignette and haze are static, so they stay under Reduce Motion. Only the motes move, so only they are gated.
-- **Testing hooks.** Part 2a adds `-UITestDepth`. This part needs one more flag, for the environment, as `-UITestCombo` did for the combo rim.
+- **Reduce Motion.** The torch, vignette, haze and ragged edge are static, so they stay under Reduce Motion. Only the motes move, so only they are gated.
+- **Testing hooks.** Part 2a added `-UITestDepth` and Part 2b adds `-UITestEnv`; the motes reuse both.
 
 ## 6. Testing and verification
 
@@ -127,15 +144,26 @@ Part 2a adds five to the same suite (473 to 478 in the harness):
 9. Rooms 1 to 5 map to 0, 0.25, 0.5, 0.75 and 1. A room before the first, a room past the last and a dive of one room all clamp.
 10. Text keeps 4.5:1 at the torch's peak and at the far corner of a 440 x 956 pt screen, at five descents, in all four looks. This is the test that would have caught the far shade.
 
-**The tour.** Every screen in Light and Dark already shoots the canvas and the panels, so the existing tour shows Part 1 with no new test. The owner judges from it. Part 2a adds four launches to `testZComboRim`, a screenshot-only test the gate job already skips: room 1 and room 5 of a dive (`-UITestDepth 0` and `10`) in Light and Dark, shot as `*-18-depth-room1` and `*-18-depth-room5`. They run in the tour workflow only (it has no skip list), so the gate job's thin headroom is untouched. The test keeps its name, because renaming it would mean editing the skip list in `ios.yml`.
+Part 2b adds six more (478 to 484 in the harness):
+
+11. A focus names its environment: the four buckets map to four different environments, and every bucket has one.
+12. No environment (`plain`) is the depth look exactly, at every step, with no haze and no ragged edge.
+13. In Dark each environment changes only what section 5.3 says: Blur's haze and softer vignette, Clutter's ragged flag, Large Video's heavier and closer vignette (capped at 70%), Archive's torch at 1.5 times.
+14. In Light, Clutter and Large Video are the plain look; Blur has the haze and a vignette no stronger than plain; Archive has the torch at 1.5 times.
+15. Text keeps 4.5:1 in every environment, at five descents, in all four looks, with the haze, the torch and the vignette stacked at the torch's point and at the far corner of a 440 x 956 pt screen.
+16. The ragged edge's twelve discs sit on the screen's edges, so they never shade the middle of the screen.
+
+Three more run in the app's unit tests, because `DungeonTheme` imports SwiftUI and the harness cannot compile it: with no focus the theme names the environment (three themes do, the other four do not), a focus beats the theme, and a focus alone decides when it is set.
+
+**The tour.** Every screen in Light and Dark already shoots the canvas and the panels, so the existing tour shows Part 1 with no new test. The owner judges from it. Part 2a adds four launches to `testZComboRim`, a screenshot-only test the gate job already skips: room 1 and room 5 of a dive (`-UITestDepth 0` and `10`) in Light and Dark, shot as `*-18-depth-room1` and `*-18-depth-room5`. They run in the tour workflow only (it has no skip list), so the gate job's thin headroom is untouched. The test keeps its name, because renaming it would mean editing the skip list in `ios.yml`. Part 2b adds four more launches there (`-UITestEnv`), in Dark at the last room, shot as `dark-19-env-blur`, `dark-19-env-clutter`, `dark-19-env-video` and `dark-19-env-archive`. Light is not shot: its environments change by about 1 to 3 levels.
 
 **Not verifiable in the authoring container, and not claimed.** There is no Swift toolchain here, so CI is the first compile. A device pass is the owner's: whether a faint radial gradient bands on an OLED screen, and Reduce Transparency, Increase Contrast and Dynamic Type.
 
 ## 7. Rollout and doc amendments
 
-**Three PRs.** PR 1 (merged, #50): one torch, on every screen. PR 2a: depth, rooms 1 to 5 in the dive, and the far-shade correction. PR 2b: environments and motes, once section 5.3 is approved.
+**Four PRs.** PR 1 (merged, #50): one torch, on every screen. PR 2a (merged, #51): depth, rooms 1 to 5 in the dive, and the far-shade correction. PR 2b: environments. PR 2c: motes, once section 5.4 is approved. Motes get their own PR so that the one amendment to rule 8 is a separate, small decision.
 
-**Amendments, kept narrow (D7).** `DESIGN_SYSTEM.md` got a sentence in its Direction paragraph and a new rule 11, "One torch"; no existing rule is relaxed. `UI_ASSESSMENT.md` records D9 and D10. PR 2a adds one sentence to rule 11 (the canvas goes down with the rooms) and leaves rule 8 alone: easing a changed value is what it says. PR 2b will amend rule 8 for the motes, and nothing else.
+**Amendments, kept narrow (D7).** `DESIGN_SYSTEM.md` got a sentence in its Direction paragraph and a new rule 11, "One torch"; no existing rule is relaxed. `UI_ASSESSMENT.md` records D9 and D10. PR 2a adds one sentence to rule 11 (the canvas goes down with the rooms) and leaves rule 8 alone: easing a changed value is what it says. PR 2b adds a sentence to rule 11 (environments) and leaves rule 8 alone. PR 2c will amend rule 8 for the motes, and nothing else.
 
 ## 8. Not in this design
 

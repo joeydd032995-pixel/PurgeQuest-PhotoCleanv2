@@ -16,6 +16,7 @@
 //    -UITestFamily <skin>   force a family skin (dragons, undead, relics, behemoths, phantoms, glitch) onto the front card
 //    -UITestNoSkins         turn every family skin off, for comparison shots
 //    -UITestDepth <tenths>  force the dive canvas's descent, 0 (the first room) to 10 (the last), e.g. 10
+//    -UITestEnv <name>      force the dive canvas's environment: blur, clutter, video or archive
 //
 
 import Foundation
@@ -109,6 +110,23 @@ enum UITestSupport {
         #if DEBUG
         guard isTour, let raw = UserDefaults.standard.string(forKey: "UITestDepth") else { return nil }
         return Int(raw)
+        #else
+        return nil
+        #endif
+    }
+
+    /// The environment a tour launch forces onto the dive's canvas, from `-UITestEnv blur` (blur, clutter, video or archive),
+    /// or nil. A tour cannot know which dungeon theme its synthetic library earns.
+    static var forcedEnvironment: DiveEnvironment? {
+        #if DEBUG
+        guard isTour, let raw = UserDefaults.standard.string(forKey: "UITestEnv") else { return nil }
+        switch raw {
+        case "blur":    return .blur
+        case "clutter": return .clutter
+        case "video":   return .largeVideo
+        case "archive": return .archive
+        default:        return nil
+        }
         #else
         return nil
         #endif

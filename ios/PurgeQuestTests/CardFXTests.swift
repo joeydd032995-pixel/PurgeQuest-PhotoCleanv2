@@ -179,6 +179,136 @@ import Foundation
         }
     }
 
+    // MARK: Environments
+
+    @Test func aFocusNamesItsEnvironment() {
+        var seen: [DiveEnvironment] = []
+        for bucket in RoomBucket.allCases {
+            let environment = DiveEnvironment(focus: bucket)
+            #expect(environment != .plain, "\(bucket)")
+            #expect(!seen.contains(environment), "\(bucket) shares its environment with another bucket")
+            seen.append(environment)
+        }
+        #expect(seen.count == 4)
+        #expect(DiveEnvironment(focus: .blur) == .blur)
+        #expect(DiveEnvironment(focus: .screenshots) == .clutter)
+        #expect(DiveEnvironment(focus: .largeVideo) == .largeVideo)
+        #expect(DiveEnvironment(focus: .old) == .archive)
+    }
+
+    @Test func noEnvironmentIsTheDepthLookExactly() {
+        for isDark in [true, false] {
+            for step in 0...4 {
+                let descent: Double = Double(step) / 4
+                let plain = LightSource.look(descent: descent, isDark: isDark, environment: .plain)
+                #expect(plain == LightSource.look(descent: descent, isDark: isDark), "the default is plain")
+                #expect(plain.hazeAlpha == 0 && !plain.edgeIsRagged, "descent \(descent), dark: \(isDark)")
+            }
+        }
+    }
+
+    @Test func inDarkEachEnvironmentChangesOnlyWhatItSays() {
+        for step in 0...4 {
+            let descent: Double = Double(step) / 4
+            let plain = LightSource.look(descent: descent, isDark: true)
+
+            var blur = LightSource.look(descent: descent, isDark: true, environment: .blur)
+            #expect(close(blur.hazeAlpha, 0.05), "Blur's haze is 5%")
+            #expect(close(blur.vignetteAlpha, plain.vignetteAlpha * 0.6), "and its vignette is softer")
+            blur.hazeAlpha = 0
+            blur.vignetteAlpha = plain.vignetteAlpha
+            #expect(blur == plain, "Blur changes nothing else")
+
+            var clutter = LightSource.look(descent: descent, isDark: true, environment: .clutter)
+            #expect(clutter.edgeIsRagged, "Clutter's edge is ragged in Dark")
+            clutter.edgeIsRagged = false
+            #expect(clutter == plain, "Clutter changes nothing else")
+
+            var video = LightSource.look(descent: descent, isDark: true, environment: .largeVideo)
+            let heavier: Double = min(plain.vignetteAlpha * 1.4, 0.70)
+            #expect(close(video.vignetteAlpha, heavier), "Large Video's vignette is heavier, and never over 70%")
+            #expect(close(video.vignetteStart, plain.vignetteStart * 0.85), "and starts closer in")
+            #expect(close(video.vignetteEnd, plain.vignetteEnd * 0.85), "and ends closer in")
+            video.vignetteAlpha = plain.vignetteAlpha
+            video.vignetteStart = plain.vignetteStart
+            video.vignetteEnd = plain.vignetteEnd
+            #expect(video == plain, "Large Video changes nothing else")
+
+            var archive = LightSource.look(descent: descent, isDark: true, environment: .archive)
+            #expect(close(archive.torchAlpha, plain.torchAlpha * 1.5), "Archive's torch is one and a half times as strong")
+            archive.torchAlpha = plain.torchAlpha
+            #expect(archive == plain, "Archive changes nothing else")
+        }
+    }
+
+    @Test func lightTakesOnlyWhatLightensOrLeavesTheCornerAlone() {
+        for step in 0...4 {
+            let descent: Double = Double(step) / 4
+            let plain = LightSource.look(descent: descent, isDark: false)
+            #expect(LightSource.look(descent: descent, isDark: false, environment: .clutter) == plain, "no ragged edge in Light")
+            #expect(LightSource.look(descent: descent, isDark: false, environment: .largeVideo) == plain, "no heavier edge in Light")
+            let blur = LightSource.look(descent: descent, isDark: false, environment: .blur)
+            #expect(blur.hazeAlpha > 0, "Blur's haze lightens")
+            #expect(blur.vignetteAlpha <= plain.vignetteAlpha, "and its vignette is no stronger")
+            let archive = LightSource.look(descent: descent, isDark: false, environment: .archive)
+            #expect(close(archive.torchAlpha, plain.torchAlpha * 1.5), "Archive's torch")
+        }
+    }
+
+    @Test func textStaysReadableInEveryEnvironment() {
+        // The depth test's worst cases with the haze stacked in: the torch's point on the top edge and the far corner of a
+        // 440 x 956 pt screen, each seen through the vignette that reaches it.
+        let width: Double = 440
+        let height: Double = 956
+        let halfWidth: Double = width / 2
+        let halfHeight: Double = height / 2
+        let corner: Double = (halfWidth * halfWidth + halfHeight * halfHeight).squareRoot()
+        let torchDx: Double = LightSource.torchX * width - halfWidth
+        let torchRadius: Double = (torchDx * torchDx + halfHeight * halfHeight).squareRoot()
+        let white = ThemeRGB(red: 1, green: 1, blue: 1)
+        for theme in ColorTheme.allCases {
+            let n = ThemePalette.neutrals(for: theme)
+            for isDark in [true, false] {
+                let canvas = n.canvas.resolved(isDark: isDark)
+                let canvasTop = n.canvasTop.resolved(isDark: isDark)
+                let ink = LightSource.vignetteInk(isDark: isDark, neutrals: n)
+                for environment in DiveEnvironment.allCases {
+                    for step in 0...4 {
+                        let descent: Double = Double(step) / 4
+                        let look = LightSource.look(descent: descent, isDark: isDark, environment: environment)
+                        let torchLit = LightSource.torchColor(isDark: isDark).over(canvasTop, alpha: look.torchAlpha)
+                        let torchHazed = white.over(torchLit, alpha: look.hazeAlpha)
+                        let atTorch = ink.over(torchHazed, alpha: look.vignetteStrength(atRadius: torchRadius))
+                        let cornerHazed = white.over(canvas, alpha: look.hazeAlpha)
+                        let atCorner = ink.over(cornerHazed, alpha: look.vignetteStrength(atRadius: corner))
+                        for text in [n.textPrimary, n.textSecondary, n.textTertiary] {
+                            let color = text.resolved(isDark: isDark)
+                            let label = "\(theme), dark: \(isDark), \(environment), descent \(descent)"
+                            #expect(color.contrast(with: atTorch) >= 4.5, "\(label), torch point")
+                            #expect(color.contrast(with: atCorner) >= 4.5, "\(label), far corner")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    @Test func theRaggedEdgeStaysAtTheScreensEdges() {
+        let blobs = LightSource.raggedBlobs
+        #expect(blobs.count == 12)
+        #expect(LightSource.raggedAlpha > 0 && LightSource.raggedAlpha <= 0.4, "faint, never a wall")
+        for blob in blobs {
+            // Each disc is centred on an edge, or just off the screen...
+            let edge: Double = min(min(abs(blob.x), abs(1 - blob.x)), min(abs(blob.y), abs(1 - blob.y)))
+            #expect(edge <= 0.06, "a disc at \(blob.x), \(blob.y) is not on an edge")
+            // ...and stops short of the middle half of a 402 x 874 pt screen.
+            let dx: Double = max(max(0.25 - blob.x, 0), blob.x - 0.75) * 402
+            let dy: Double = max(max(0.25 - blob.y, 0), blob.y - 0.75) * 874
+            let gap: Double = (dx * dx + dy * dy).squareRoot()
+            #expect(gap >= blob.radius * 402, "a disc at \(blob.x), \(blob.y) reaches the middle of the screen")
+        }
+    }
+
     // MARK: Progress and arming
 
     @Test func progressIsSignedAndClamped() {

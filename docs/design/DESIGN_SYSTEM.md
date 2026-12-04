@@ -45,6 +45,9 @@ falls along the light.
     shadow offset. In a dive the canvas goes down with the rooms (`LightSource.look`): the torch burns lower
     and the vignette darkens, eased once when the room changes. Text on the canvas keeps 4.5:1 at every depth,
     the far corner included.
+    A dive can be dressed for what it clears (`DiveEnvironment`): Blur's haze, Clutter's ragged edge, Large Video's
+    heavier vignette, Archive's stronger torch. No tint (D9). In the Light appearance only what lightens, or leaves
+    its corner alone, applies.
 
 ## Seeing a change
 

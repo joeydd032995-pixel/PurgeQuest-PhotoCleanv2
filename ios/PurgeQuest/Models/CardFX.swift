@@ -111,10 +111,10 @@ nonisolated enum LightSource {
         isDark ? ThemeRGB(red: 0, green: 0, blue: 0) : neutrals.lightVignetteTint
     }
 
-    /// What the canvas draws at a descent. Descent 0 is the canvas every screen outside a dive has. The torch burns lower
-    /// and the vignette darkens with every room, and in Dark it closes in. Light's vignette keeps its reach: its dimmest
-    /// text has only a little contrast to spare at the corners.
-    static func look(descent: Double, isDark: Bool) -> CanvasLook {
+    /// What the canvas draws at a descent, before any environment. Descent 0 is the canvas every screen outside a dive has.
+    /// The torch burns lower and the vignette darkens with every room, and in Dark it closes in. Light's vignette keeps its
+    /// reach: its dimmest text has only a little contrast to spare at the corners.
+    private static func depthLook(descent: Double, isDark: Bool) -> CanvasLook {
         let t: Double = min(max(descent, 0), 1)
         let torchKept: Double = 1 - (1 - torchLeftInTheLastRoom) * t
         let torch: Double = torchAlpha(isDark: isDark) * torchKept
@@ -134,18 +134,77 @@ nonisolated enum LightSource {
     private static func mix(_ from: Double, _ to: Double, _ t: Double) -> Double {
         from + (to - from) * t
     }
+
+    // MARK: Environments: the canvas dressed for what a dive is clearing
+
+    static let blurHazeAlpha: Double = 0.05
+    static let blurVignetteKeep: Double = 0.6
+    static let largeVideoVignetteGain: Double = 1.4
+    static let largeVideoVignetteCap: Double = 0.70
+    static let largeVideoReachKeep: Double = 0.85
+    static let archiveTorchGain: Double = 1.5
+
+    /// The strength of each of Clutter's twelve discs at its centre.
+    static let raggedAlpha: Double = 0.25
+
+    /// Clutter's twelve discs along the screen's edges, fixed so that the edge looks the same every time. `x` and `y` are
+    /// shares of the screen's width and height, and a few sit just off the screen.
+    static let raggedBlobs: [EdgeBlob] = [
+        EdgeBlob(x: 0.10, y: -0.02, radius: 0.50), EdgeBlob(x: 0.38, y: -0.05, radius: 0.40),
+        EdgeBlob(x: 0.66, y: -0.03, radius: 0.46), EdgeBlob(x: 0.95, y: 0.00, radius: 0.44),
+        EdgeBlob(x: -0.04, y: 0.22, radius: 0.28), EdgeBlob(x: 1.04, y: 0.30, radius: 0.28),
+        EdgeBlob(x: -0.03, y: 0.55, radius: 0.27), EdgeBlob(x: 1.05, y: 0.62, radius: 0.28),
+        EdgeBlob(x: 0.05, y: 1.02, radius: 0.52), EdgeBlob(x: 0.40, y: 1.05, radius: 0.42),
+        EdgeBlob(x: 0.72, y: 1.03, radius: 0.48), EdgeBlob(x: 1.00, y: 0.98, radius: 0.40)
+    ]
+
+    /// What the canvas draws at a descent, dressed for an environment (design spec, section 5.3). `plain` is the depth look
+    /// itself, which is what every screen outside a dive draws.
+    static func look(descent: Double, isDark: Bool, environment: DiveEnvironment = .plain) -> CanvasLook {
+        let depth: CanvasLook = depthLook(descent: descent, isDark: isDark)
+        return dressed(depth, for: environment, isDark: isDark)
+    }
+
+    /// Light has no room for more shade at its corners (spec section 5.2), so it takes only what lightens or leaves them
+    /// alone: Blur's haze and softer vignette, and Archive's stronger torch. Clutter and Large Video are Dark's.
+    private static func dressed(_ base: CanvasLook, for environment: DiveEnvironment, isDark: Bool) -> CanvasLook {
+        var result: CanvasLook = base
+        switch environment {
+        case .plain:
+            break
+        case .blur:
+            result.hazeAlpha = blurHazeAlpha
+            result.vignetteAlpha = base.vignetteAlpha * blurVignetteKeep
+        case .clutter:
+            result.edgeIsRagged = isDark
+        case .largeVideo:
+            if isDark {
+                let heavier: Double = base.vignetteAlpha * largeVideoVignetteGain
+                result.vignetteAlpha = min(heavier, largeVideoVignetteCap)
+                result.vignetteStart = base.vignetteStart * largeVideoReachKeep
+                result.vignetteEnd = base.vignetteEnd * largeVideoReachKeep
+            }
+        case .archive:
+            result.torchAlpha = base.torchAlpha * archiveTorchGain
+        }
+        return result
+    }
 }
 
 /// What the canvas draws at one descent: the torch's strength and the vignette's strength and reach. Views draw it
 /// and decide nothing.
 nonisolated struct CanvasLook: Equatable {
     /// The torch's strength at its centre.
-    let torchAlpha: Double
+    var torchAlpha: Double
     /// The vignette's strength where it is full.
-    let vignetteAlpha: Double
+    var vignetteAlpha: Double
     /// The radii, in points from the screen's centre, where the vignette begins and where it is full.
-    let vignetteStart: Double
-    let vignetteEnd: Double
+    var vignetteStart: Double
+    var vignetteEnd: Double
+    /// A pale haze of white over the whole canvas, drawn under the vignette (Blur). 0 for none.
+    var hazeAlpha: Double = 0
+    /// Whether the canvas draws Clutter's ragged edge (`LightSource.raggedBlobs`).
+    var edgeIsRagged: Bool = false
 
     /// The vignette's strength `radius` points from the screen's centre: none inside `vignetteStart`, full outside
     /// `vignetteEnd`, a straight ramp between, as the canvas's radial gradient draws it.
@@ -155,6 +214,29 @@ nonisolated struct CanvasLook: Equatable {
         let along: Double = min(max((radius - vignetteStart) / span, 0), 1)
         return vignetteAlpha * along
     }
+}
+
+/// What a dive is clearing, as the canvas dresses it (design spec, section 5.3). `plain` is no environment.
+nonisolated enum DiveEnvironment: CaseIterable, Equatable {
+    case plain, blur, clutter, largeVideo, archive
+
+    /// The environment a Focused Dive names: one for each of `RoomBucket`'s four kinds of clutter.
+    init(focus: RoomBucket) {
+        switch focus {
+        case .blur:        self = .blur
+        case .screenshots: self = .clutter
+        case .largeVideo:  self = .largeVideo
+        case .old:         self = .archive
+        }
+    }
+}
+
+/// One soft disc of shade for Clutter's ragged edge. `x` and `y` are shares of the screen's width and height (a few sit just
+/// off the screen), and `radius` is a share of its width.
+nonisolated struct EdgeBlob: Equatable, Sendable {
+    let x: Double
+    let y: Double
+    let radius: Double
 }
 
 /// What a drag looks like: how far toward Delete or Keep, how the card tilts and lifts, whether the commit line has
