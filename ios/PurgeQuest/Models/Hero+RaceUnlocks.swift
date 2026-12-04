@@ -8,8 +8,10 @@
 
 import Foundation
 
-@MainActor
-extension Hero {
+// `nonisolated`, not `@MainActor`: `Hero.appearance`'s setter calls `rememberRace`, and that setter is not main-actor
+// isolated. An explicit `@MainActor` here is a hard error at that call; inferred isolation would only be a warning.
+// Views and tests on the main actor can still call all of it.
+nonisolated extension Hero {
 
     /// The races bought with gems. (A race being worn, and the Valkyrie, are owned too: see `ownsRace`.)
     var unlockedRaces: Set<HeroRace> {
