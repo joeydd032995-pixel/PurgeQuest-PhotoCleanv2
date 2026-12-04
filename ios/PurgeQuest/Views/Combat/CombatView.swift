@@ -22,6 +22,9 @@ struct CombatView: View {
     @State private var tipTerm: Glossary.Term? = nil
     /// Whether the swipe arrows have been seen. They show on the first card only, and not again.
     @State private var coachSeen = CoachMarkStore.hasSeen()
+    /// Whether "Level up your look" has been opened or dismissed, and whether its sheet is up.
+    @State private var lookOfferDone = LookOfferStore.isDone()
+    @State private var showLevelUp = false
     /// The decision the Undo pill is offering to take back right now, if any.
     @State private var undoOffer: DecisionHistory.Entry? = nil
     /// The front card's drag, for the tear and the barrier at the screen's edges. Only `ScreenEdgeOverlay` reads it.
@@ -52,6 +55,11 @@ struct CombatView: View {
                 .ignoresSafeArea()
         }
         .navigationBarBackButtonHidden(true)
+        .sheet(isPresented: $showLevelUp) {
+            if let hero = heroes.first {
+                LevelUpLookView(hero: hero) { lookOfferDone = true }
+            }
+        }
         // A dive is full screen: the tab bar would sit over the card's buttons and invite a tab change
         // in the middle of a room. Leaving the dive brings it back.
         .toolbar(.hidden, for: .tabBar)
@@ -101,6 +109,12 @@ struct CombatView: View {
         }
     }
 
+    /// "Not now": the offer goes and stays gone. The Hero tab keeps the same sheet.
+    private func dismissLookOffer() {
+        LookOfferStore.markDone()
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.85)) { lookOfferDone = true }
+    }
+
     /// Takes back the last decision (the Undo pill's action).
     private func undo() {
         guard let hero = heroes.first else { return }
@@ -141,7 +155,10 @@ struct CombatView: View {
                     hero: hero,
                     quests: quests,
                     onContinue: { Task { await combat.skipRoom(hero: hero, context: modelContext, quests: quests) } },
-                    onExit: { requestExit() }
+                    onExit: { requestExit() },
+                    showsLookOffer: LookOffer.shows(done: lookOfferDone),
+                    onLevelUp: { showLevelUp = true },
+                    onDismissLookOffer: { dismissLookOffer() }
                 )
             }
         case .sessionComplete:

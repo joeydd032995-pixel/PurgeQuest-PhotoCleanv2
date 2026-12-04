@@ -14,6 +14,7 @@ struct HeroTabView: View {
     private var hero: Hero? { heroes.first }
 
     @State private var showForge: Bool = false
+    @State private var showLevelUp: Bool = false
 
     /// Items currently equipped, one per wearable slot.
     private var equippedItems: [CosmeticItem] {
@@ -55,21 +56,12 @@ struct HeroTabView: View {
                     .foregroundStyle(.textSecondary)
             }
 
-            Button {
-                HapticsService.shared.light()
-                showForge = true
-            } label: {
-                Label("Forge Hero", systemImage: "hammer.fill")
-                    .font(.callout.weight(.bold))
-                    .frame(maxWidth: .infinity, minHeight: 44)
-                    .background(
-                        RoundedRectangle(cornerRadius: 10)
-                            .fill(Color.questAmber.opacity(0.15))
-                            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.questAmber.opacity(0.6), lineWidth: 1))
-                    )
-                    .foregroundStyle(.questAmber)
+            VStack(spacing: 8) {
+                heroAction("Forge Hero", systemImage: "hammer.fill", identifier: "hero.forge",
+                           spokenLabel: "Open the hero forge to customize your hero's look") { showForge = true }
+                heroAction(LookOffer.title, systemImage: "wand.and.stars", identifier: "hero.levelup",
+                           spokenLabel: "Level up your look: change the hero's name, class and race") { showLevelUp = true }
             }
-            .accessibilityLabel("Open the hero forge to customize your hero's look")
 
             XPBarView(progress: hero.levelProgress, level: hero.level)
                 .padding(.horizontal, 8)
@@ -94,6 +86,31 @@ struct HeroTabView: View {
         .fullScreenCover(isPresented: $showForge) {
             HeroForgeView(hero: hero)
         }
+        .sheet(isPresented: $showLevelUp) {
+            LevelUpLookView(hero: hero)
+        }
+    }
+
+    /// A quiet brass-outlined action under the hero's name. Both actions share it so they read as a pair; the plate
+    /// stays for each screen's one primary action.
+    private func heroAction(_ title: String, systemImage: String, identifier: String, spokenLabel: String,
+                            action: @escaping () -> Void) -> some View {
+        Button {
+            HapticsService.shared.light()
+            action()
+        } label: {
+            Label(title, systemImage: systemImage)
+                .font(.callout.weight(.bold))
+                .frame(maxWidth: .infinity, minHeight: 44)
+                .background(
+                    RoundedRectangle(cornerRadius: 10)
+                        .fill(Color.questAmber.opacity(0.15))
+                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.questAmber.opacity(0.6), lineWidth: 1))
+                )
+                .foregroundStyle(.questAmber)
+        }
+        .accessibilityLabel(spokenLabel)
+        .accessibilityIdentifier(identifier)
     }
 
     // MARK: - Equipped gear

@@ -12,6 +12,10 @@ struct RoomSummaryView: View {
     let quests: [Quest]
     let onContinue: () -> Void
     let onExit: () -> Void
+    /// "Level up your look" is offered here until the player has opened it or said "Not now" (`LookOffer`).
+    let showsLookOffer: Bool
+    let onLevelUp: () -> Void
+    let onDismissLookOffer: () -> Void
 
     @Environment(\.modelContext) private var modelContext
 
@@ -26,6 +30,7 @@ struct RoomSummaryView: View {
             VStack(spacing: 16) {
                 header
                 lootSummary
+                if showsLookOffer { lookOffer }
                 pendingGrid
                 questProgressPanel
             }
@@ -62,6 +67,44 @@ struct RoomSummaryView: View {
             }
             Spacer(minLength: 0)
         }
+    }
+
+    /// The reward for clearing a first room. It sits under the loot, not above the title, so the exit button stays where
+    /// it is in every room, and its buttons are quiet: the commit button below is this screen's one plate.
+    private var lookOffer: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text(LookOffer.title)
+                .font(.dungeonHeader)
+                .foregroundStyle(.textPrimary)
+            Text(LookOffer.message)
+                .font(.callout)
+                .foregroundStyle(.textSecondary)
+            HStack(spacing: 10) {
+                Button(action: onLevelUp) {
+                    Text(LookOffer.action)
+                        .font(.callout.weight(.bold))
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .background(
+                            RoundedRectangle(cornerRadius: 10)
+                                .fill(Color.brass.opacity(0.15))
+                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.brass.opacity(0.6), lineWidth: 1))
+                        )
+                        .foregroundStyle(Color.brass)
+                }
+                .accessibilityIdentifier("roomsummary.levelup")
+                Button(action: onDismissLookOffer) {
+                    Text(LookOffer.dismiss)
+                        .font(.callout.weight(.semibold))
+                        .frame(minWidth: 88, minHeight: 44)
+                        .foregroundStyle(.textSecondary)
+                }
+                .accessibilityIdentifier("roomsummary.levelup.dismiss")
+            }
+            .disabled(combat.phase == .purging)
+        }
+        .padding(12)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(DungeonPanelBackground(accent: .brass))
     }
 
     private var lootSummary: some View {

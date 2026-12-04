@@ -8,6 +8,7 @@
 
 import Foundation
 
+@MainActor
 extension LevelUpChoice {
 
     /// Starts from what the hero is now, so the sheet always opens on the truth, whatever was changed before.
