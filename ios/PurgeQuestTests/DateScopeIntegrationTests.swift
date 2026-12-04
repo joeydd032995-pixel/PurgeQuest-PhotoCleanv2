@@ -169,4 +169,17 @@ struct DateScopeIntegrationTests {
             #expect(!CoachMarkStore.hasSeen(in: defaults))
         }
     }
+
+    /// And it offers "Level up your look" again.
+    @Test func resettingAllDataBringsTheLookOfferBack() throws {
+        let container = try makeContainer()
+        let context = ModelContext(container)
+        try withDefaults { defaults in
+            LookOfferStore.markDone(in: defaults)
+            try withExtendedLifetime(container) {
+                GameDataService.resetAllData(in: context, defaults: defaults)
+            }
+            #expect(!LookOfferStore.isDone(in: defaults))
+        }
+    }
 }

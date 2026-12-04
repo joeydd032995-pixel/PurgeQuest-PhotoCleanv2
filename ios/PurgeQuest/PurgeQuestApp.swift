@@ -19,6 +19,7 @@ struct PurgeQuestApp: App {
         if UITestSupport.isTour {
             GlossaryStore.clear()
             CoachMarkStore.clear()
+            LookOfferStore.clear()
         }
     }
 
