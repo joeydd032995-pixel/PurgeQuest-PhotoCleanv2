@@ -10,7 +10,10 @@
 //    -UITestEquip <ids>     comma-separated cosmetic ids to unlock and equip
 //    -UITestMet <types>     comma-separated MonsterType raw values to mark as encountered
 //    -UITestEvent <id>      seasonal event to show as running (e.g. halloween)
+//    -pq.race <race>        the race the tour hero wears (a raw value such as golem), without buying it
 //    -UITestVariant <n>     paint variant (1...3) of the hero's race; pick the race with -pq.race
+//    -UITestPhotoAccess <state>  the photo access the tour reports: notDetermined, restricted, denied, limited or
+//                           authorized (the default), so the permission screen can be photographed in each
 //    -UITestDateScope <json>  date range to start with, in the form a range is saved in (kept in memory only)
 //    -UITestCardPose <L|R><points>  draw the front card mid-drag, e.g. L125 (toward Delete) or R55 (toward Keep)
 //    -UITestFamily <skin>   force a family skin (dragons, undead, relics, behemoths, phantoms, glitch) onto the front card
@@ -42,6 +45,29 @@ enum UITestSupport {
         }
         #else
         return nil
+        #endif
+    }
+
+    /// The `PHAuthorizationStatus` raw value a tour reports for `-UITestPhotoAccess <name>`: 0 not determined, 1
+    /// restricted, 2 denied, 3 authorized, 4 limited. Anything else, and no argument, is authorized, which is what
+    /// a tour has always reported.
+    static func photoStatusRaw(named name: String?) -> Int {
+        switch name {
+        case "notDetermined": return 0
+        case "restricted":    return 1
+        case "denied":        return 2
+        case "limited":       return 4
+        default:              return 3
+        }
+    }
+
+    /// The photo access this launch reports: always authorized outside a tour.
+    static var tourPhotoStatusRaw: Int {
+        #if DEBUG
+        guard isTour else { return 3 }
+        return photoStatusRaw(named: UserDefaults.standard.string(forKey: "UITestPhotoAccess"))
+        #else
+        return 3
         #endif
     }
 
@@ -167,6 +193,12 @@ enum UITestSupport {
         #if DEBUG
         guard isTour else { return }
         let defaults = UserDefaults.standard
+        // The race a tour launch asks for. Onboarding used to carry this choice in from UserDefaults (and now chooses
+        // nothing), so the tour sets it here, where it can never reach a release build.
+        if let raw = defaults.string(forKey: "pq.race"),
+           let hero = (try? context.fetch(FetchDescriptor<Hero>()))?.first {
+            hero.race = HeroRace(legacyRaw: raw)
+        }
         let equipIDs = ids(from: defaults.string(forKey: "UITestEquip"))
         if !equipIDs.isEmpty, let items = try? context.fetch(FetchDescriptor<CosmeticItem>()) {
             for id in equipIDs {

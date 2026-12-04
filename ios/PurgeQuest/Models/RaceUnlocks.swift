@@ -83,6 +83,4 @@ nonisolated enum RaceUnlocks {
     static func needsGemsMessage(_ race: HeroRace, missing: Int) -> String {
         "\(race.displayName) costs \(gemPrice) gems. You need \(missing) more. Clear rooms to earn them, or find gem packs in the Armory."
     }
-
-    static let onboardingNote = "Valkyrie is yours to start. The other seven races unlock with gems, from the Hero tab."
 }

@@ -2,29 +2,24 @@
 //  OnboardingView.swift
 //  PurgeQuest
 //
-//  Six-step onboarding: intro, photo permission, race picker (nine
-//  illustrated races), class picker (17 variants grouped by discipline),
-//  appearance customization (paint job + core recolors), and the swipe
-//  tutorial. Choices persist via UserDefaults and land on the hero record
-//  when GameDataService.provision runs as onboarding completes.
+//  Two screens, then the first room (sub-plan 1.5b): the promise, and the photo permission. There is nothing to
+//  choose here. Race, class and look arrive later as "Level up your look" (1.5a), and the hero is made with its
+//  defaults when the last plate is pressed. What the plate says on each screen is `FirstRunFlow`'s rule, which the
+//  Linux harness checks.
 //
 
 import SwiftUI
 import SwiftData
-import Photos
 
 struct OnboardingView: View {
     @Environment(AppState.self) private var appState
     @Environment(\.modelContext) private var modelContext
     @State private var pageIndex: Int = 0
     @State private var requestingPermission: Bool = false
-    @State private var selectedRace: HeroRace = .valkyrie
-    @State private var selectedClass: HeroClass = .paladinHoly
-    @State private var heroName: String = ""
-    @State private var draftLook: HeroAppearance = .default(for: .valkyrie)
-    @State private var previewHero: Hero = Hero()
 
-    private let totalPages = 6
+    private var step: FirstRunFlow.Step {
+        FirstRunFlow.steps[min(max(pageIndex, 0), FirstRunFlow.steps.count - 1)]
+    }
 
     var body: some View {
         ZStack {
@@ -32,7 +27,7 @@ struct OnboardingView: View {
 
             VStack(spacing: 0) {
                 HStack(spacing: 8) {
-                    ForEach(0..<totalPages, id: \.self) { i in
+                    ForEach(0..<FirstRunFlow.steps.count, id: \.self) { i in
                         RoundedRectangle(cornerRadius: 3)
                             .fill(i == pageIndex ? Color.questAmber : Color.dungeonAsh)
                             .frame(width: i == pageIndex ? 24 : 8, height: 6)
@@ -41,23 +36,14 @@ struct OnboardingView: View {
                 }
                 .padding(.top, 16)
 
+                // The pager can be swiped as well as stepped with the plate. Both screens are always reachable:
+                // the way past the permission screen is the plate, and it only exists once the library can be read.
                 TabView(selection: $pageIndex) {
-                    introPage.tag(0)
+                    promisePage.tag(0)
                     permissionPage.tag(1)
-                    racePage.tag(2)
-                    classPage.tag(3)
-                    lookPage.tag(4)
-                    swipeTutorialPage.tag(5)
                 }
                 .tabViewStyle(.page(indexDisplayMode: .never))
                 .animation(.easeInOut, value: pageIndex)
-                // The pager can be swiped as well as stepped with Continue. Swiping must not get past the
-                // permission page while the app cannot see the library.
-                .onChange(of: pageIndex) { _, page in
-                    if page > Self.permissionPageIndex && !permissionGranted {
-                        withAnimation { pageIndex = Self.permissionPageIndex }
-                    }
-                }
 
                 bottomBar
                     .padding(.horizontal, 20)
@@ -68,19 +54,25 @@ struct OnboardingView: View {
 
     // MARK: - Pages
 
-    private var introPage: some View {
-        VStack(spacing: 24) {
+    /// The promise is the loudest text on the screen: it is what the player is here for.
+    private var promisePage: some View {
+        VStack(spacing: 22) {
             Spacer()
             WordmarkView()
             EmblemView()
-                .frame(maxWidth: 220)
-            VStack(spacing: 12) {
-                Text("Your library is a dungeon.\nPhotos and videos hide as monsters.\nSwipe to decide. Deleted photos wait 30 days in Recently Deleted.")
-                    .font(.headline)
+                .frame(maxWidth: 180)
+            VStack(spacing: 10) {
+                Text("Reclaim your storage.")
+                    .font(.dungeonTitle)
+                    .foregroundStyle(.textPrimary)
+                    .multilineTextAlignment(.center)
+                    .accessibilityAddTraits(.isHeader)
+                Text("Your photos and videos hide as monsters.\nSwipe to decide what stays.")
+                    .font(.callout)
                     .foregroundStyle(.textSecondary)
                     .multilineTextAlignment(.center)
-                    .padding(.horizontal, 24)
             }
+            .padding(.horizontal, 24)
             Spacer()
         }
     }
@@ -110,8 +102,8 @@ struct OnboardingView: View {
     }
 
     /// What the player can do about the current access. When it is open there is nothing to do here and
-    /// Continue, in the bottom bar, is the one plate. Otherwise this is the one plate, so the page never
-    /// shows two.
+    /// "Enter the Dungeon", in the bottom bar, is the one plate. Otherwise this is the one plate, so the page
+    /// never shows two.
     @ViewBuilder
     private func permissionAction(_ access: PhotoAccess) -> some View {
         switch access {
@@ -177,131 +169,11 @@ struct OnboardingView: View {
             .foregroundStyle(tint)
     }
 
-    // MARK: Race page
-
-    private var racePage: some View {
-        VStack(spacing: 14) {
-            Text("Choose Your Race")
-                .font(.dungeonTitle)
-                .foregroundStyle(.textPrimary)
-                .padding(.top, 20)
-            Text("Eight illustrated races. Every paint job recolorable.")
-                .font(.callout)
-                .foregroundStyle(.textSecondary)
-            Text(RaceUnlocks.onboardingNote)
-                .font(.pqMeta)
-                .foregroundStyle(.textSecondary)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, 24)
-
-            ScrollView {
-                // Nothing can be bought here: a new hero has no gems and no store yet. Only the free race can be chosen.
-                RacePicker(selected: selectedRace, previewHero: previewHero, identifierPrefix: "onboarding.race",
-                           isOwned: { RaceUnlocks.isFree($0) }) { race in
-                    guard RaceUnlocks.isFree(race) else {
-                        HapticsService.shared.warning()
-                        return
-                    }
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                        selectedRace = race
-                        selectedClass = race.recommendedClass
-                        draftLook = .default(for: race)
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
-            }
-        }
-    }
-
-    // MARK: Class page
-
-    private var classPage: some View {
-        VStack(spacing: 14) {
-            Text("Choose Your Class")
-                .font(.dungeonTitle)
-                .foregroundStyle(.textPrimary)
-                .padding(.top, 20)
-
-            TextField("Hero name", text: $heroName)
-                .textFieldStyle(.plain)
-                .padding(12)
-                .background(Color.dungeonStone, in: RoundedRectangle(cornerRadius: 10))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
-                .padding(.horizontal, 20)
-
-            ScrollView {
-                ClassPicker(selected: selectedClass) { hc in
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                        selectedClass = hc
-                    }
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
-            }
-        }
-    }
-
-    // MARK: Look page
-
-    private var lookPage: some View {
-        VStack(spacing: 14) {
-            Text("Shape Your Look")
-                .font(.dungeonTitle)
-                .foregroundStyle(.textPrimary)
-                .padding(.top, 20)
-
-            HeroSpriteView(hero: previewHero, appearance: draftLook, size: 190)
-                .frame(height: 190)
-
-            ScrollView {
-                VStack(spacing: 16) {
-                    LookPicker(look: $draftLook, race: selectedRace)
-                    Text("Deep customization lives in the Hero Forge after onboarding.")
-                        .font(.caption2)
-                        .foregroundStyle(.textTertiary)
-                }
-                .padding(.horizontal, 20)
-                .padding(.top, 4)
-            }
-        }
-    }
-
-    private var swipeTutorialPage: some View {
-        VStack(spacing: 18) {
-            Spacer()
-            Text("How to Review")
-                .font(.dungeonTitle)
-                .foregroundStyle(.textPrimary)
-            Text("Each item appears as a card.\nSwipe to choose its fate.")
-                .font(.callout)
-                .foregroundStyle(.textSecondary)
-                .multilineTextAlignment(.center)
-
-            DemoSwipeCard()
-                .frame(height: 320)
-                .padding(.horizontal, 30)
-
-            HStack(spacing: 10) {
-                Label("Swipe left to delete", systemImage: "arrow.left")
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(.combatCrimson)
-                    .padding(.vertical, 8).padding(.horizontal, 12)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.combatCrimson.opacity(0.12)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.combatCrimson.opacity(0.5), lineWidth: 1)))
-                Label("Swipe right to keep", systemImage: "arrow.right")
-                    .font(.callout.weight(.semibold))
-                    .foregroundStyle(.gemEmerald)
-                    .padding(.vertical, 8).padding(.horizontal, 12)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.gemEmerald.opacity(0.12)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gemEmerald.opacity(0.5), lineWidth: 1)))
-            }
-            Spacer()
-        }
-    }
-
     // MARK: - Bottom bar
 
     private var bottomBar: some View {
-        HStack {
+        let plate = FirstRunFlow.plate(on: step, access: appState.photoAccess)
+        return HStack {
             if pageIndex > 0 {
                 Button {
                     withAnimation { pageIndex = max(0, pageIndex - 1) }
@@ -311,100 +183,37 @@ struct OnboardingView: View {
             }
             Spacer()
             // While the library is closed, the permission page's own button is the one plate on screen.
-            if !continueBlockedByPermission {
+            if let title = plate.title {
                 Button {
-                    advance()
+                    advance(plate)
                 } label: {
-                    Text(pageIndex == totalPages - 1 ? "Enter the Dungeon" : "Continue")
+                    Text(title)
                 }
                 .buttonStyle(.gold)
             }
         }
-        // Keeps the page from jumping when Continue appears and disappears.
+        // Keeps the page from jumping when the plate appears and disappears.
         .frame(minHeight: 52)
     }
 
-    /// The index of the permission page in the pager.
-    private static let permissionPageIndex = 1
-
-    /// Whether the app may open the library (full or limited access).
-    private var permissionGranted: Bool { appState.photoAccess.canReview }
-
-    /// The permission page cannot be passed until photo access is granted (full or limited).
-    private var continueBlockedByPermission: Bool {
-        pageIndex == Self.permissionPageIndex && !permissionGranted
-    }
-
-    private func advance() {
-        if pageIndex < totalPages - 1 {
-            withAnimation { pageIndex += 1 }
-        } else {
-            // Save the hero choices, then apply them before the main tabs appear. The launch
-            // task ran before this screen was shown, so it cannot: on a first run it made a
-            // default hero, and after "Reset all PurgeQuest data" it left the store empty.
-            UserDefaults.standard.set(selectedClass.rawValue, forKey: "pq.selectedClass")
-            UserDefaults.standard.set(selectedRace.rawValue, forKey: "pq.race")
-            draftLook.race = selectedRace
-            if let data = try? JSONEncoder().encode(draftLook) {
-                UserDefaults.standard.set(data, forKey: "pq.appearanceDraft")
-            }
-            let trimmed = heroName.trimmingCharacters(in: .whitespaces)
-            UserDefaults.standard.set(trimmed.isEmpty ? "Hero" : trimmed, forKey: "pq.heroName")
-            GameDataService.provision(in: modelContext)
-            appState.completeOnboarding()
-        }
-    }
-}
-
-// MARK: - Tutorial demo
-
-private struct DemoSwipeCard: View {
-    @State private var offset: CGFloat = 0
-    @State private var animateRight: Bool = false
-
-    var body: some View {
-        ZStack {
-            // Static placeholder card
-            RoundedRectangle(cornerRadius: 12)
-                .fill(Color.dungeonStoneLight)
-                .overlay(
-                    RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.questAmber.opacity(0.5), lineWidth: 1.5)
-                )
-                .overlay(
-                    VStack(spacing: 12) {
-                        Image(systemName: "drop.halffull")
-                            .font(.system(size: 60, weight: .bold))
-                            .foregroundStyle(.questAmber)
-                        Text("Blur Beast")
-                            .font(.dungeonHeader)
-                            .foregroundStyle(.textPrimary)
-                        Text("4.2 MB · 3 yr ago")
-                            .font(.caption)
-                            .foregroundStyle(.textSecondary)
-                    }
-                )
-                .offset(x: offset)
-                .rotationEffect(.degrees(Double(offset / 20)))
-                .onAppear {
-                    Task { await loop() }
-                }
+    private func advance(_ plate: FirstRunFlow.Plate) {
+        switch plate {
+        case .next:
+            withAnimation { pageIndex = min(pageIndex + 1, FirstRunFlow.steps.count - 1) }
+        case .enterTheDungeon:
+            enterTheDungeon()
+        case .noPlate:
+            break
         }
     }
 
-    private func loop() async {
-        while true {
-            try? await Task.sleep(for: .seconds(1.0))
-            await MainActor.run {
-                withAnimation(.spring(response: 0.6, dampingFraction: 0.7)) {
-                    offset = animateRight ? 140 : -140
-                }
-            }
-            try? await Task.sleep(for: .seconds(0.8))
-            await MainActor.run {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { offset = 0 }
-                animateRight.toggle()
-            }
-        }
+    /// Ends onboarding and opens the first room. The launch task ran before this screen was shown, so on a first
+    /// run it made a default hero, and after "Reset all PurgeQuest data" it left the store empty: provision again so
+    /// the hero and every seed are there when the main tabs appear. The room itself is opened by the Library, once
+    /// it is on screen (see `AppState.firstRoomPending`).
+    private func enterTheDungeon() {
+        GameDataService.provision(in: modelContext)
+        appState.firstRoomPending = true
+        appState.completeOnboarding()
     }
 }

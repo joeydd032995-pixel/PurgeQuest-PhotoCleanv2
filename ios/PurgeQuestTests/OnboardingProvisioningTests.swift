@@ -2,10 +2,10 @@
 //  OnboardingProvisioningTests.swift
 //  PurgeQuest
 //
-//  The hero, the seeded catalogs and the choices made in onboarding must all be in the
-//  store whenever the main tabs open: at launch, after a first-run onboarding, and after
-//  "Reset all PurgeQuest data" followed by onboarding (the Hero tab used to say
-//  "No hero found." there, because the hero was only ever created at launch).
+//  The hero and the seeded catalogs must be in the store whenever the main tabs open: at launch, after a
+//  first-run onboarding, and after "Reset all PurgeQuest data" followed by onboarding (the Hero tab used to say
+//  "No hero found." there, because the hero was only ever created at launch). Onboarding chooses nothing any more
+//  (sub-plan 1.5b), so the hero it leaves is the default one.
 //
 
 import Testing
@@ -66,34 +66,15 @@ struct OnboardingProvisioningTests {
         )
     }
 
-    /// What OnboardingView saves when the player picks a race and taps "Enter the Dungeon".
-    private func saveOnboardingChoices(
-        race: HeroRace,
-        name: String = "Hero",
-        paintVariant: Int = 1,
-        to defaults: UserDefaults
-    ) throws {
-        var look = HeroAppearance.default(for: race)
-        look.race = race
-        look.paintVariant = paintVariant
-        let draft = try JSONEncoder().encode(look)
-        defaults.set(race.recommendedClass.rawValue, forKey: "pq.selectedClass")
-        defaults.set(race.rawValue, forKey: "pq.race")
-        defaults.set(draft, forKey: "pq.appearanceDraft")
-        defaults.set(name, forKey: "pq.heroName")
-    }
-
     // MARK: - Tests
 
     @Test func aFreshStoreGetsAHeroAndEverySeed() throws {
-        try withStore { context, defaults in
-            let hero = GameDataService.provision(in: context, defaults: defaults)
+        try withStore { context, _ in
+            let hero = GameDataService.provision(in: context)
 
             let heroes = try all(Hero.self, in: context)
             #expect(heroes.count == 1)
             #expect(heroes.first?.id == hero.id)
-            #expect(hero.name == "Hero")
-            #expect(hero.race == .valkyrie)
 
             let found = try counts(in: context)
             #expect(found.achievements > 0)
@@ -102,27 +83,27 @@ struct OnboardingProvisioningTests {
         }
     }
 
-    @Test func theChoicesMadeInOnboardingLandOnTheHero() throws {
-        try withStore { context, defaults in
-            try saveOnboardingChoices(race: .lostSouls, name: "Morrigan", paintVariant: 2, to: defaults)
+    /// Onboarding no longer asks for a race, a class, a look or a name, so the hero the first room opens with is
+    /// the default one, and the free race is the one it wears.
+    @Test func theHeroOnboardingLeavesIsTheDefaultOne() throws {
+        try withStore { context, _ in
+            let hero = GameDataService.provision(in: context)
 
-            let hero = GameDataService.provision(in: context, defaults: defaults)
-
-            #expect(hero.race == .lostSouls)
-            #expect(hero.heroClass == .paladinUnholy)
-            #expect(hero.name == "Morrigan")
-            #expect(hero.appearance.race == .lostSouls)
-            #expect(hero.appearance.paintVariant == 2)
-            // The drafted look is applied once, so later Forge edits always win.
-            #expect(defaults.data(forKey: "pq.appearanceDraft") == nil)
+            #expect(hero.name == "Hero")
+            #expect(hero.race == .valkyrie)
+            #expect(hero.heroClass == .paladinHoly)
+            #expect(hero.level == 1)
+            #expect(hero.gems == 0)
+            #expect(hero.ownsRace(.valkyrie))
         }
     }
 
-    /// The reported bug: reset, pick Lost Souls, open the Hero tab > "No hero found.".
-    @Test func resettingAndThenChoosingARaceStillLeavesAHero() throws {
+    /// The reported bug: reset, go through onboarding again, open the Hero tab > "No hero found.". Finishing
+    /// onboarding provisions again, and that is what this pins.
+    @Test func resettingAndThenFinishingOnboardingStillLeavesAHero() throws {
         try withStore { context, defaults in
             // The app launches on an existing install and the player has earned some gems.
-            let original = GameDataService.provision(in: context, defaults: defaults)
+            let original = GameDataService.provision(in: context)
             original.gems = 500
             try context.save()
             // Read before the reset: SwiftData traps on a deleted model's properties.
@@ -133,18 +114,16 @@ struct OnboardingProvisioningTests {
             let afterReset = try all(Hero.self, in: context)
             #expect(afterReset.isEmpty)
 
-            // Onboarding: pick Lost Souls, then "Enter the Dungeon".
-            try saveOnboardingChoices(race: .lostSouls, to: defaults)
-            let hero = GameDataService.provision(in: context, defaults: defaults)
+            // Onboarding's last plate.
+            let hero = GameDataService.provision(in: context)
 
             let heroes = try all(Hero.self, in: context)
             #expect(heroes.count == 1)
             #expect(heroes.first?.id == hero.id)
-            // A new character with none of the old progress, wearing the chosen race.
+            // A new character with none of the old progress.
             #expect(hero.id != originalID)
             #expect(hero.gems == 0)
-            #expect(hero.race == .lostSouls)
-            #expect(hero.heroClass == .paladinUnholy)
+            #expect(hero.race == .valkyrie)
 
             // The seeds come back too, so Armory, Trophies and the daily quests are not empty.
             let found = try counts(in: context)
@@ -155,13 +134,13 @@ struct OnboardingProvisioningTests {
     }
 
     @Test func provisioningTwiceDoesNotDuplicateOrResetAnything() throws {
-        try withStore { context, defaults in
-            let first = GameDataService.provision(in: context, defaults: defaults)
+        try withStore { context, _ in
+            let first = GameDataService.provision(in: context)
             first.gems = 250
             try context.save()
             let before = try counts(in: context)
 
-            let second = GameDataService.provision(in: context, defaults: defaults)
+            let second = GameDataService.provision(in: context)
 
             let after = try counts(in: context)
             #expect(second.id == first.id)
@@ -170,65 +149,34 @@ struct OnboardingProvisioningTests {
         }
     }
 
-    @Test func savedLegacyValuesStillMigrate() throws {
-        try withStore { context, defaults in
-            defaults.set("skeleton_warrior", forKey: "pq.race")
-            defaults.set("purgeKnight", forKey: "pq.selectedClass")
-
-            let hero = GameDataService.provision(in: context, defaults: defaults)
-
-            #expect(hero.race == .skeletalUndead)
-            #expect(hero.heroClass == .paladinHoly)
-        }
-    }
-
-    /// The Forge can change race. Launch used to re-apply the onboarding race every time, so the
-    /// change was undone at the next launch.
+    /// The Forge and the "Level up your look" sheet can change race. Provisioning, which runs at every launch, must
+    /// never put it back.
     @Test func aRaceChangedAfterOnboardingSurvivesTheNextLaunch() throws {
-        try withStore { context, defaults in
-            try saveOnboardingChoices(race: .lostSouls, to: defaults)
-            let hero = GameDataService.provision(in: context, defaults: defaults)
-            #expect(hero.race == .lostSouls)
-
-            // The player picks another race in the Forge and saves.
+        try withStore { context, _ in
+            let hero = GameDataService.provision(in: context)
             hero.race = .golem
             try context.save()
 
-            // The next launch provisions again.
-            let relaunched = GameDataService.provision(in: context, defaults: defaults)
+            let relaunched = GameDataService.provision(in: context)
 
             #expect(relaunched.id == hero.id)
             #expect(relaunched.race == .golem)
         }
     }
 
-    @Test func onboardingChoicesAreClearedOnceApplied() throws {
+    /// After a reset the first room is a first room again: the arrows come back with the rest of the progress.
+    @Test func resetForgetsOnboardingAndTheFirstCardArrows() throws {
         try withStore { context, defaults in
-            try saveOnboardingChoices(race: .lostSouls, name: "Morrigan", to: defaults)
-            defaults.set("magician", forKey: "pq.archetype") // written by older versions
-
-            GameDataService.provision(in: context, defaults: defaults)
-
-            for key in ["pq.selectedClass", "pq.race", "pq.appearanceDraft", "pq.archetype", "pq.heroName"] {
-                #expect(defaults.object(forKey: key) == nil, "\(key) should be cleared once it is applied")
-            }
-        }
-    }
-
-    @Test func resetForgetsOnboardingAndAnyChoicesStillSaved() throws {
-        try withStore { context, defaults in
-            GameDataService.provision(in: context, defaults: defaults)
+            GameDataService.provision(in: context)
             defaults.set(true, forKey: "pq.hasOnboarded")
-            // Choices saved but not applied yet, for example if the app was closed in between.
-            try saveOnboardingChoices(race: .lostSouls, name: "Morrigan", to: defaults)
+            CoachMarkStore.markSeen(in: defaults)
 
             GameDataService.resetAllData(in: context, defaults: defaults)
 
             let heroes = try all(Hero.self, in: context)
             #expect(heroes.isEmpty)
-            for key in GameDataService.onboardingChoiceKeys + ["pq.hasOnboarded"] {
-                #expect(defaults.object(forKey: key) == nil, "\(key) should be cleared by a reset")
-            }
+            #expect(defaults.object(forKey: "pq.hasOnboarded") == nil, "onboarding should run again")
+            #expect(!CoachMarkStore.hasSeen(in: defaults), "the first card should carry its arrows again")
         }
     }
 }

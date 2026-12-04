@@ -25,24 +25,21 @@ enum GameDataService {
     }
 
     /// Gets the store ready for the main tabs: seeds the achievement, cosmetic and quest
-    /// catalogs, makes sure a hero exists, and applies the choices onboarding saved.
+    /// catalogs and makes sure a hero exists.
     ///
     /// Every step is idempotent, so this runs at launch and again when onboarding finishes.
     /// The second call matters. "Reset all PurgeQuest data" deletes the hero and every seed
-    /// and then shows onboarding again, and the race, class, name and look picked there exist
-    /// only as UserDefaults until this applies them. Without it the main tabs open on an
-    /// empty store and the Hero tab says "No hero found.".
-    ///
-    /// The saved choices are applied once and then cleared, so a later change (the Forge can
-    /// change race, for one) is never undone by the next launch.
+    /// and then shows onboarding again, and nothing else makes them again before the main tabs
+    /// open. Without it they open on an empty store and the Hero tab says "No hero found.".
+    /// A new hero has the defaults (`Hero()`); race, class and look are chosen later, in the
+    /// "Level up your look" sheet and the Hero Forge.
     @discardableResult
-    static func provision(in context: ModelContext, defaults: UserDefaults = .standard) -> Hero {
+    static func provision(in context: ModelContext) -> Hero {
         seedAchievementsIfNeeded(in: context)
         seedCosmeticsIfNeeded(in: context)
         refreshDailyQuestsIfNeeded(in: context)
 
         let hero = loadOrCreateHero(in: context)
-        applyOnboardingChoices(to: hero, defaults: defaults)
         try? context.save()
 
         // Bring achievement progress in line with lifetime stats and the deletion log.
@@ -50,45 +47,10 @@ enum GameDataService {
         return hero
     }
 
-    /// The UserDefaults keys onboarding writes. Each choice lives there only until `provision`
-    /// applies it; reset clears any that are still waiting.
-    static let onboardingChoiceKeys = [
-        "pq.selectedClass", "pq.race", "pq.appearanceDraft", "pq.archetype", "pq.heroName"
-    ]
-
-    static func clearOnboardingChoices(from defaults: UserDefaults = .standard) {
-        for key in onboardingChoiceKeys { defaults.removeObject(forKey: key) }
-    }
-
-    /// Copies the choices onboarding saved in UserDefaults onto the hero, then clears them so
-    /// later changes (a new race from the Forge, say) always win over what was saved here.
-    private static func applyOnboardingChoices(to hero: Hero, defaults: UserDefaults) {
-        if let className = defaults.string(forKey: "pq.selectedClass") {
-            let cls = HeroClass(rawValue: className) ?? HeroClass.legacyClass(forRaw: className)
-            if let cls { hero.heroClass = cls }
-        }
-        if let raceRaw = defaults.string(forKey: "pq.race") {
-            // legacyRaw migrates the removed Skeleton Warrior pack.
-            hero.race = HeroRace(legacyRaw: raceRaw)
-        }
-        if let lookData = defaults.data(forKey: "pq.appearanceDraft") {
-            hero.appearance = HeroAppearance.decode(lookData, for: hero.archetype)
-        }
-        if let archetypeRaw = defaults.string(forKey: "pq.archetype"),
-           let archetype = CharacterArchetype(rawValue: archetypeRaw) {
-            hero.archetype = archetype
-        }
-        if let name = defaults.string(forKey: "pq.heroName"), !name.isEmpty {
-            hero.name = name
-        }
-        clearOnboardingChoices(from: defaults)
-    }
-
     /// "Reset all PurgeQuest data": erases the hero, the progress and the seeded catalogs, and
-    /// forgets that onboarding ever ran, including any choices still waiting to be applied, so
-    /// the player starts again from a clean slate (the saved date range included: the spared and
-    /// purged memory it narrows is gone too). The caller sends the UI back to onboarding and clears
-    /// AppState's copy of the range.
+    /// forgets that onboarding ever ran, so the player starts again from a clean slate (the saved
+    /// date range included: the spared and purged memory it narrows is gone too). The caller sends
+    /// the UI back to onboarding and clears AppState's copy of the range.
     static func resetAllData(in context: ModelContext, defaults: UserDefaults = .standard) {
         for hero in (try? context.fetch(FetchDescriptor<Hero>())) ?? [] { context.delete(hero) }
         for record in (try? context.fetch(FetchDescriptor<DeletedMediaRecord>())) ?? [] { context.delete(record) }
@@ -98,7 +60,6 @@ enum GameDataService {
         for item in (try? context.fetch(FetchDescriptor<CosmeticItem>())) ?? [] { context.delete(item) }
         try? context.save()
         defaults.removeObject(forKey: "pq.hasOnboarded")
-        clearOnboardingChoices(from: defaults)
         DateScopeStore.clear(in: defaults)
         GlossaryStore.clear(in: defaults)
         CoachMarkStore.clear(in: defaults)

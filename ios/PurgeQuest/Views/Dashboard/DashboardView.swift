@@ -71,6 +71,14 @@ struct DashboardView: View {
         .onChange(of: appState.combatRequested) { _, requested in
             if requested { markDiveExplained() }
         }
+        // The end of onboarding asks for the first room (a mixed dive, whatever came before). It is opened here, with
+        // the Library on screen, and not by onboarding itself: see `AppState.firstRoomPending`.
+        .task {
+            guard appState.firstRoomPending else { return }
+            appState.firstRoomPending = false
+            appState.diveFocus = nil
+            appState.combatRequested = true
+        }
         .task {
             libraryStats = PhotoLibraryService.shared.fetchLibraryStats()
             updateStreak()

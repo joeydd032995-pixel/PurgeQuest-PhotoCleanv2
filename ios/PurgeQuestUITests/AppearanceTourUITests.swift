@@ -513,14 +513,58 @@ final class AppearanceTourUITests: XCTestCase {
         shot("\(mode)-00-splash")
         splash.terminate()
 
-        let onboarding = launch(mode, phase: "onboarding")
+        // Onboarding is two screens (sub-plan 1.5b): the promise, then the photo permission. The permission screen is
+        // shot the way a new install first sees it (access not asked yet), after a refusal, and once access is open,
+        // where the plate reads Enter the Dungeon.
+        let onboarding = launch(mode, phase: "onboarding", extra: ["-UITestPhotoAccess", "notDetermined"])
         if onboarding.buttons["Continue"].waitForExistence(timeout: 20) {
             settle(1.0)
             shot("\(mode)-01-onboarding")
+            measurePlate(onboarding, "Continue", "promise", mode)
+            onboarding.buttons["Continue"].tap()
+            if onboarding.buttons["Allow photo access"].waitForExistence(timeout: 10) {
+                settle(1.0)
+                shot("\(mode)-02-onboarding-permission")
+                measurePlate(onboarding, "Allow photo access", "permission, not asked", mode)
+            } else {
+                XCTFail("the permission screen did not offer Allow photo access (\(mode))")
+            }
         } else {
             XCTFail("onboarding intro did not appear (\(mode))")
         }
         onboarding.terminate()
+
+        let states: [(access: String, control: String, shotName: String)] = [
+            ("denied", "Open Settings", "03-onboarding-permission-denied"),
+            ("authorized", "Enter the Dungeon", "04-onboarding-ready")
+        ]
+        for state in states {
+            let app = launch(mode, phase: "onboarding", extra: ["-UITestPhotoAccess", state.access])
+            guard app.buttons["Continue"].waitForExistence(timeout: 20) else {
+                XCTFail("onboarding intro did not appear (\(mode), \(state.access))")
+                app.terminate()
+                continue
+            }
+            app.buttons["Continue"].tap()
+            if app.buttons[state.control].waitForExistence(timeout: 10) {
+                settle(1.0)
+                shot("\(mode)-\(state.shotName)")
+                measurePlate(app, state.control, "permission, \(state.access)", mode)
+            } else {
+                XCTFail("the permission screen did not offer \(state.control) (\(mode), \(state.access))")
+            }
+            app.terminate()
+        }
+    }
+
+    /// Reports where a screen's one plate sits, so the report can say it is above the fold and how big it is.
+    @MainActor
+    private func measurePlate(_ app: XCUIApplication, _ label: String, _ screen: String, _ mode: String) {
+        let plate = app.buttons[label].firstMatch
+        guard plate.exists else { return }
+        let f = plate.frame
+        note("measure (\(mode)): \(screen) plate \"\(label)\" \(Int(f.width))x\(Int(f.height)) pt at y \(Int(f.minY)), "
+             + "screen \(Int(app.frame.width))x\(Int(app.frame.height)) pt, on screen: \(app.frame.contains(f))")
     }
 
     // MARK: - Main tabs
