@@ -19,6 +19,9 @@ struct RacePicker: View {
     let previewHero: Hero
     /// Each card is `"<prefix>.<race raw value>"` for UI tests, e.g. `onboarding.race.valkyrie`.
     let identifierPrefix: String
+    /// Whether the player may wear a race. The rest show a lock and their price in gems (`RaceUnlocks`) and are still
+    /// tappable: a locked tap is reported like any other, and the caller decides what it means (offer to unlock it, or not).
+    let isOwned: (HeroRace) -> Bool
     let onSelect: (HeroRace) -> Void
 
     var body: some View {
@@ -31,6 +34,7 @@ struct RacePicker: View {
 
     private func card(_ race: HeroRace) -> some View {
         let isSelected = selected == race
+        let locked = !isOwned(race)
         return Button {
             HapticsService.shared.light()
             onSelect(race)
@@ -38,6 +42,7 @@ struct RacePicker: View {
             VStack(spacing: 8) {
                 HeroSpriteView(hero: previewHero, appearance: .default(for: race), size: 104, isAnimated: false)
                     .frame(height: 104)
+                    .opacity(locked ? 0.55 : 1)
                 Text(race.displayName)
                     .font(.headline)
                     .foregroundStyle(.textPrimary)
@@ -46,6 +51,11 @@ struct RacePicker: View {
                     .foregroundStyle(.textSecondary)
                     .multilineTextAlignment(.center)
                     .lineLimit(2)
+                if locked {
+                    Label("\(RaceUnlocks.gemPrice) gems", systemImage: "lock.fill")
+                        .font(.pqMeta.weight(.semibold))
+                        .foregroundStyle(Color.brass)
+                }
             }
             .padding(12)
             .frame(maxWidth: .infinity)
@@ -67,6 +77,7 @@ struct RacePicker: View {
             }
         }
         .buttonStyle(.plain)
+        .accessibilityAddTraits(isSelected ? .isSelected : [])
         .accessibilityIdentifier("\(identifierPrefix).\(race.rawValue)")
     }
 }

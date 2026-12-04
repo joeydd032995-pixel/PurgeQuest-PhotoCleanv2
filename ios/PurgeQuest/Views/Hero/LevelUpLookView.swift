@@ -45,6 +45,8 @@ private struct LevelUpLookForm: View {
     @State private var lookIsKept: Bool
     @State private var previewHero = Hero()
     @State private var saveError: String? = nil
+    /// The locked race the player tapped (owner decision B): the unlock prompt shows while it is set.
+    @State private var lockedTap: HeroRace? = nil
 
     init(hero: Hero, equipped: [CosmeticItem], onDone: @escaping () -> Void) {
         self.hero = hero
@@ -75,7 +77,13 @@ private struct LevelUpLookForm: View {
                             keptLookNote
                         } else {
                             section("RACE") {
-                                RacePicker(selected: choice.race, previewHero: previewHero, identifierPrefix: "levelup.race") { race in
+                                RacePicker(selected: choice.race, previewHero: previewHero, identifierPrefix: "levelup.race",
+                                           isOwned: { hero.ownsRace($0) }) { race in
+                                    guard hero.ownsRace(race) else {
+                                        HapticsService.shared.light()
+                                        lockedTap = race
+                                        return
+                                    }
                                     withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { choice.choose(race: race) }
                                 }
                             }
@@ -99,6 +107,9 @@ private struct LevelUpLookForm: View {
             }
         }
         .safeAreaInset(edge: .bottom, spacing: 0) { doneBar }
+        .raceUnlockAlert(hero: hero, race: $lockedTap) { race in
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) { choice.choose(race: race) }
+        }
     }
 
     // MARK: - Pieces

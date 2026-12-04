@@ -188,9 +188,20 @@ struct OnboardingView: View {
             Text("Eight illustrated races. Every paint job recolorable.")
                 .font(.callout)
                 .foregroundStyle(.textSecondary)
+            Text(RaceUnlocks.onboardingNote)
+                .font(.pqMeta)
+                .foregroundStyle(.textSecondary)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 24)
 
             ScrollView {
-                RacePicker(selected: selectedRace, previewHero: previewHero, identifierPrefix: "onboarding.race") { race in
+                // Nothing can be bought here: a new hero has no gems and no store yet. Only the free race can be chosen.
+                RacePicker(selected: selectedRace, previewHero: previewHero, identifierPrefix: "onboarding.race",
+                           isOwned: { RaceUnlocks.isFree($0) }) { race in
+                    guard RaceUnlocks.isFree(race) else {
+                        HapticsService.shared.warning()
+                        return
+                    }
                     withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                         selectedRace = race
                         selectedClass = race.recommendedClass
