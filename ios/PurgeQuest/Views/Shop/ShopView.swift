@@ -478,11 +478,7 @@ private struct IAPRow: View {
             .disabled(working || isPurchasing)
         }
         .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: DungeonRadius.card)
-                .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
-        )
+        .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
     }
 }
 

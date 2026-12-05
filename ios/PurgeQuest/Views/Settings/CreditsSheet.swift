@@ -101,11 +101,7 @@ struct CreditsSheet: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: DungeonRadius.card)
-                    .fill(Color.dungeonStone)
-                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
-            )
+            .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
         }
     }
 }
