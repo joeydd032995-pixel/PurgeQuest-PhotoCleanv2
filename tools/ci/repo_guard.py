@@ -440,6 +440,43 @@ for f in sorted((IOS / "PurgeQuest" / "Views").rglob("*.swift")):
                     "use DungeonRadius.chip (8), .card (12) or .hero (16)"
                 )
 
+# (b) A new `Color.dungeonStone` or `dungeonStoneLight` in a view is usually a new hand-built copy of the panel. The count per
+# file may only go down. The baseline lists every file that still has one, with the reason (a selection chip, an accent
+# ring, a well, a fill behind a sprite): a file with no reason cannot be added. Lower a count in the same commit that lowers it
+# in the code. `python3 -I tools/ci/repo_guard.py --write-ui-baseline` rewrites the counts and keeps the reasons.
+STONE = re.compile(r"\bdungeonStone(?:Light)?\b")
+UI_BASELINE = ROOT / "tools" / "ci" / "ui_lint_baseline.json"
+stone_counts = {}
+for f in sorted((IOS / "PurgeQuest" / "Views").rglob("*.swift")):
+    if f.name == "DungeonSurface.swift":
+        continue
+    found = len(STONE.findall(strip_comments(f.read_text())))
+    if found:
+        stone_counts[str(f.relative_to(IOS / "PurgeQuest" / "Views"))] = found
+if UI_BASELINE.exists():
+    baseline = json.loads(UI_BASELINE.read_text())
+else:
+    baseline = {"dungeonStone": {}, "why": {}}
+if "--write-ui-baseline" in sys.argv:
+    baseline["dungeonStone"] = stone_counts
+    baseline["why"] = {name: baseline["why"].get(name, "UNSET: say why this file keeps a hand-built fill") for name in stone_counts}
+    UI_BASELINE.write_text(json.dumps(baseline, indent=2, sort_keys=True) + "\n")
+    print(f"wrote {UI_BASELINE.relative_to(ROOT)}: {sum(stone_counts.values())} fills in {len(stone_counts)} files")
+    sys.exit(0)
+allowed = baseline.get("dungeonStone", {})
+for name, found in stone_counts.items():
+    if found > allowed.get(name, 0):
+        failures.append(
+            f"hand-built panel: {name} has {found} stone fill(s), the baseline allows {allowed.get(name, 0)}; "
+            "use DungeonPanelBackground (a selection chip or an accent ring is a reason to raise the baseline, in review)"
+        )
+for name, count in allowed.items():
+    if stone_counts.get(name, 0) < count:
+        failures.append(f"hand-built panel: {name} is down to {stone_counts.get(name, 0)}; lower its baseline from {count} (ratchet)")
+    reason = baseline.get("why", {}).get(name, "").strip()
+    if not reason or reason.startswith("UNSET"):
+        failures.append(f"hand-built panel: {name} has no reason in {UI_BASELINE.relative_to(ROOT)}")
+
 if failures:
     print("repo_guard FAILED:")
     for f in failures:
