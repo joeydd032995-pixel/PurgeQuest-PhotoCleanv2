@@ -170,11 +170,7 @@ struct ForgeColorSection: View {
                 }
                 .padding(.horizontal, 12)
                 .frame(minHeight: 46)
-                .background(
-                    RoundedRectangle(cornerRadius: DungeonRadius.card)
-                        .fill(Color.dungeonStone)
-                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
-                )
+                .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
             }
         }
     }

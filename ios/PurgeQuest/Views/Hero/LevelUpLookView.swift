@@ -127,8 +127,7 @@ private struct LevelUpLookForm: View {
                 Image(systemName: "xmark")
                     .font(.callout.weight(.bold))
                     .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
                     .foregroundStyle(.textPrimary)
             }
             .accessibilityLabel("Close without saving")
@@ -144,8 +143,7 @@ private struct LevelUpLookForm: View {
                 .textInputAutocapitalization(.words)
                 .submitLabel(.done)
                 .padding(12)
-                .background(Color.dungeonStone, in: RoundedRectangle(cornerRadius: DungeonRadius.card))
-                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
+                .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
                 .accessibilityIdentifier("levelup.name")
         }
     }

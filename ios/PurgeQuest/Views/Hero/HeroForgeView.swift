@@ -204,8 +204,7 @@ struct HeroForgeView: View {
                 Image(systemName: "xmark")
                     .font(.body.weight(.bold))
                     .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
             }
             .accessibilityLabel("Cancel editing without saving")
 
@@ -466,11 +465,7 @@ struct HeroForgeView: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(10)
-            .background(
-                RoundedRectangle(cornerRadius: DungeonRadius.card)
-                    .fill(Color.dungeonStone)
-                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
-            )
+            .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
             .foregroundStyle(.textSecondary)
             .transition(.opacity.combined(with: .move(edge: .top)))
         }
@@ -797,8 +792,7 @@ struct HeroForgeView: View {
                 Label("Reset", systemImage: "arrow.counterclockwise")
                     .font(.callout.weight(.bold))
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
                     .foregroundStyle(.textPrimary)
             }
             .disabled(!isDirty)
