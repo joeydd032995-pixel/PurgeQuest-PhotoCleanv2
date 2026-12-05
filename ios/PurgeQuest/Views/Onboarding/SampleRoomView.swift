@@ -50,8 +50,8 @@ struct SampleRoomView: View {
                 Image(systemName: "xmark")
                     .font(.callout.weight(.bold))
                     .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
                     .foregroundStyle(.textPrimary)
             }
             .accessibilityLabel("Leave the sample cards")
@@ -128,8 +128,8 @@ struct SampleRoomView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(RoundedRectangle(cornerRadius: 12).fill(fill))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(edge, lineWidth: 1.5))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(fill))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(edge, lineWidth: 1.5))
                 .foregroundStyle(Color.white)
         }
         .buttonStyle(.plain)

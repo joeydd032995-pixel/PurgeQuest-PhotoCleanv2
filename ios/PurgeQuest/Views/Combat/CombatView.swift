@@ -342,9 +342,9 @@ struct CombatView: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, minHeight: 56)
-                .background(RoundedRectangle(cornerRadius: 12).fill(fill))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(edge, lineWidth: 1))
-                .litEdge(cornerRadius: 12)
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(fill))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(edge, lineWidth: 1))
+                .litEdge(cornerRadius: DungeonRadius.card)
                 .foregroundStyle(ink)
         }
         .accessibilityHint(hint)
@@ -390,8 +390,8 @@ struct CombatView: View {
                 .font(.headline.weight(.bold))
                 .foregroundStyle(combat.theme.tintColor)
                 .frame(width: 34, height: 34)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.dungeonStone))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(combat.theme.tintColor.opacity(0.5), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.dungeonStone))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(combat.theme.tintColor.opacity(0.5), lineWidth: 1))
             VStack(alignment: .leading, spacing: 2) {
                 Text(combat.theme.displayName)
                     .font(.dungeonCaption.weight(.bold))
@@ -405,9 +405,9 @@ struct CombatView: View {
         }
         .padding(10)
         .background(
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: DungeonRadius.card)
                 .fill(Color.dungeonVoid.opacity(0.85))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(combat.theme.tintColor.opacity(0.45), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(combat.theme.tintColor.opacity(0.45), lineWidth: 1))
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel("Dungeon theme: \(combat.theme.displayName). \(combat.theme.tagline)")
@@ -420,10 +420,10 @@ struct CombatView: View {
                 .foregroundStyle(.questAmber)
                 .frame(width: 116, height: 116)
                 .background(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .fill(Color.dungeonStone)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.questAmber.opacity(0.6), lineWidth: 1))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.questAmber.opacity(0.3), lineWidth: 1).padding(3))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.questAmber.opacity(0.6), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.questAmber.opacity(0.3), lineWidth: 1).padding(3))
                 )
             Text("Dungeon Complete")
                 .font(.dungeonTitle)
@@ -440,7 +440,7 @@ struct CombatView: View {
                 summaryRow(label: "Peak combo", value: Wording.inARow(combat.peakCombo), tint: .combatCrimson)
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.dungeonAsh, lineWidth: 1)))
+            .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1)))
             .padding(.horizontal, 24)
 
             if combat.hasMoreItems, let hero = heroes.first {
@@ -460,9 +460,9 @@ struct CombatView: View {
                 .font(.headline)
                 .padding(.vertical, 14).padding(.horizontal, 28)
                 .background(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .fill(Color.dungeonStone)
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
                 )
                 .foregroundStyle(Color.textPrimary)
             } else {
@@ -482,10 +482,10 @@ struct CombatView: View {
                 .foregroundStyle(.combatCrimson)
                 .frame(width: 116, height: 116)
                 .background(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .fill(Color.dungeonStone)
-                        .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.combatCrimson.opacity(0.6), lineWidth: 1))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.combatCrimson.opacity(0.3), lineWidth: 1).padding(3))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.combatCrimson.opacity(0.6), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.combatCrimson.opacity(0.3), lineWidth: 1).padding(3))
                 )
             Text("Salvage")
                 .font(.dungeonTitle)
@@ -502,7 +502,7 @@ struct CombatView: View {
                 summaryRow(label: "Gems secured", value: "+\(combat.sessionGems)", tint: .gemEmerald)
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: 12).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.gemEmerald.opacity(0.35), lineWidth: 1)))
+            .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.gemEmerald.opacity(0.35), lineWidth: 1)))
             .padding(.horizontal, 24)
 
             if combat.lostBonusXP > 0 || combat.lostBonusGems > 0 || combat.releasedMarkedCount > 0 {
@@ -516,7 +516,7 @@ struct CombatView: View {
                     summaryRow(label: "Combo", value: "Reset to 1×", tint: .combatCrimson)
                 }
                 .padding()
-                .background(RoundedRectangle(cornerRadius: 12).fill(Color.dungeonAsh.opacity(0.5)).overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.combatCrimson.opacity(0.5), lineWidth: 1)))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonAsh.opacity(0.5)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.combatCrimson.opacity(0.5), lineWidth: 1)))
                 .padding(.horizontal, 24)
             }
 
@@ -536,7 +536,7 @@ struct CombatView: View {
             }
             .font(.headline)
             .padding(.vertical, 14).padding(.horizontal, 28)
-            .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1)))
+            .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1)))
             .foregroundStyle(.textPrimary)
         }
         .padding()
@@ -564,7 +564,7 @@ struct CombatView: View {
             }
             Button("Back to Library") { exit() }
                 .padding(.vertical, 12).padding(.horizontal, 22)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1)))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1)))
                 .foregroundStyle(.textPrimary)
         }
     }

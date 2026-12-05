@@ -101,9 +101,9 @@ struct ForgeGearPicker: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 46)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: DungeonRadius.card)
                     .fill(isSelected ? AnyShapeStyle(Color.questAmber.opacity(0.16)) : AnyShapeStyle(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: 10)
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .stroke(isSelected ? Color.questAmber : Color.dungeonAsh, lineWidth: isSelected ? 1.5 : 1))
             )
         }
@@ -171,9 +171,9 @@ struct ForgeColorSection: View {
                 .padding(.horizontal, 12)
                 .frame(minHeight: 46)
                 .background(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .fill(Color.dungeonStone)
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
                 )
             }
         }

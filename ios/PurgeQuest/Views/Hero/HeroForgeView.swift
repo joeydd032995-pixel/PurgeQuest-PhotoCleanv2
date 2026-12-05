@@ -204,8 +204,8 @@ struct HeroForgeView: View {
                 Image(systemName: "xmark")
                     .font(.body.weight(.bold))
                     .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
             }
             .accessibilityLabel("Cancel editing without saving")
 
@@ -257,9 +257,9 @@ struct HeroForgeView: View {
             .padding(14)
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: DungeonRadius.card)
                     .fill(Color.dungeonStone.opacity(0.85))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(tier.accent.opacity(0.35), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(tier.accent.opacity(0.35), lineWidth: 1))
             )
         } else {
             CharacterAvatarView(hero: hero, equipped: previewItems, size: 230, appearance: draft)
@@ -298,9 +298,9 @@ struct HeroForgeView: View {
                             .padding(.horizontal, 12)
                             .padding(.vertical, 9)
                             .background(
-                                RoundedRectangle(cornerRadius: 10)
+                                RoundedRectangle(cornerRadius: DungeonRadius.card)
                                     .fill(category == c ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStone))
-                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(category == c ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
+                                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(category == c ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
                             )
                             .foregroundStyle(category == c ? AnyShapeStyle(.goldInk) : AnyShapeStyle(.textPrimary))
                     }
@@ -467,9 +467,9 @@ struct HeroForgeView: View {
             }
             .padding(10)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: DungeonRadius.card)
                     .fill(Color.dungeonStone)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
             )
             .foregroundStyle(.textSecondary)
             .transition(.opacity.combined(with: .move(edge: .top)))
@@ -502,10 +502,10 @@ struct HeroForgeView: View {
                         .padding(.vertical, 10)
                         .frame(maxWidth: .infinity)
                         .background(
-                            RoundedRectangle(cornerRadius: 10)
+                            RoundedRectangle(cornerRadius: DungeonRadius.card)
                                 .fill(draft.race == race ? AnyShapeStyle(Color.questAmber.opacity(0.16)) : AnyShapeStyle(Color.dungeonStone))
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
+                                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                                         .stroke(draft.race == race ? Color.questAmber : Color.dungeonAsh, lineWidth: draft.race == race ? 1.5 : 1)
                                 )
                         )
@@ -538,10 +538,10 @@ struct HeroForgeView: View {
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, 8)
                         .background(
-                            RoundedRectangle(cornerRadius: 10)
+                            RoundedRectangle(cornerRadius: DungeonRadius.card)
                                 .fill(draft.paintVariant == variant ? AnyShapeStyle(Color.questAmber.opacity(0.16)) : AnyShapeStyle(Color.dungeonStone))
                                 .overlay(
-                                    RoundedRectangle(cornerRadius: 10)
+                                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                                         .stroke(draft.paintVariant == variant ? Color.questAmber : Color.dungeonAsh, lineWidth: draft.paintVariant == variant ? 1.5 : 1)
                                 )
                         )
@@ -712,10 +712,10 @@ struct HeroForgeView: View {
             .padding(.horizontal, 12)
             .frame(minHeight: 46)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: DungeonRadius.card)
                     .fill(isSelected ? AnyShapeStyle(Color.questAmber.opacity(0.16)) : AnyShapeStyle(Color.dungeonStone))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 10)
+                        RoundedRectangle(cornerRadius: DungeonRadius.card)
                             .stroke(isSelected ? Color.questAmber : Color.dungeonAsh, lineWidth: isSelected ? 1.5 : 1)
                     )
             )
@@ -797,8 +797,8 @@ struct HeroForgeView: View {
                 Label("Reset", systemImage: "arrow.counterclockwise")
                     .font(.callout.weight(.bold))
                     .frame(maxWidth: .infinity, minHeight: 48)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
                     .foregroundStyle(.textPrimary)
             }
             .disabled(!isDirty)
@@ -810,11 +810,11 @@ struct HeroForgeView: View {
                     .font(.callout.weight(.heavy))
                     .frame(maxWidth: .infinity, minHeight: 48)
                     .background(
-                        RoundedRectangle(cornerRadius: 10)
+                        RoundedRectangle(cornerRadius: DungeonRadius.card)
                             .fill(isDirty ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStone))
                     )
                     .overlay(
-                        RoundedRectangle(cornerRadius: 10)
+                        RoundedRectangle(cornerRadius: DungeonRadius.card)
                             .stroke(Color.goldRim, lineWidth: 1)
                             .opacity(isDirty ? 1 : 0.3)
                     )

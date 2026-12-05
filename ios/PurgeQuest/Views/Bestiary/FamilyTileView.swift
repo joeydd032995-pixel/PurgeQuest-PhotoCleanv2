@@ -66,7 +66,7 @@ struct FamilyTileView: View {
     }
 
     private var countPill: some View {
-        let shape = RoundedRectangle(cornerRadius: 8, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: DungeonRadius.chip, style: .continuous)
         // Primary text, not the family hue: the hue on its own 14% tint measured 3.5:1 to 4.3:1 in 16 of the
         // 24 family, palette and appearance combinations. The family reads from the icon, border and tint.
         return Text("\(discovered) / \(total) found")
@@ -78,7 +78,7 @@ struct FamilyTileView: View {
     }
 
     private var plate: some View {
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        let shape = RoundedRectangle(cornerRadius: DungeonRadius.hero, style: .continuous)
         // The glow comes from the opaque base fill only; casting it from the
         // border ring as well would bleed a ghost frame inside the tile.
         return shape

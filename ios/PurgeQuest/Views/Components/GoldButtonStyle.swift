@@ -14,7 +14,7 @@ import SwiftUI
 
 /// The gold plate itself, usable as a background for non-button surfaces too.
 struct GoldPlate: View {
-    var cornerRadius: CGFloat = 12
+    var cornerRadius: CGFloat = DungeonRadius.card
     var pressed: Bool = false
 
     var body: some View {

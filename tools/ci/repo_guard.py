@@ -426,6 +426,20 @@ for f in swift_files("PurgeQuest", "PurgeQuestWidget"):
             window = scrubbed[max(0, pm.start() - 30):pm.end() + 30]
             failures.append(f"visible wording: {f.relative_to(ROOT)}:{line} says \"{pm.group(0)}\" to the player (say \"delete\"; \"Purge\" is only a name) in ...{window}...")
 
+# 19. one surface system (workstream 7a)
+# (a) Three corner radii (design rule 4): a view names `DungeonRadius.chip`, `.card` or `.hero`, never a number of 5 or
+# more. The two marks under 5 pt (a 3 pt progress segment, a 4 pt tag) and expressions such as `14 * u` (sprite
+# geometry that scales with the avatar) are not matched. A declared default (`var cornerRadius: CGFloat = 12`) is.
+RADIUS_LITERAL = re.compile(r"\bcornerRadius:\s*(?:CGFloat\s*=\s*)?(\d+(?:\.\d+)?)(?=\s*[,)]|\s*$)")
+for f in sorted((IOS / "PurgeQuest" / "Views").rglob("*.swift")):
+    for number, line in enumerate(f.read_text().splitlines(), 1):
+        for m in RADIUS_LITERAL.finditer(re.sub(r"//.*", "", line)):
+            if float(m.group(1)) >= 5:
+                failures.append(
+                    f"corner radius: {f.relative_to(ROOT)}:{number} uses the literal {m.group(1)}; "
+                    "use DungeonRadius.chip (8), .card (12) or .hero (16)"
+                )
+
 if failures:
     print("repo_guard FAILED:")
     for f in failures:

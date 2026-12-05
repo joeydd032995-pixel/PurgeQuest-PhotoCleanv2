@@ -124,7 +124,7 @@ struct SwipeMediaCard: View {
                             .accessibilityLabel("Live Photo playing. Tap to stop.")
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 16))
+                .clipShape(RoundedRectangle(cornerRadius: DungeonRadius.hero))
         }
         .rotation3DEffect(.degrees(progress.tiltY), axis: (x: 0, y: 1, z: 0), perspective: 0.6)
         .rotation3DEffect(.degrees(progress.tiltX), axis: (x: 1, y: 0, z: 0), perspective: 0.6)
@@ -218,9 +218,9 @@ struct SwipeMediaCard: View {
         .padding(8)
         .padding(.bottom, 4)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: DungeonRadius.hero)
                 .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.dungeonAsh, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.hero).stroke(Color.dungeonAsh, lineWidth: 1))
         )
     }
 
@@ -290,7 +290,7 @@ struct SwipeMediaCard: View {
                 Text(item.formattedDuration)
                     .font(.caption.monospacedDigit().weight(.bold))
                     .padding(.horizontal, 10).padding(.vertical, 6)
-                    .background(RoundedRectangle(cornerRadius: 6).fill(.black.opacity(0.7)))
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(.black.opacity(0.7)))
                     .foregroundStyle(.white)
             }
         }
@@ -309,8 +309,8 @@ struct SwipeMediaCard: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
         .foregroundStyle(.goldInk)
-        .background(RoundedRectangle(cornerRadius: 6).fill(Color.goldFill))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.55), lineWidth: 0.6))
+        .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.goldFill))
+        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(.white.opacity(0.55), lineWidth: 0.6))
         .accessibilityHidden(true)
     }
 
@@ -326,8 +326,8 @@ struct SwipeMediaCard: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
         .foregroundStyle(.textSecondary)
-        .background(RoundedRectangle(cornerRadius: 6).fill(Color.dungeonAsh.opacity(0.9)))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.25), lineWidth: 0.6))
+        .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.dungeonAsh.opacity(0.9)))
+        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(.white.opacity(0.25), lineWidth: 0.6))
         .accessibilityLabel("Shade. Already deleted once — no rewards this time.")
     }
 
@@ -342,8 +342,8 @@ struct SwipeMediaCard: View {
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
         .foregroundStyle(.goldInk)
-        .background(RoundedRectangle(cornerRadius: 6).fill(Color.goldFill))
-        .overlay(RoundedRectangle(cornerRadius: 6).stroke(.white.opacity(0.55), lineWidth: 0.6))
+        .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.goldFill))
+        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(.white.opacity(0.55), lineWidth: 0.6))
         .accessibilityHidden(true)
     }
 
@@ -357,8 +357,8 @@ struct SwipeMediaCard: View {
                 .font(.system(size: 26, weight: .black))
                 .foregroundStyle(.white)
                 .padding(10).padding(.horizontal, 6)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.combatCrimsonDeep))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.6), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.combatCrimsonDeep))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(.white.opacity(0.6), lineWidth: 1))
                 .rotationEffect(.degrees(-12))
                 .opacity(stamp)
                 .scaleEffect(0.6 + stamp * 0.5)
@@ -376,8 +376,8 @@ struct SwipeMediaCard: View {
                 .font(.system(size: 26, weight: .black))
                 .foregroundStyle(.onAccent)
                 .padding(10).padding(.horizontal, 6)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.gemEmeraldDeep))
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(.white.opacity(0.6), lineWidth: 1))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.gemEmeraldDeep))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(.white.opacity(0.6), lineWidth: 1))
                 .rotationEffect(.degrees(12))
                 .opacity(stamp)
                 .scaleEffect(0.6 + stamp * 0.5)
