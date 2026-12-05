@@ -87,7 +87,7 @@ import Foundation
         #expect(RaceUnlocks.unlockAction() == "Unlock for 1500 gems")
         #expect(RaceUnlocks.needsGemsMessage(.elven, missing: 70).contains("70 more"))
         for text in [RaceUnlocks.unlockTitle(.golem), RaceUnlocks.unlockMessage(.golem, gems: 0), RaceUnlocks.unlockAction(),
-                     RaceUnlocks.needsGemsMessage(.golem, missing: 1), RaceUnlocks.onboardingNote] {
+                     RaceUnlocks.needsGemsMessage(.golem, missing: 1)] {
             #expect(!text.lowercased().contains("spare"), "the repo guard bans visible 'spare'")
         }
     }

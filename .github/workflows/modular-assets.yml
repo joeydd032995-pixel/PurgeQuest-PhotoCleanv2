@@ -33,6 +33,8 @@ jobs:
         run: |
           python -I tools/modular_assets/review_kit.py
           git diff --exit-code docs/modular/REVIEW.md
+      - name: Sample cards match the script that draws them
+        run: python -I tools/ci/make_sample_cards.py --check ios/PurgeQuest/Assets.xcassets/SampleCards
 
   swift-pure-logic:
     runs-on: ubuntu-latest

@@ -36,6 +36,20 @@ struct UITestSupportTests {
         #expect(UITestSupport.forcedDateScope == nil)
     }
 
+    /// The permission screen is photographed in each state a player can meet it in, through `-UITestPhotoAccess`.
+    @Test @MainActor func aTourReportsGrantedPhotoAccessUnlessToldOtherwise() {
+        #expect(UITestSupport.photoStatusRaw(named: nil) == 3)
+        #expect(UITestSupport.photoStatusRaw(named: "authorized") == 3)
+        #expect(UITestSupport.photoStatusRaw(named: "not a state") == 3)
+        #expect(PhotoAccess(rawStatus: UITestSupport.photoStatusRaw(named: "notDetermined")) == .notAsked)
+        #expect(PhotoAccess(rawStatus: UITestSupport.photoStatusRaw(named: "restricted")) == .restricted)
+        #expect(PhotoAccess(rawStatus: UITestSupport.photoStatusRaw(named: "denied")) == .denied)
+        #expect(PhotoAccess(rawStatus: UITestSupport.photoStatusRaw(named: "limited")) == .limited)
+        #expect(PhotoAccess(rawStatus: UITestSupport.photoStatusRaw(named: "authorized")) == .full)
+        // The unit-test host is not a tour launch, so a player is never given a pretend answer.
+        #expect(UITestSupport.tourPhotoStatusRaw == 3)
+    }
+
     @Test @MainActor func loadoutDoesNothingOutsideATour() throws {
         // The unit-test host is not launched with -UITestTour.
         #expect(!UITestSupport.isTour)

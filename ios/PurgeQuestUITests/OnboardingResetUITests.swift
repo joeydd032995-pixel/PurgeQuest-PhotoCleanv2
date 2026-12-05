@@ -1,12 +1,12 @@
 import XCTest
 
-/// Regression test for the Hero tab saying "No hero found." after the game is reset and a race
-/// is chosen again.
+/// Regression test for the Hero tab saying "No hero found." after the game is reset and onboarding is done again,
+/// and for the first room opening from the end of onboarding (sub-plan 1.5b).
 ///
 /// The hero and the achievement / cosmetic / quest seeds used to be created only at app launch.
 /// "Reset all PurgeQuest data" deletes them and returns to onboarding, and finishing onboarding
 /// did not create them again, so the main tabs opened on an empty store. This follows that exact
-/// path (Settings > Reset > onboarding > Hero tab) against the in-memory store the
+/// path (Settings > Reset > the two onboarding screens > the first room > Hero tab) against the in-memory store the
 /// DEBUG tour mode uses (see UITestSupport), so it never touches real data.
 final class OnboardingResetUITests: XCTestCase {
     override func setUpWithError() throws {
@@ -14,7 +14,7 @@ final class OnboardingResetUITests: XCTestCase {
     }
 
     @MainActor
-    func testResettingAndChoosingLostSoulsStillLeavesAHero() throws {
+    func testResettingAndGoingThroughOnboardingAgainOpensTheFirstRoomAndLeavesAHero() throws {
         let app = XCUIApplication()
         app.launchArguments += ["-UITestTour", "-UITestPhase", "main"]
         app.launch()
@@ -30,50 +30,92 @@ final class OnboardingResetUITests: XCTestCase {
         XCTAssertTrue(alert.waitForExistence(timeout: 5), "reset confirmation did not appear")
         alert.buttons["Reset"].tap()
 
-        // Onboarding starts over: intro > permission > race.
+        // Onboarding starts over, and it is two screens: the promise, then the permission screen.
         let next = app.buttons["Continue"].firstMatch
         XCTAssertTrue(next.waitForExistence(timeout: 15), "onboarding did not restart after the reset")
-        next.tap()
-        XCTAssertTrue(next.isEnabled, "Continue should be enabled on the permission page once photo access is granted")
+        attachScreenshot("1-promise")
         next.tap()
 
-        // Every race but the Valkyrie unlocks with gems (owner decision B), and a new hero has none, so the Valkyrie is
-        // the one choice here and tapping a locked race must not select it. Its card sits in a lazy grid, so wait
-        // for the page, check the Valkyrie first, then scroll to Lost Souls.
-        XCTAssertTrue(app.staticTexts["Choose Your Race"].waitForExistence(timeout: 10), "race page did not appear")
-        let valkyrie = app.buttons["onboarding.race.valkyrie"]
-        XCTAssertTrue(valkyrie.waitForExistence(timeout: 5), "the Valkyrie card is missing")
-        XCTAssertTrue(valkyrie.isSelected, "the Valkyrie should start selected")
-        let lostSouls = app.buttons["onboarding.race.necromancer"]
-        scroll(to: lostSouls, in: app)
-        lostSouls.tap()
-        XCTAssertFalse(lostSouls.isSelected, "a locked race must not be chosen in onboarding")
-        attachScreenshot("1-lost-souls-locked")
-
-        // race > class > look > tutorial, then Enter the Dungeon.
-        for _ in 0..<3 {
-            XCTAssertTrue(next.waitForExistence(timeout: 5), "Continue button missing")
-            next.tap()
-        }
+        // The tour reports photo access as granted, so the permission screen offers "Enter the Dungeon" at once. On a
+        // new install "Allow photo access" and the system's own prompt come first, which CI cannot answer: that
+        // count (three taps of the app's own) is pinned by OnboardingTapCountTests.
         let enter = app.buttons["Enter the Dungeon"].firstMatch
-        XCTAssertTrue(enter.waitForExistence(timeout: 10), "last onboarding page did not appear")
+        XCTAssertTrue(enter.waitForExistence(timeout: 10), "the permission screen did not offer Enter the Dungeon")
+        XCTAssertFalse(app.buttons["Allow photo access"].exists, "with access granted there is nothing left to allow")
+        attachScreenshot("2-permission")
         enter.tap()
 
-        // The Hero tab must show the hero that was just chosen.
-        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20), "main tabs did not appear after onboarding")
+        // The first room opens by itself, with no Library button pressed. The scan: a plain sleep, because a scanning
+        // app can stop answering accessibility queries and nothing asks it anything until it has finished (see
+        // AppearanceTourUITests).
+        Thread.sleep(forTimeInterval: 25)
+        attachScreenshot("3-first-room")
+
+        // Whatever the room has turned into (a card, a room to review, an empty library, an error), it is full screen
+        // and has a way out. The Library has none of these buttons, so finding one means the room opened.
+        let ways = ["Exit dungeon", "Return to Library", "Back to Library", "Cancel"]
+        let wayOut = app.buttons.matching(NSPredicate(format: "label IN %@", ways)).firstMatch
+        XCTAssertTrue(
+            wayOut.waitForExistence(timeout: 30),
+            "the first room did not open from the end of onboarding. Texts on screen: \(visibleTexts(app))"
+        )
+        wayOut.tap()
+        // Leaving before any card is decided asks nothing; if a dialog does come up, take the way out it offers.
+        let leave = app.buttons["Leave dive"]
+        if leave.waitForExistence(timeout: 2) { leave.tap() }
+
+        // The room needs a hero to deal cards, and the Hero tab must show the one that was just made.
+        XCTAssertTrue(app.tabBars.firstMatch.waitForExistence(timeout: 20), "the Library did not come back after leaving the room")
         let heroTab = app.tabBars.buttons["Hero"]
         XCTAssertTrue(heroTab.waitForExistence(timeout: 5), "Hero tab not found")
         heroTab.tap()
 
         let summary = app.staticTexts["Valkyrie · Holy Paladin · LV 1"]
         let found = summary.waitForExistence(timeout: 10)
-        attachScreenshot("2-hero-tab-after-reset")
+        attachScreenshot("4-hero-tab-after-reset")
 
         XCTAssertFalse(
             app.staticTexts["No hero found."].exists,
-            "The Hero tab says \"No hero found.\" after resetting and choosing a race again"
+            "The Hero tab says \"No hero found.\" after resetting and going through onboarding again"
         )
-        XCTAssertTrue(found, "The Hero tab does not show the chosen hero. Texts on screen: \(visibleTexts(app))")
+        XCTAssertTrue(found, "The Hero tab does not show the new hero. Texts on screen: \(visibleTexts(app))")
+    }
+
+    /// A player who has said no to photo access can still see what a card is (sub-plan 1.5c): three bundled samples,
+    /// nothing from their library, and the permission screen is back under them afterwards. This needs no scan, so
+    /// the app answers every query throughout.
+    @MainActor
+    func testADeniedPlayerCanTryThreeSampleCardsAndComesBackToThePermissionScreen() throws {
+        let app = XCUIApplication()
+        app.launchArguments += ["-UITestTour", "-UITestPhase", "onboarding", "-UITestPhotoAccess", "denied"]
+        app.launch()
+
+        let next = app.buttons["Continue"].firstMatch
+        XCTAssertTrue(next.waitForExistence(timeout: 25), "onboarding did not appear")
+        next.tap()
+
+        // Access is off: Settings is the way to their own photos, and there is no plate that would open an empty room.
+        XCTAssertTrue(app.buttons["Open Settings"].waitForExistence(timeout: 10), "the permission screen did not offer Open Settings")
+        XCTAssertFalse(app.buttons["Enter the Dungeon"].exists, "a denied player must not be offered a room of their own library")
+        let samples = app.buttons["Try three sample cards"]
+        XCTAssertTrue(samples.waitForExistence(timeout: 5), "the sample cards were not offered")
+        samples.tap()
+
+        // Three cards: delete, delete, keep. Either button only moves on; nothing is stored.
+        for (position, button) in ["Delete", "Delete", "Keep"].enumerated() {
+            let decide = app.buttons[button].firstMatch
+            XCTAssertTrue(decide.waitForExistence(timeout: 10), "the \(button) button is missing from sample card \(position + 1). Texts on screen: \(visibleTexts(app))")
+            if position == 0 { attachScreenshot("5-sample-card") }
+            decide.tap()
+        }
+
+        let back = app.buttons["Back to photo access"]
+        XCTAssertTrue(back.waitForExistence(timeout: 10), "the sample room did not end after the third card. Texts on screen: \(visibleTexts(app))")
+        attachScreenshot("6-samples-done")
+        back.tap()
+
+        XCTAssertTrue(app.buttons["Open Settings"].waitForExistence(timeout: 10), "the permission screen did not come back after the samples")
+        XCTAssertFalse(app.buttons["Keep"].exists, "the sample room is still on screen")
     }
 
     // MARK: - Helpers

@@ -13,7 +13,11 @@ permissions:
 jobs:
   unit-tests:
     runs-on: macos-latest
-    timeout-minutes: 45
+    # 60, not 45: with the two onboarding screens' shots and the sample-card shots (sub-plan 1.5c) the tour alone takes
+    # about 24 minutes (about 21 before them) and the job reached its 45 minute cap while starting the gating onboarding
+    # reset test below, which was cancelled
+    # (run 47438437030: "The job has exceeded the maximum execution time of 45m0s").
+    timeout-minutes: 60
 
     steps:
       - name: Checkout
@@ -106,10 +110,10 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             test
       - name: Run onboarding reset regression test
-        # Settings > Reset all data > onboarding > Hero tab must still show a hero. Its two
-        # screenshots land in the ui-snapshots artifact. It runs after the tour on purpose:
-        # onboarding saves the chosen race in UserDefaults, which would otherwise carry into
-        # the tour's launches and change the hero the tour screenshots show.
+        # Settings > Reset all data > the two onboarding screens > the first room > Hero tab must
+        # still show a hero. Its four screenshots land in the ui-snapshots artifact. It runs after
+        # the tour on purpose: it resets the game and plays into a dive, which leaves saved state
+        # (the glossary and first-card flags, among them) that the tour's launches should not inherit.
         env:
           TEST_RUNNER_SNAPSHOT_DIR: ${{ runner.temp }}/ui-snapshots
         run: |

@@ -47,6 +47,9 @@ confirmed on 13 November 2026 that they are the CraftPix packs.
 - The 11 store weapons and shields (`ios/PurgeQuest/Art/Gear/store/`) were drawn in code by `tools/modular_assets/store_gear.py`
   and are now replaced by the owner's updated art (next section); the code still draws the previous versions.
 - The fallback hero avatar (`MiniAvatar*`) is drawn in SwiftUI.
+- The three sample cards a player sees when the app cannot open their library (`ios/PurgeQuest/Assets.xcassets/SampleCards`: a blurred
+  landscape, a screenshot of a list, a sharp landscape) are drawn by `tools/ci/make_sample_cards.py`, which also checks the committed
+  files in CI. No photographs, no people, no stock art.
 
 ## Updated weapon and shield art (asset pass v7)
 

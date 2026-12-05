@@ -114,7 +114,7 @@ struct ContentView: View {
         // Screenshot tours skip the permission prompt and stop on a chosen screen.
         if UITestSupport.isTour {
             UITestSupport.applyTourLoadout(in: modelContext)
-            appState.photoAuthStatus = .authorized
+            appState.photoAuthStatus = PHAuthorizationStatus(rawValue: UITestSupport.tourPhotoStatusRaw) ?? .authorized
             if let phase = UITestSupport.requestedPhase, phase != .launching {
                 appState.phase = phase
             }

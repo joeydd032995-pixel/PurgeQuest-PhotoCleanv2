@@ -29,6 +29,11 @@ final class AppState {
     /// Triggered when the user taps "Enter Dungeon" from the dashboard.
     var combatRequested: Bool = false
 
+    /// Set by the last onboarding plate: the first room is wanted as soon as the Library is on screen. The
+    /// Library, not onboarding, opens it (and clears this), because `combatRequested` set in the same moment the
+    /// main tabs are first built can be lost: the screen that shows the dive does not exist yet to be told.
+    var firstRoomPending: Bool = false
+
     /// PHAsset localIdentifiers hand-picked from the Photos picker for a
     /// targeted hunt; consumed (and cleared) by the next CombatView bootstrap.
     var pickedAssetIDs: [String] = []
