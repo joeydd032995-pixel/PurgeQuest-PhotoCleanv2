@@ -1114,3 +1114,13 @@ The plan was written by checking each decision against the existing tests. Five 
 3. **`raised` is unchanged in all four looks.** Lifting Verdigris Dark's `raised` to 1.13 over the card broke the dim text's 4.5:1 on it. `raised` stays and its step is pinned.
 4. **The migration is scoped to the 21 constant panels.** The other fills are chips, rings, wells and fills behind sprites; they are different components and are recorded by reason in the baseline.
 5. **Counts.** 14 is two sites, not four; the sites at 5 and 6 pt (twelve) take the chip radius.
+
+## 9. As built (corrections to the numbers above)
+
+Written after the implementation, from the code and the CI log, not from the plan.
+
+- **The 21 are fills, not sites.** Hand-built `dungeonStone` and `dungeonStoneLight` fills in `Views/` went from 62 to 41 (the plan and spec counted 65, which included the panel's own file and a comment). The 21 fewer are 19 constant panels moved onto `DungeonPanelBackground`, the glossary tip, and the Room Summary commit bar (both on the overlay step in Task 4). The Level up your look sheet's Done bar, which was the system `.bar` material, moved onto `DungeonBarBackground` too.
+- **The baseline holds 41 fills in 17 files**, every file with its reason in `tools/ci/ui_lint_baseline.json` (the plan expected about 44 in about 20).
+- **The harness is 537 tests in 41 suites** (524 in 40 before; `ElevationTests` is the 41st), from the `swift-pure-logic` log of the Task 3 and 4 push.
+- **Measured step contrast** (card on canvas, then hairline on card, Classic Light, Verdigris Light, Classic Dark, Verdigris Dark): 1.1998, 1.1915, 1.1957, 1.1562; and 1.6931, 1.6928, 1.8624, 1.8628. Before: 1.06, 1.09, 1.20, 1.12; and 1.42, 1.44, 1.47, 1.32.
+- **Two existing tests were loosened by design.** `canvasFlipsBetweenModes` (luminance floor 0.8 to 0.7) and `canvasIsLightInLightAndDarkInDark` (red floor 0.9 to 0.85), because the Light canvas is now one step deeper. Both keep their purpose (light in Light, dark in Dark) and say why in a comment.
