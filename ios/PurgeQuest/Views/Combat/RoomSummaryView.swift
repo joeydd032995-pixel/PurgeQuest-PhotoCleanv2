@@ -265,11 +265,7 @@ struct RoomSummaryView: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background {
-            Color.dungeonStone
-                .overlay(alignment: .top) { Rectangle().fill(Color.dungeonAsh).frame(height: 1) }
-                .ignoresSafeArea(edges: .bottom)
-        }
+        .background { DungeonBarBackground() }
     }
 
     private func commit() {

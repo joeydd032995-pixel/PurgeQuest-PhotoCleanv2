@@ -185,7 +185,7 @@ private struct LevelUpLookForm: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(.bar)
+        .background { DungeonBarBackground() }
     }
 
     // MARK: - Saving

@@ -35,10 +35,6 @@ struct GlossaryTip: View {
         }
         .padding(.leading, 12)
         .padding(.trailing, 4)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
-        )
+        .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevation: .overlay))
     }
 }
