@@ -41,8 +41,7 @@ struct CombatHUD: View {
             Image(systemName: "xmark")
                 .font(.callout.weight(.bold))
                 .frame(width: 44, height: 44)
-                .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
-                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
+                .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
                 .litEdge(cornerRadius: DungeonRadius.card)
                 .foregroundStyle(.textPrimary)
         }

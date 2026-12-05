@@ -34,11 +34,7 @@ struct DuplicateGroupCard: View {
             decisionControls
             confirmButton
         }
-        .background(
-            RoundedRectangle(cornerRadius: DungeonRadius.hero)
-                .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.hero).stroke(Color.dungeonAsh, lineWidth: 1))
-        )
+        .background(DungeonPanelBackground(cornerRadius: DungeonRadius.hero))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Duplicate group. \(group.members.count) copies of \(group.monsterType.displayName). Choose which copies to delete.")
     }

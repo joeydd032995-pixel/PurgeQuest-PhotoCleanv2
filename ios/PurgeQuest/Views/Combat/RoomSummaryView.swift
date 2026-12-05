@@ -49,8 +49,7 @@ struct RoomSummaryView: View {
                 Image(systemName: "xmark")
                     .font(.callout.weight(.bold))
                     .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
                     .foregroundStyle(.textPrimary)
             }
             .disabled(combat.phase == .purging)

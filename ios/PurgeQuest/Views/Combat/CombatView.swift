@@ -440,7 +440,7 @@ struct CombatView: View {
                 summaryRow(label: "Peak combo", value: Wording.inARow(combat.peakCombo), tint: .combatCrimson)
             }
             .padding()
-            .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1)))
+            .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
             .padding(.horizontal, 24)
 
             if combat.hasMoreItems, let hero = heroes.first {
@@ -459,11 +459,7 @@ struct CombatView: View {
                 }
                 .font(.headline)
                 .padding(.vertical, 14).padding(.horizontal, 28)
-                .background(
-                    RoundedRectangle(cornerRadius: DungeonRadius.card)
-                        .fill(Color.dungeonStone)
-                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
-                )
+                .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
                 .foregroundStyle(Color.textPrimary)
             } else {
                 Button("Return to Library") {
@@ -536,7 +532,7 @@ struct CombatView: View {
             }
             .font(.headline)
             .padding(.vertical, 14).padding(.horizontal, 28)
-            .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1)))
+            .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
             .foregroundStyle(.textPrimary)
         }
         .padding()
@@ -564,7 +560,7 @@ struct CombatView: View {
             }
             Button("Back to Library") { exit() }
                 .padding(.vertical, 12).padding(.horizontal, 22)
-                .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1)))
+                .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
                 .foregroundStyle(.textPrimary)
         }
     }

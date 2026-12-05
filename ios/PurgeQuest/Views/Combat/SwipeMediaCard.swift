@@ -217,11 +217,7 @@ struct SwipeMediaCard: View {
         }
         .padding(8)
         .padding(.bottom, 4)
-        .background(
-            RoundedRectangle(cornerRadius: DungeonRadius.hero)
-                .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.hero).stroke(Color.dungeonAsh, lineWidth: 1))
-        )
+        .background(DungeonPanelBackground(cornerRadius: DungeonRadius.hero))
     }
 
     /// The skin's moving parts, in the two side bands only (see `SkinEdgeLayer`).
