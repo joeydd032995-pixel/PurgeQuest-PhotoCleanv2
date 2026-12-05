@@ -48,6 +48,13 @@ private struct ThemeColors {
     let textTertiary: Color
     let onAccent: Color
     let vignetteInk: Color
+    let overlay: Color
+    /// One cached color per step, built from the pure rule so the mapping lives in one place (`Elevation.fill(in:)`).
+    private let fills: [Elevation: Color]
+
+    func fill(_ elevation: Elevation) -> Color {
+        fills[elevation] ?? surface
+    }
 
     init(_ neutrals: ThemeNeutrals) {
         canvas = Color(neutrals.canvas)
@@ -64,6 +71,10 @@ private struct ThemeColors {
             light: LightSource.vignetteInk(isDark: false, neutrals: neutrals),
             dark: LightSource.vignetteInk(isDark: true, neutrals: neutrals)
         ))
+        overlay = Color(neutrals.overlay)
+        var steps: [Elevation: Color] = [:]
+        for step in Elevation.allCases { steps[step] = Color(step.fill(in: neutrals)) }
+        fills = steps
     }
 
     static let classic = ThemeColors(ThemePalette.classic)
@@ -91,6 +102,12 @@ extension Color {
     static var dungeonStone: Color      { ThemeColors.current.surface }         // cards and panels
     static var dungeonStoneLight: Color { ThemeColors.current.surfaceRaised }   // wells (recessed in Light)
     static var dungeonAsh: Color        { ThemeColors.current.hairline }        // hairline border
+    /// The fill of something that floats (a bottom bar, the glossary tip). Light: the card's fill; Dark: the well's.
+    static var dungeonOverlay: Color    { ThemeColors.current.overlay }
+    /// The fill of an elevation step, for the current palette. `DungeonPanelBackground` reads it; views should not.
+    static func dungeonFill(_ elevation: Elevation) -> Color { ThemeColors.current.fill(elevation) }
+    /// The ink a Light shadow is drawn in: the canvas's own faint warm or green tint, never pure black. Dark casts none.
+    static var dungeonShadowInk: Color  { ThemeColors.current.vignetteInk }
 
     // Text
     static var textPrimary: Color       { ThemeColors.current.textPrimary }
