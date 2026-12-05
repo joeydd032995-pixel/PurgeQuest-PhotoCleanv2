@@ -120,28 +120,28 @@ nonisolated enum ThemePalette {
 
     /// Charcoal in Dark, parchment in Light.
     static let classic = ThemeNeutrals(
-        canvas: ThemePair(light: 0xF4F4EC, dark: ThemeRGB(hex: 0x1B1A19)),
-        canvasTop: ThemePair(light: 0xF9F9F2, dark: ThemeRGB(hex: 0x141413)),
+        canvas: ThemePair(light: 0xE6E6DE, dark: ThemeRGB(hex: 0x1B1A19)),
+        canvasTop: ThemePair(light: 0xEBEBE4, dark: ThemeRGB(hex: 0x141413)),
         surface: ThemePair(light: 0xFBFAF4, dark: ThemeRGB(hex: 0x2A2927)),
         surfaceRaised: ThemePair(light: 0xECE9DB, dark: ThemeRGB(hex: 0x353431)),
-        hairline: ThemePair(light: 0xD9D4C0, dark: ThemeRGB(hex: 0x45433F)),
+        hairline: ThemePair(light: 0xC7C3B0, dark: ThemeRGB(hex: 0x54524D)),
         textPrimary: ThemePair(light: 0x1B1B17, dark: ThemeRGB(hex: 0xF2EFE9)),
-        textSecondary: ThemePair(light: 0x5A574A, dark: ThemeRGB(hex: 0xBCB8B0)),
-        textTertiary: ThemePair(light: 0x6B6859, dark: ThemeRGB(hex: 0xA19D94)),
+        textSecondary: ThemePair(light: 0x565347, dark: ThemeRGB(hex: 0xBCB8B0)),
+        textTertiary: ThemePair(light: 0x646153, dark: ThemeRGB(hex: 0xA19D94)),
         onAccent: ThemePair(light: 0xFFFBF0, dark: ThemeRGB(hex: 0x141413)),
         lightVignetteTint: ThemeRGB(red: 0.36, green: 0.29, blue: 0.12)
     )
 
     /// The original green-black ("Verdigris Deep") in Dark, pale sage in Light.
     static let verdigris = ThemeNeutrals(
-        canvas: ThemePair(light: 0xEEF2EA, dark: ThemeRGB(red: 0.047, green: 0.082, blue: 0.071)),
-        canvasTop: ThemePair(light: 0xF4F7F1, dark: ThemeRGB(red: 0.031, green: 0.059, blue: 0.047)),
+        canvas: ThemePair(light: 0xE4E8E0, dark: ThemeRGB(hex: 0x09100E)),
+        canvasTop: ThemePair(light: 0xEAEDE7, dark: ThemeRGB(hex: 0x060B09)),
         surface: ThemePair(light: 0xF9FBF6, dark: ThemeRGB(red: 0.078, green: 0.129, blue: 0.110)),
         surfaceRaised: ThemePair(light: 0xE2E9DE, dark: ThemeRGB(red: 0.106, green: 0.165, blue: 0.141)),
-        hairline: ThemePair(light: 0xCCD6C7, dark: ThemeRGB(red: 0.149, green: 0.216, blue: 0.188)),
+        hairline: ThemePair(light: 0xBCC6B8, dark: ThemeRGB(hex: 0x394E46)),
         textPrimary: ThemePair(light: 0x13201B, dark: ThemeRGB(red: 0.937, green: 0.949, blue: 0.937)),
         textSecondary: ThemePair(light: 0x44564E, dark: ThemeRGB(hex: 0x9CAEA4)),
-        textTertiary: ThemePair(light: 0x596A62, dark: ThemeRGB(hex: 0x819389)),
+        textTertiary: ThemePair(light: 0x54655D, dark: ThemeRGB(hex: 0x819389)),
         onAccent: ThemePair(light: 0xFFFBF0, dark: ThemeRGB(red: 0.047, green: 0.082, blue: 0.071)),
         lightVignetteTint: ThemeRGB(red: 0.12, green: 0.25, blue: 0.17)
     )
@@ -155,14 +155,14 @@ nonisolated enum ThemePalette {
 
     // MARK: Accents (usable as text, icons and tints on the surfaces above)
 
-    static let amber = ThemePair(light: 0x8A6210, dark: ThemeRGB(red: 0.890, green: 0.702, blue: 0.255))
+    static let amber = ThemePair(light: 0x865F0F, dark: ThemeRGB(red: 0.890, green: 0.702, blue: 0.255))
     static let amberDeep = ThemePair(light: 0x6A4A0C, dark: ThemeRGB(red: 0.659, green: 0.498, blue: 0.157))
     static let crimson = ThemePair(light: 0xA93B2E, dark: ThemeRGB(red: 0.769, green: 0.357, blue: 0.306))
     static let crimsonDeep = ThemePair(light: 0x7E2A20, dark: ThemeRGB(red: 0.561, green: 0.243, blue: 0.200))
     static let emerald = ThemePair(light: 0x1F7452, dark: ThemeRGB(red: 0.239, green: 0.620, blue: 0.463))
     static let emeraldDeep = ThemePair(light: 0x14503A, dark: ThemeRGB(red: 0.141, green: 0.333, blue: 0.255))
     /// Verdigris jade. Historic name (`xpViolet`) kept for compatibility.
-    static let jade = ThemePair(light: 0x0E7A6C, dark: ThemeRGB(red: 0.310, green: 0.769, blue: 0.608))
+    static let jade = ThemePair(light: 0x0D7366, dark: ThemeRGB(red: 0.310, green: 0.769, blue: 0.608))
     static let sapphire = ThemePair(light: 0x2D6A8E, dark: ThemeRGB(red: 0.427, green: 0.608, blue: 0.710))
 
     // Bestiary family hues that the older palette did not have.
