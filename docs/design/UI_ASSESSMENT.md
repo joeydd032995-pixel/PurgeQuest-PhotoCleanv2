@@ -256,6 +256,8 @@ All styles scale with Dynamic Type (`Font.custom(_, relativeTo:)` for Cinzel). N
 
 Four steps, not shadows: `canvas`, `surface` (`elev-1`), `raised`, `overlay` (`elev-3` over `scrim`). In Dark, depth comes from the lit top edge (a 6% white inner line) and the lighter surface, because a drop shadow reads only 1.04:1 on the Dark canvas. In Light, shadows are brown-warm and the canvas is darker than the card (card-to-canvas 1.19:1, ΔL\* 6.6, was 1.06:1, ΔL\* 2). `glow-brass` is allowed once per screen.
 
+*Amended 5 December 2026 (workstream 7a).* Built as four steps (canvas, surface, raised, overlay) in the owner's three looks, with two departures from the text above that the measurements forced: Dark has no drop shadow (a lit edge and a lighter step do the work), and the overlay is for floating surfaces, not a sheet's ground. Card on canvas is now 1.20 in Classic Light, 1.19 in Verdigris Light, 1.20 in Classic Dark and 1.16 in Verdigris Dark (before: 1.06, 1.09, 1.20, 1.12), and the hairline on the card is 1.69 in Light and 1.86 in Dark (before: 1.42 to 1.47, and 1.32 in Verdigris Dark). See `docs/superpowers/specs/2026-12-05-elevation-typography-material-design.md` and `docs/superpowers/plans/2026-12-05-workstream-7a-elevation.md`.
+
 ### 7.7 Motion
 
 Press 90 ms; state change 180 ms; screen transition 280 ms; a reward moment 600 to 900 ms, once. Value changes spring (response 0.45, damping 0.82), a pop is (0.35, 0.70), entering elements ease out. Two springs replace eight. Nothing loops except a spinner. Reduce Motion cross-fades in 180 ms and keeps the information. Choreography for **Room Cleared**: scrim 0.2 s, title rises 0.28 s, ledger rows count up 40 ms apart, the plate glows once.

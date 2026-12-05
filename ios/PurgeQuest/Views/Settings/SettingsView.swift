@@ -127,7 +127,7 @@ struct SettingsView: View {
                                 .font(.callout.weight(.semibold))
                                 .frame(maxWidth: .infinity)
                                 .padding(.vertical, 10)
-                                .background(RoundedRectangle(cornerRadius: 8).fill(Color.questAmber.opacity(0.15)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.questAmber.opacity(0.4), lineWidth: 1)))
+                                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.questAmber.opacity(0.15)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.questAmber.opacity(0.4), lineWidth: 1)))
                                 .foregroundStyle(.questAmber)
                         }
                     }
@@ -218,11 +218,7 @@ struct SettingsView: View {
             }
             .padding(14)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(Color.dungeonStone)
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.dungeonAsh, lineWidth: 1))
-            )
+            .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
         }
     }
 
@@ -314,10 +310,10 @@ private struct HeroCardArtwork: View {
         }
         .padding(20)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: DungeonRadius.card)
                 .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.questAmber.opacity(0.6), lineWidth: 1.5))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.questAmber.opacity(0.3), lineWidth: 1).padding(3))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.questAmber.opacity(0.6), lineWidth: 1.5))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.questAmber.opacity(0.3), lineWidth: 1).padding(3))
         )
     }
 }

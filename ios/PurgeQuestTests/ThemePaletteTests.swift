@@ -220,7 +220,9 @@ struct ThemePaletteTests {
     @Test(arguments: ColorTheme.allCases)
     func canvasFlipsBetweenModes(theme: ColorTheme) {
         let neutrals = ThemePalette.neutrals(for: theme)
-        #expect(neutrals.canvas.light.relativeLuminance > 0.8)
+        // 7a deepened the Light ground so a card lifts off it (0.787 and 0.796 now, 0.90 and 0.88 before): "light" still
+        // means well above the middle, and the step rules in ElevationTests are what hold the ground in place.
+        #expect(neutrals.canvas.light.relativeLuminance > 0.7)
         #expect(neutrals.canvas.dark.relativeLuminance < 0.05)
         #expect(neutrals.textPrimary.light.relativeLuminance < neutrals.textPrimary.dark.relativeLuminance)
     }
@@ -239,18 +241,21 @@ struct ThemePaletteTests {
         #expect(neutrals.surface.dark.relativeLuminance < neutrals.surfaceRaised.dark.relativeLuminance)
     }
 
-    @Test func verdigrisDarkKeepsItsSurfacesAndHasHintTextThatCanBeRead() {
+    @Test func verdigrisDarkKeepsItsCardsAndTextAndDeepensItsGroundAndEdge() {
         func rgb(_ r: Double, _ g: Double, _ b: Double) -> ThemeRGB { ThemeRGB(red: r, green: g, blue: b) }
         let v = ThemePalette.verdigris
-        // The surfaces and primary text are the original Verdigris Deep.
-        #expect(v.canvas.dark == rgb(0.047, 0.082, 0.071))
+        // The cards, the wells and primary text are the original Verdigris Deep.
         #expect(v.surface.dark == rgb(0.078, 0.129, 0.110))
         #expect(v.surfaceRaised.dark == rgb(0.106, 0.165, 0.141))
-        #expect(v.hairline.dark == rgb(0.149, 0.216, 0.188))
         #expect(v.textPrimary.dark == rgb(0.937, 0.949, 0.937))
         // Hint text was raised (it measured 2.8:1 to 3.5:1) and secondary text with it, so the tiers still step down.
         #expect(v.textSecondary.dark == ThemeRGB(hex: 0x9CAEA4))
         #expect(v.textTertiary.dark == ThemeRGB(hex: 0x819389))
+        // 7a: the ground and the top of the gradient go deeper and the hairline lighter, so a card lifts off the screen and
+        // its edge can be seen (card on canvas 1.12 to 1.156, hairline on card 1.32 to 1.863).
+        #expect(v.canvas.dark == ThemeRGB(hex: 0x09100E))
+        #expect(v.canvasTop.dark == ThemeRGB(hex: 0x060B09))
+        #expect(v.hairline.dark == ThemeRGB(hex: 0x394E46))
     }
 
     @Test func sharedDarkAccentsAreTheOriginals() {
@@ -263,8 +268,30 @@ struct ThemePaletteTests {
         #expect(ThemePalette.sapphire.dark == rgb(0.427, 0.608, 0.710))
     }
 
-    @Test func classicLightIsTheParchmentFromTheMockup() {
-        #expect(ThemePalette.classic.canvas.light == ThemeRGB(hex: 0xF4F4EC))
+    @Test func classicLightIsTheParchmentWithAGroundOneStepDeeperThanTheMockup() {
+        // The mockup's F4F4EC ground left a card at 1.06:1 against it. 7a deepens the ground, the top of its gradient and
+        // the hairline; the cards (FBFAF4) and the wells (ECE9DB) are the mockup's.
+        let c = ThemePalette.classic
+        #expect(c.canvas.light == ThemeRGB(hex: 0xE6E6DE))
+        #expect(c.canvasTop.light == ThemeRGB(hex: 0xEBEBE4))
+        #expect(c.hairline.light == ThemeRGB(hex: 0xC7C3B0))
+        #expect(c.surface.light == ThemeRGB(hex: 0xFBFAF4))
+        #expect(c.surfaceRaised.light == ThemeRGB(hex: 0xECE9DB))
+    }
+
+    @Test func theLightTextAndAccentsDeepenedWithTheGroundAndThePinsSayWhy() {
+        // A darker Light ground costs text contrast, and the torch's wash over it costs more, so the dimmer tiers and the
+        // two lightest accents step down a shade. Each value is the lightest 8-bit color that still clears its floor
+        // (the text, accent, role and CardFXTests floors are separate tests; these pins only keep the values from drifting).
+        #expect(ThemePalette.classic.textSecondary.light == ThemeRGB(hex: 0x565347))
+        #expect(ThemePalette.classic.textTertiary.light == ThemeRGB(hex: 0x646153))
+        #expect(ThemePalette.verdigris.textTertiary.light == ThemeRGB(hex: 0x54655D))
+        #expect(ThemePalette.verdigris.canvas.light == ThemeRGB(hex: 0xE4E8E0))
+        #expect(ThemePalette.verdigris.canvasTop.light == ThemeRGB(hex: 0xEAEDE7))
+        #expect(ThemePalette.verdigris.hairline.light == ThemeRGB(hex: 0xBCC6B8))
+        #expect(ThemePalette.classic.hairline.dark == ThemeRGB(hex: 0x54524D))
+        #expect(ThemePalette.amber.light == ThemeRGB(hex: 0x865F0F))
+        #expect(ThemePalette.jade.light == ThemeRGB(hex: 0x0D7366))
     }
 
     @Test func everyPaletteResolvesThroughNeutrals() {

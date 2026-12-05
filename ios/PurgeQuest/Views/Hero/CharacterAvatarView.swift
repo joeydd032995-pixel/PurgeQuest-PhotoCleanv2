@@ -81,14 +81,14 @@ struct CharacterAvatarView: View {
     @ViewBuilder private var backdrop: some View {
         switch identity.backdropStyle {
         case .plaque:
-            RoundedRectangle(cornerRadius: 14)
+            RoundedRectangle(cornerRadius: DungeonRadius.card)
                 .fill(Color.dungeonStone.opacity(0.92))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 14)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .stroke(accent.opacity(0.55), lineWidth: 2)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .stroke(accent.opacity(0.25), lineWidth: 1)
                         .padding(4)
                 )
@@ -157,9 +157,9 @@ struct CharacterAvatarView: View {
             .foregroundStyle(tint)
             .frame(width: 32, height: 32)
             .background(
-                RoundedRectangle(cornerRadius: 8)
+                RoundedRectangle(cornerRadius: DungeonRadius.chip)
                     .fill(Color.dungeonStoneLight)
-                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(tint.opacity(0.8), lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(tint.opacity(0.8), lineWidth: 1))
             )
             .accessibilityLabel("\(item.name) equipped")
     }

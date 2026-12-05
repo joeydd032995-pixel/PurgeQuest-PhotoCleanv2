@@ -323,8 +323,8 @@ struct DashboardView: View {
                     .font(.headline.weight(.bold))
                     .foregroundStyle(theme.tintColor)
                     .frame(width: 40, height: 40)
-                    .background(RoundedRectangle(cornerRadius: 9).fill(Color.dungeonStoneLight))
-                    .overlay(RoundedRectangle(cornerRadius: 9).stroke(theme.tintColor.opacity(0.5), lineWidth: 1))
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.dungeonStoneLight))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(theme.tintColor.opacity(0.5), lineWidth: 1))
                 VStack(alignment: .leading, spacing: 3) {
                     Text("NEXT DIVE · \(theme.displayName)")
                         .font(.dungeonCaption.weight(.bold))

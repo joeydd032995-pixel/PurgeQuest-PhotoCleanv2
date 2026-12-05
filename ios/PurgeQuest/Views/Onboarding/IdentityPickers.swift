@@ -60,10 +60,10 @@ struct RacePicker: View {
             .padding(12)
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: DungeonRadius.card)
                     .fill(Color.dungeonStone)
                     .overlay(
-                        RoundedRectangle(cornerRadius: 12)
+                        RoundedRectangle(cornerRadius: DungeonRadius.card)
                             .stroke(isSelected ? race.accent : Color.dungeonAsh, lineWidth: isSelected ? 2 : 1)
                     )
             )
@@ -118,9 +118,9 @@ struct ClassPicker: View {
                     .foregroundStyle(isSelected ? Color.goldInk : Color.questAmber)
                     .frame(width: 48, height: 48)
                     .background(
-                        RoundedRectangle(cornerRadius: 10).fill(isSelected ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStoneLight))
+                        RoundedRectangle(cornerRadius: DungeonRadius.card).fill(isSelected ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStoneLight))
                     )
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(isSelected ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(isSelected ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
                 VStack(alignment: .leading, spacing: 2) {
                     Text(hc.displayName)
                         .font(.headline)
@@ -136,9 +136,9 @@ struct ClassPicker: View {
             }
             .padding(12)
             .background(
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: DungeonRadius.card)
                     .fill(Color.dungeonStone)
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(isSelected ? Color.questAmber : Color.dungeonAsh, lineWidth: isSelected ? 2 : 1))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(isSelected ? Color.questAmber : Color.dungeonAsh, lineWidth: isSelected ? 2 : 1))
             )
         }
         .buttonStyle(.plain)
@@ -186,9 +186,9 @@ struct LookPicker: View {
                             .padding(.vertical, 9)
                             .frame(maxWidth: .infinity)
                             .background(
-                                RoundedRectangle(cornerRadius: 10)
+                                RoundedRectangle(cornerRadius: DungeonRadius.card)
                                     .fill(look.paintVariant == variant ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStone))
-                                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(look.paintVariant == variant ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
+                                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(look.paintVariant == variant ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
                             )
                             .foregroundStyle(look.paintVariant == variant ? AnyShapeStyle(.goldInk) : AnyShapeStyle(.textPrimary))
                     }

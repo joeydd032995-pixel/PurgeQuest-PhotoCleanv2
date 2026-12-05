@@ -17,9 +17,9 @@ struct SeasonalEventBanner: View {
                 .foregroundStyle(event.primary)
                 .frame(width: 44, height: 44)
                 .background(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .fill(event.primary.opacity(0.12))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(event.primary.opacity(0.5), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(event.primary.opacity(0.5), lineWidth: 1))
                 )
 
             VStack(alignment: .leading, spacing: 4) {
@@ -53,14 +53,14 @@ struct SeasonalEventBanner: View {
         }
         .padding(12)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: DungeonRadius.card)
                 .fill(Color.dungeonStone)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 12)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .stroke(event.primary.opacity(0.5), lineWidth: 1)
                 )
                 .overlay(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .stroke(event.primary.opacity(0.25), lineWidth: 1)
                         .padding(2)
                 )

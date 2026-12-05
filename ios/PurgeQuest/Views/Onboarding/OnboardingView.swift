@@ -181,7 +181,7 @@ struct OnboardingView: View {
             .font(.footnote.weight(.semibold))
             .padding(.horizontal, 14)
             .padding(.vertical, 8)
-            .background(RoundedRectangle(cornerRadius: 8).fill(tint.opacity(0.15)).overlay(RoundedRectangle(cornerRadius: 8).stroke(tint.opacity(0.5), lineWidth: 1)))
+            .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(tint.opacity(0.15)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(tint.opacity(0.5), lineWidth: 1)))
             .foregroundStyle(tint)
     }
 

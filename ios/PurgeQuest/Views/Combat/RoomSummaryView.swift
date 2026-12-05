@@ -49,8 +49,7 @@ struct RoomSummaryView: View {
                 Image(systemName: "xmark")
                     .font(.callout.weight(.bold))
                     .frame(width: 44, height: 44)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone))
-                    .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
+                    .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
                     .foregroundStyle(.textPrimary)
             }
             .disabled(combat.phase == .purging)
@@ -85,9 +84,9 @@ struct RoomSummaryView: View {
                         .font(.callout.weight(.bold))
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .background(
-                            RoundedRectangle(cornerRadius: 10)
+                            RoundedRectangle(cornerRadius: DungeonRadius.card)
                                 .fill(Color.brass.opacity(0.15))
-                                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.brass.opacity(0.6), lineWidth: 1))
+                                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.brass.opacity(0.6), lineWidth: 1))
                         )
                         .foregroundStyle(Color.brass)
                 }
@@ -240,9 +239,9 @@ struct RoomSummaryView: View {
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 12)
-                    .background(RoundedRectangle(cornerRadius: 12).fill(Color.combatCrimsonDeep))
-                    .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.combatCrimson, lineWidth: 1))
-                    .litEdge(cornerRadius: 12)
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.combatCrimsonDeep))
+                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.combatCrimson, lineWidth: 1))
+                    .litEdge(cornerRadius: DungeonRadius.card)
                     .foregroundStyle(.white)
                 }
                 .disabled(combat.phase == .purging)
@@ -265,11 +264,7 @@ struct RoomSummaryView: View {
         .padding(.horizontal, 16)
         .padding(.top, 12)
         .padding(.bottom, 8)
-        .background {
-            Color.dungeonStone
-                .overlay(alignment: .top) { Rectangle().fill(Color.dungeonAsh).frame(height: 1) }
-                .ignoresSafeArea(edges: .bottom)
-        }
+        .background { DungeonBarBackground() }
     }
 
     private func commit() {
@@ -294,9 +289,9 @@ private struct DecisionTile: View {
                         }
                     }
                     .aspectRatio(1, contentMode: .fit)
-                    .clipShape(RoundedRectangle(cornerRadius: 8))
+                    .clipShape(RoundedRectangle(cornerRadius: DungeonRadius.chip))
                     .overlay(
-                        RoundedRectangle(cornerRadius: 8)
+                        RoundedRectangle(cornerRadius: DungeonRadius.chip)
                             .stroke(decision.willDelete ? Color.ember : Color.dungeonAsh, lineWidth: 2)
                     )
                 if decision.item.kind == .video {
@@ -322,7 +317,7 @@ private struct DecisionTile: View {
                     .padding(6)
                 }
                 if !decision.willDelete {
-                    RoundedRectangle(cornerRadius: 8).fill(Color.patina.opacity(0.35))
+                    RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.patina.opacity(0.35))
                     // A chip of glass under the glyph. A glyph drawn in its own veil's color measured 1.1:1 to 3.9:1
                     // over a mid-grey or white photo; on the glass it is 6.3:1 or better over any photo.
                     Image(systemName: "shield.fill")

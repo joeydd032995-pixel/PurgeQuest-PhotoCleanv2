@@ -1,0 +1,40 @@
+{
+  "dungeonStone": {
+    "Achievements/AchievementsView.swift": 1,
+    "Bestiary/FamilyDetailView.swift": 1,
+    "Bestiary/FamilyTileView.swift": 1,
+    "Combat/CombatHUD.swift": 1,
+    "Combat/CombatView.swift": 4,
+    "Combat/RoomSummaryView.swift": 1,
+    "Combat/SwipeMediaCard.swift": 1,
+    "Components/SeasonalEventBanner.swift": 1,
+    "Dashboard/DashboardView.swift": 2,
+    "Hero/CharacterAvatarView.swift": 4,
+    "Hero/ForgeGearViews.swift": 1,
+    "Hero/HeroForgeView.swift": 7,
+    "Hero/HeroTabView.swift": 2,
+    "Hero/LookControls.swift": 1,
+    "Onboarding/IdentityPickers.swift": 4,
+    "Settings/SettingsView.swift": 1,
+    "Shop/ShopView.swift": 8
+  },
+  "why": {
+    "Achievements/AchievementsView.swift": "A badge's well: amber wash when unlocked, stone when locked. A state fill, not a panel.",
+    "Bestiary/FamilyDetailView.swift": "A rarity card whose border carries the rarity colour and fades when undiscovered; a status plate.",
+    "Bestiary/FamilyTileView.swift": "A tile whose fill and border say discovered or not; a status plate.",
+    "Combat/CombatHUD.swift": "The accent-ringed stat chip beside the flat HUD bar; the ring is its meaning.",
+    "Combat/CombatView.swift": "Accent-ringed plates (a crimson or emerald ring says what happened) and a chip; the ring is their meaning, not the fill.",
+    "Combat/RoomSummaryView.swift": "A well behind a thumbnail, filled by the photo.",
+    "Combat/SwipeMediaCard.swift": "A well behind the photo, filled by the photo.",
+    "Components/SeasonalEventBanner.swift": "An event banner with its own accent ring.",
+    "Dashboard/DashboardView.swift": "Wells behind small icons; they sit inside a card and are one step down from it.",
+    "Hero/CharacterAvatarView.swift": "Wells and tints behind the sprite; they sit under a drawing, not behind text.",
+    "Hero/ForgeGearViews.swift": "A selection chip: amber wash when selected, stone when not.",
+    "Hero/HeroForgeView.swift": "Selection chips (amber or gold when selected), a well behind the sprite and an accent ring around the preview.",
+    "Hero/HeroTabView.swift": "A chip with its own border and a well behind a slot icon.",
+    "Hero/LookControls.swift": "A selection chip: amber wash when selected, stone when not.",
+    "Onboarding/IdentityPickers.swift": "Selection cards and chips: gold or amber when selected, stone when not. The selected state is their meaning.",
+    "Settings/SettingsView.swift": "The Pro plate with its amber double ring; the ring is its meaning.",
+    "Shop/ShopView.swift": "Filter chips (gold when selected), a status tile whose border says owned or locked, wells behind icons and the item preview."
+  }
+}

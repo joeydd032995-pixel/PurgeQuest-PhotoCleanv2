@@ -7,7 +7,7 @@
 //  with the same end points from `LightSource`, so every lit edge in the app agrees (design:
 //  docs/superpowers/specs/2026-11-28-atmosphere-and-light-design.md, section 4.2).
 //
-//      .litEdge(cornerRadius: 12)
+//      .litEdge(cornerRadius: DungeonRadius.card)
 //
 //  One alpha pair serves both appearances: the highlight shows on a dark tile and the shade on a light one.
 //

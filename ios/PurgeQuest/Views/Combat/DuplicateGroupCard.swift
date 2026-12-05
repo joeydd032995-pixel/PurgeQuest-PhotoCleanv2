@@ -34,11 +34,7 @@ struct DuplicateGroupCard: View {
             decisionControls
             confirmButton
         }
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: 16).stroke(Color.dungeonAsh, lineWidth: 1))
-        )
+        .background(DungeonPanelBackground(cornerRadius: DungeonRadius.hero))
         .accessibilityElement(children: .contain)
         .accessibilityLabel("Duplicate group. \(group.members.count) copies of \(group.monsterType.displayName). Choose which copies to delete.")
     }
@@ -139,7 +135,7 @@ struct DuplicateGroupCard: View {
                     LinearGradient(colors: [.clear, .black.opacity(0.4)], startPoint: .center, endPoint: .bottom)
                         .allowsHitTesting(false)
                 )
-                .clipShape(RoundedRectangle(cornerRadius: 10))
+                .clipShape(RoundedRectangle(cornerRadius: DungeonRadius.card))
 
             if isSurvivor {
                 VStack {
@@ -148,7 +144,7 @@ struct DuplicateGroupCard: View {
                         Label("Suggested keep", systemImage: "star.fill")
                             .font(.caption2.weight(.black))
                             .padding(.horizontal, 8).padding(.vertical, 5)
-                            .background(RoundedRectangle(cornerRadius: 6).fill(Color.goldFill))
+                            .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.goldFill))
                             .foregroundStyle(.goldInk)
                             .padding(8)
                     }
@@ -163,7 +159,7 @@ struct DuplicateGroupCard: View {
                         Text(member.formattedDuration)
                             .font(.caption2.monospacedDigit().weight(.bold))
                             .padding(.horizontal, 7).padding(.vertical, 3)
-                            .background(RoundedRectangle(cornerRadius: 5).fill(.black.opacity(0.6)))
+                            .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(.black.opacity(0.6)))
                             .foregroundStyle(.white)
                     }
                     Label(member.formattedSize, systemImage: "internaldrive.fill")
@@ -179,7 +175,7 @@ struct DuplicateGroupCard: View {
                 .padding(10)
                 .background {
                     BlurEffectView(style: .systemUltraThinMaterialDark)
-                        .clipShape(RoundedRectangle(cornerRadius: 10))
+                        .clipShape(RoundedRectangle(cornerRadius: DungeonRadius.card))
                 }
                 .padding(6)
             }
@@ -198,7 +194,7 @@ struct DuplicateGroupCard: View {
                 .fixedSize()
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
-        .background(RoundedRectangle(cornerRadius: 6).fill(willDelete ? Color.combatCrimsonDeep : Color.gemEmeraldDeep))
+        .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(willDelete ? Color.combatCrimsonDeep : Color.gemEmeraldDeep))
         .foregroundStyle(.white)
     }
 
@@ -236,8 +232,8 @@ struct DuplicateGroupCard: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(maxWidth: .infinity, minHeight: 48)
-                .background(RoundedRectangle(cornerRadius: 12).fill(fill))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(chosen ? Color.textPrimary : edge, lineWidth: chosen ? 2.5 : 1))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(fill))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(chosen ? Color.textPrimary : edge, lineWidth: chosen ? 2.5 : 1))
                 .foregroundStyle(ink)
         }
         .accessibilityLabel(label)
@@ -273,8 +269,8 @@ struct DuplicateGroupCard: View {
             )
             .font(.headline.weight(.heavy))
             .frame(maxWidth: .infinity).padding(.vertical, 13)
-            .background(RoundedRectangle(cornerRadius: 9).fill(slayCount > 0 ? Color.combatCrimsonDeep : Color.goldFill))
-            .overlay(RoundedRectangle(cornerRadius: 9).stroke(slayCount > 0 ? Color.combatCrimson : Color.goldRim, lineWidth: 1))
+            .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(slayCount > 0 ? Color.combatCrimsonDeep : Color.goldFill))
+            .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(slayCount > 0 ? Color.combatCrimson : Color.goldRim, lineWidth: 1))
             .foregroundStyle(slayCount > 0 ? .white : .goldInk)
         }
         .padding(.horizontal, 14)

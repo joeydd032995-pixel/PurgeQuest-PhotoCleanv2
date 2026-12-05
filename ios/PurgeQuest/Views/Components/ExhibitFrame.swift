@@ -29,7 +29,7 @@ struct ExhibitFrame<Photo: View>: View {
     var liveGlow: Double = 0
     @ViewBuilder let photo: () -> Photo
 
-    private let outer: CGFloat = 12
+    private let outer: CGFloat = DungeonRadius.card
     /// The plain rim is 4 pt; a family skin widens it (see `FamilySkinKind.extraRim`) so its treatment can be seen.
     private var rim: CGFloat { 4 + CGFloat(skin?.extraRim ?? 0) }
 
