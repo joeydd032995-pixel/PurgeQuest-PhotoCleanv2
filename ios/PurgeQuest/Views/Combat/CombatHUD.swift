@@ -28,11 +28,11 @@ struct CombatHUD: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: DungeonRadius.card)
                 .fill(Color.dungeonVoid.opacity(0.88))
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(Color.dungeonAsh, lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
         )
-        .litEdge(cornerRadius: 12)
+        .litEdge(cornerRadius: DungeonRadius.card)
     }
 
     /// 44 x 44 pt, the smallest target Apple recommends. It was 36.
@@ -41,9 +41,8 @@ struct CombatHUD: View {
             Image(systemName: "xmark")
                 .font(.callout.weight(.bold))
                 .frame(width: 44, height: 44)
-                .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone))
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
-                .litEdge(cornerRadius: 10)
+                .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card, elevated: false))
+                .litEdge(cornerRadius: DungeonRadius.card)
                 .foregroundStyle(.textPrimary)
         }
         .accessibilityLabel("Exit dungeon")
@@ -94,11 +93,11 @@ struct CombatHUD: View {
         .frame(width: 76)
         .padding(.vertical, 5)
         .background(
-            RoundedRectangle(cornerRadius: 8)
+            RoundedRectangle(cornerRadius: DungeonRadius.chip)
                 .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(tint.opacity(0.5), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(tint.opacity(0.5), lineWidth: 1))
         )
-        .litEdge(cornerRadius: 8)
+        .litEdge(cornerRadius: DungeonRadius.chip)
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(combo > 0
             ? "Combo, rewards times \(comboMultiplier.plain), \(combo) in a row"

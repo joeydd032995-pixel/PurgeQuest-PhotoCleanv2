@@ -1,6 +1,6 @@
 # Elevation, typography and material (design)
 
-**Status:** Proposed on 5 December 2026. The owner answered the seven questions in section 1 on 5 December 2026; this document turns those answers and the measurements behind them into a design. It is **not yet approved**: nothing here is built, and no implementation plan exists until the owner has read it (section 12 lists the three points that still need an answer).
+**Status:** Approved on 5 December 2026 (the owner accepted the defaults for O1 to O3 and merged it in #57). **Amended 5 December 2026**, while the 7a plan was written, because its feasibility check against the existing tests found three things the first version missed; each amended passage says so. Nothing here is built.
 
 **Source:** the seventh of the seven workstreams in the owner's "Deep-dive UI/UX specification" of 27 November 2026 ("Elevation, typography and material systems"), read against `docs/design/UI_ASSESSMENT.md` sections 7.4 (type scale), 7.5 (spacing and radius) and 7.6 (elevation), and `docs/design/DESIGN_SYSTEM.md` rules 3, 4, 6, 8, 9 and 11. Workstreams 1 (the combat card) and 2 (atmosphere and light) are built and merged, and so is Phase 1.5 of the assessment's roadmap (onboarding and the first room, #54 to #56), so this work starts from a settled `main`.
 
@@ -42,7 +42,7 @@ Three neutral steps (`canvas`, `surface`, `surfaceRaised`) and a hairline, per l
 
 - One panel component, `DungeonPanelBackground`, has 23 uses. `Color.dungeonStone` is hand-filled at 65 sites and `Color.dungeonAsh` hand-stroked at 63. Rule 3 forbids that. Worst files: `HeroForgeView` 10, `ShopView` 9, `CombatView` 8, `IdentityPickers` 4, `CharacterAvatarView` 4, `HeroTabView` 3, `RoomSummaryView` 3.
 - Dark draws a drop shadow at 0.32 black. On a charcoal canvas that is about 1.04:1: it is not seen (the assessment measured the same). Light draws 0.07 black, and the card is only 1.06:1 off the canvas, so Light has almost no depth at all.
-- Nine presentation sites (`.sheet` and `.fullScreenCover`) set no `presentationBackground`. The two pinned bars each draw their own ground: `RoomSummaryView`'s commit bar fills `dungeonStone` with a hairline, `LevelUpLookView`'s done bar uses `.background(.bar)`.
+- Five sheets (`.sheet`) and three full-screen covers (`.fullScreenCover`) set no `presentationBackground`; each sheet draws its own `DungeonBackgroundView` as its ground. The two pinned bars each draw their own ground: `RoomSummaryView`'s commit bar fills `dungeonStone` with a hairline, `LevelUpLookView`'s done bar uses `.background(.bar)`. *(Amended: the first version said nine sites.)*
 - 13 `.shadow(` call sites. Five are drop shadows offset along `LightSource` (the panel, the undo pill, the gold button, and two on the exhibit frame); six are colored glows (celebration, emblem, nameplate, family tile, and two on the exhibit frame); two are 1 pt text shadows in `HeroForgeView`. Only the panel's is part of the elevation system, and 7a changes only that one.
 
 ### 3.2 Radii
@@ -70,6 +70,7 @@ Three neutral steps (`canvas`, `surface`, `surfaceRaised`) and a hairline, per l
 1. **Contrast tests that read the neutrals.** `ThemePaletteTests` requires `textPrimary` at least 7:1 and `textSecondary` and `textTertiary` at least 4.5:1 on canvas, surface and raised in all four looks; the eight family accents and four role colors at 4.5:1 on canvas and surface in Light, at 3:1 (originals) or 4.5:1 (added hues and roles) in Dark; the roles also on raised and on their own tint. Every ground this work adds or moves must pass the same.
 2. **Tests that pin today's values.** `classicLightIsTheParchmentFromTheMockup` pins Classic Light's canvas (`#F4F4EC`) and `verdigrisDarkKeepsItsSurfacesAndHasHintTextThatCanBeRead` pins Verdigris Dark's canvas, surface, raised and hairline. D13 changes those values on purpose, so 7a **replaces** these two with tests that pin the new values and the ratio rules of section 5.1. This is the owner's decision applied to a test, not a test weakened to pass; the replacements are stricter (they pin the ratios, not only the hex).
 3. **The widget copy and the guard.** `ios/PurgeQuestWidget/WidgetPalette.swift` is a copy of the Classic palette, and `tools/ci/repo_guard.py` (check 8) fails the build if `canvasTop`, `surface`, `hairline`, `amber`, `sapphire`, `crimson` or `emerald` differ from `ThemePalette.swift`, or if the widget's text falls under its floors. So 7a must change `WidgetPalette.swift` in the same commit as every Classic token it touches (Classic `canvasTop`, `hairline`, and the shared `amber`), or the guard job fails.
+4. **The torch and the vignette.** `CardFXTests` require every text tier to clear 4.5:1 at the torch's brightest point (the wash over `canvasTop`) and at the far corner of the biggest phone (the vignette over `canvas`), in every environment and at every descent. Today Light's dimmest tier clears it at that corner by only 0.12 to 0.17 (4.67:1 Classic, 4.62:1 Verdigris), so **a darker Light canvas takes the dimmest text tiers with it** (5.2). *(Added in the amendment.)*
 
 ## 4. Architecture
 
@@ -93,28 +94,36 @@ Four steps. **The numbers below are acceptance criteria**, pinned by tests, not 
 |---|---|---|---|
 | `canvas` | The screen | Darker than the card | The ground |
 | `surface` | A card, a panel | The lightest ground; separated from the canvas by **1.19:1** and a warm shadow | At least **1.15:1** over the canvas (Classic keeps its 1.20) and a lit edge |
-| `raised` | A stage, a well or a chip inside a card | As today: a little darker than the card (at least 1.16:1) | At least today's, and as light as the dimmest text tier allows (5.2) |
-| `overlay` | A sheet; the pinned commit and done bars | The card's own color, lifted by a larger warm shadow | The `raised` value, told apart by a lit edge and a hairline (5.2) |
+| `raised` | A stage, a well or a chip inside a card | **Unchanged**: a little darker than the card (at least 1.16:1) | **Unchanged**: at least today's ratio over the card (1.17:1 Classic, 1.11:1 Verdigris); the dim text tiers allow no more (5.2) |
+| `overlay` | Floating surfaces: the pinned commit and done bars, the glossary tip. **Not a sheet's ground** (5.5) | The card's own color, lifted by a larger warm shadow | The `raised` value, told apart by a lit edge and a hairline (5.2) |
 | `hairline` (the edge of any step) | | **1.69:1** over the card | **1.86:1** over the card |
 
 ### 5.2 What the measurements allow (feasibility)
 
-Done on the real palette (`ThemePalette.swift`) with the contrast tests' own floors:
+*Amended.* Done on the real palette (`ThemePalette.swift`) against **every** constraint in 3.5, including the torch and far-corner tests of `CardFXTests` (replicated in a script, calibrated on today's values: it reproduces 4.67:1 and 4.62:1 at Light's far corner), the widget guard's floors, and the step rules of 5.1:
 
-- **Light is feasible in both palettes**, with one side effect. Darkening the canvas to give the card 1.19:1 drops two Light accents just under 4.5:1 on it (`amber` 4.40, `jade` 4.20). Deepening them by at most five 8-bit levels in one channel restores 4.5:1 and cannot be seen. `canvasTop` (the top of the canvas gradient, today a touch lighter than the canvas) must move with the canvas, or the card would vanish at the top of the screen (the card over the old `canvasTop` would be about 1.01:1).
-- **Dark is feasible** and changes little: Classic Dark's canvas, card and raised are already past the targets, so only its hairline moves. Verdigris Dark is the one that needs a lighter step: its canvas darkens a little, and its raised step lifts from 1.11:1 to about 1.13:1.
-- **The assessment's `overlay` step (1.45:1 over the card in Dark) is not reachable.** The dimmest text tier fixes a ceiling: `textTertiary` holds 4.5:1 only up to a ground 1.19:1 over the card in Classic Dark and 1.14:1 in Verdigris Dark. At the assessment's 1.45:1 it measures 3.71:1 and 3.53:1. So in Dark the overlay cannot be lighter than `raised` by a visible margin. D12 is kept as a *step with its own treatment* (a stronger lit edge, a hairline, and the system's own dimming behind a sheet) rather than as a new color; see open question O1 for the alternative (lifting the dim text tiers).
+- **Light is feasible in both palettes, with two side effects.** Darkening the canvas to give the card 1.19:1 (a) drops two accents under 4.5:1 on it (`amber` 4.40, `jade` 4.20), so both deepen by at most seven 8-bit levels in one channel; and (b) takes Light's dimmest text tiers under 4.5:1 at the vignette's far corner, so **`textTertiary` deepens by five to seven levels in every channel** (Classic `#6B6859` to `#646153`, Verdigris `#596A62` to `#54655D`) and Classic's `textSecondary` by four (`#5A574A` to `#565347`) to keep the 5 L\* step between tiers. The assessment's own Parchment text tiers are deeper than ours for the same reason (`text-3` `#5E5A47`). `canvasTop` moves with the canvas, or the card would vanish at the top of the screen (the card over the old `canvasTop` would be 1.01:1).
+- **Dark is feasible** and changes little. Classic Dark's canvas, card and raised are already past the targets, so only its hairline moves. Verdigris Dark needs its canvas (and `canvasTop`) a little darker to reach 1.15:1 and its hairline raised; a darker canvas only adds text contrast.
+- **`raised` stays as it is in all four looks.** The dim text tier caps how light a Dark ground can be (next point), and Verdigris Dark's `raised` (1.11:1) cannot rise by more than 0.03 before `textTertiary` falls under 4.5:1 on it, so lifting it would change a color for no visible gain.
+- **The assessment's `overlay` step (1.45:1 over the card in Dark) is not reachable.** `textTertiary` holds 4.5:1 only up to a ground 1.19:1 over the card in Classic Dark and 1.14:1 in Verdigris Dark; at 1.45:1 it measures 3.71:1 and 3.53:1. So in Dark the overlay cannot be lighter than `raised`. D12 is kept as a *step with its own treatment* (a lit edge, a hairline, a shadow in Light) whose fill is `raised` in Dark and `surface` in Light; see O1 for the alternative (lifting the dim text tiers).
 
-Candidate values, computed with the tests' floors and checked to break none of them (the plan recomputes and pins the exact hex; ratios are what the tests assert):
+**The values.** Computed by script and verified against all of the above; the plan pins them. Everything not listed is unchanged. Hex is `RRGGBB`.
 
-| Look | Canvas | `canvasTop` | Raised | Hairline | Other |
+| Look | Canvas | `canvasTop` | Hairline | Text | Accents (both palettes) |
 |---|---|---|---|---|---|
-| Classic Light | `#F4F4EC` → `#E7E7DF` | `#F9F9F2` → `#ECECE5` | unchanged (1.16) | `#D9D4C0` → `#C8C3B1` | `amber` `#8A6210` → about `#856210`; `jade` `#0E7A6C` → about `#0E746A` |
-| Verdigris Light | `#EEF2EA` → `#E4E8E0` | `#F4F7F1` → `#EAEDE7` | unchanged (1.19) | `#CCD6C7` → `#BDC6B8` | the same two accents (they are shared) |
-| Classic Dark | unchanged (1.20) | unchanged | unchanged (1.17) | `#45433F` → `#54524D` | none |
-| Verdigris Dark | `#0C1512` → `#09110E` | `#080F0C` → `#060C09` | `#1B2A24` → about `#1C2B25` | `#263730` → about `#374E45` | none |
+| Classic Light | `F4F4EC` → `E6E6DE` | `F9F9F2` → `EBEBE4` | `D9D4C0` → `C7C3B0` | secondary `5A574A` → `565347`; tertiary `6B6859` → `646153` | `amber` `8A6210` → `865F0F`; `jade` `0E7A6C` → `0D7366` |
+| Verdigris Light | `EEF2EA` → `E4E8E0` | `F4F7F1` → `EAEDE7` | `CCD6C7` → `BCC6B8` | tertiary `596A62` → `54655D` | (shared with Classic) |
+| Classic Dark | unchanged | unchanged | `45433F` → `54524D` | unchanged | unchanged |
+| Verdigris Dark | `0C1512` → `09100E` | `080F0C` → `060B09` | `263730` → `394E46` | unchanged | unchanged |
 
-Resulting ratios: card over canvas 1.19 / 1.19 / 1.20 / 1.15; hairline over card 1.69 / 1.69 / 1.86 / 1.86; no text or accent floor broken in any look (the Verdigris Dark hairline lands one 8-bit level under 1.86 in the first pass; the plan rounds it up).
+| Look | Card over canvas | Hairline over card | Raised over card | Card over `canvasTop` |
+|---|---|---|---|---|
+| Classic Light | 1.200 (was 1.06) | 1.693 (was 1.42) | 1.165 | 1.145 |
+| Verdigris Light | 1.192 (was 1.09) | 1.693 (was 1.44) | 1.190 | 1.135 |
+| Classic Dark | 1.196 (was 1.20, unchanged) | 1.862 (was 1.47) | 1.167 | 1.268 |
+| Verdigris Dark | 1.156 (was 1.12) | 1.863 (was 1.32) | 1.112 | 1.192 |
+
+No text, accent, role, torch, far-corner or widget floor is broken in any look. `WidgetPalette.swift` takes the Classic changes in the same commit (`canvasTop`, `hairline`, `textSecondary`, `amber`); the guard enforces it.
 
 ### 5.3 The pure rule: `Elevation`
 
@@ -135,17 +144,26 @@ and, per step and per appearance, the values a view needs: which `ThemePair` fil
 
 `raised` is drawn flat (no shadow, no sheen) in both appearances: it sits *inside* a card, as a well in Light and a lighter inset in Dark.
 
-### 5.5 Sheets and the pinned bars
+### 5.5 Floating surfaces, not sheet grounds
 
-A small `.dungeonSheet()` modifier applies `presentationBackground` with the `overlay` color and `presentationCornerRadius(DungeonRadius.hero)`, and is used at the nine presentation sites. The two pinned bars (`RoomSummaryView.commitBar`, `LevelUpLookView.doneBar`) draw `overlay`: its fill, a top hairline, and (Light) an upward warm shadow. The system keeps dimming the screen behind a sheet; **no new scrim is drawn** (the 35 existing `black.opacity` sites are not touched).
+*Amended.* The first version made a sheet's ground the `overlay` color. That is wrong: the cards inside a sheet are `surface`, and in Light `overlay` *is* `surface`, so a card would vanish into its sheet (in Dark the cards would sit darker than their ground). **A sheet keeps drawing the canvas** (`DungeonBackgroundView`, as its four roots do today) and no `.dungeonSheet()` modifier is added.
+
+`overlay` is for surfaces that float *over* content: the two pinned bars (`RoomSummaryView.commitBar`, `LevelUpLookView.doneBar`) and the glossary tip (`GlossaryTip`). They draw its fill, a hairline, a lit edge (Dark) or a warm shadow (Light, upward for a bottom bar). The system keeps dimming the screen behind a sheet; **no new scrim is drawn** (the 35 existing `black.opacity` sites are not touched).
 
 ### 5.6 Radii (D15)
 
-Fold 10 to 12 (72 sites), 9 to 8 (4) and 14 to 12 (4): 80 sites, at most a 2 pt visible change. The 6 pt (9) and 5 pt (4) literals are small inline marks (bars, dots, tags); the plan's survey gives each one `DungeonRadius.chip` or a `Capsule`. After the fold, no view file uses a radius literal.
+Fold 10 to 12 (72 sites), 9 to 8 (4) and 14 to 12 (2): 78 sites, at most a 2 pt visible change. The twelve 5 pt and 6 pt literals (3 and 9) are small inline marks (badges and tags on the photo cards, a rarity tag); each becomes `DungeonRadius.chip`, a 2 to 3 pt change. The sites already at 8, 12 and 16 (92) take the named constant, so the lint can ban every literal. *(Amended 5 December 2026, counted again at `bc69d83`: 14 is two sites, not four.)* After the fold, no view file uses a radius literal of 5 or more. Two marks under 5 pt stay (a 3 pt progress segment and a 4 pt tag, both near-capsules), and so do the two `14 * u` expressions in `MiniAvatar+Identity.swift`, which are sprite geometry that scales with the avatar, not a design radius.
 
 ### 5.7 Migration of the hand-built panels
 
-Not all 65 `dungeonStone` fills are panels: some are a progress track, a swatch or a chip. The plan's first task is a **per-site triage** (panel, well, or legitimately flat), then migration by screen family in this order, one commit each so the tour can be read per family: Combat (`CombatView`, `RoomSummaryView`), Hero (`HeroForgeView`, `HeroTabView`, `ForgeGearViews`, `IdentityPickers`, `CharacterAvatarView`), Shop, and the rest. A site the triage marks "legitimately flat" gets a one-line comment and stays.
+*Amended.* Of the 65 hand-built `dungeonStone` fills and 63 `dungeonAsh` strokes, the ones that are a **constant stone fill with a 1 pt hairline** (about 21 sites: cards, a few text fields and secondary buttons) become `DungeonPanelBackground(cornerRadius:)`, flat (`elevated: false`) for a control and for anything under about 48 pt tall. Everything else is a different component, not a panel, and **stays hand-built** in 7a, recorded in the lint's baseline by category:
+
+- **selectable chips** (fill and stroke change with selection: gold or amber tint when chosen; about 12 sites in `IdentityPickers`, `HeroForgeView`, `ForgeGearViews`, `LookControls`, `ShopView`), which want their own `DungeonChip` component, a follow-up;
+- **accent-ringed panels** (a tinted or double ring: the dungeon-complete and salvage cards, the Hero card, the seasonal banner);
+- **wells** (`dungeonStoneLight`, about 12 sites) and **tracks, dividers and swatches** (`dungeonAsh` as a fill);
+- **fills over photos and sprites** (`CharacterAvatarView`, the card's badges) and **fill-only** shapes (Bestiary tiles).
+
+The migration is one commit per screen family so the tour can be read per family: Combat, Hero, Shop, the rest.
 
 ### 5.8 Lints and tests
 
@@ -241,12 +259,12 @@ No new contrast test is needed: `ThemePaletteTests` already proves every glass t
 | Risk | Why | What limits it |
 |---|---|---|
 | Light retune changes every screen | The canvas darkens 13 levels (of 255) in Classic Light | The owner chose it (D13); one family per commit; tour before and after; the ratio rule is exact so a later nudge is one number |
-| The amber and jade nudge touches the widget and brand text | Shared accents, and the widget copies `amber` | At most five levels in one channel; the guard fails the build if the widget copy is not updated in the same commit |
+| The amber, jade and text-tier nudges touch the widget and brand text | Shared accents, and the widget copies `amber`, `canvasTop`, `hairline` and `textSecondary` | At most seven levels in one channel; the guard fails the build if the widget copy is not updated in the same commit |
 | `dungeonHeader` 17 to `title` 22 is a five-point jump at 13 sites | The assessment maps section headers to `title` | The tour decides: any dense panel where 22 pt wraps takes SF `headline` for that site, recorded in the plan (O2) |
 | 12 pt text wraps rows that fit at 11 | D17 | Fix by layout, never by size; worst files first, checked at large Dynamic Type |
 | The tour exceeds its budget | More shots, more minutes | None added in 7a and 7b |
-| A `presentationBackground` behaves differently on a device than in CI | The simulator draws sheets differently | Said as unverified in the PR; one device check from the owner |
-| A source-scan lint is too blunt and flags a legitimate flat fill | 65 sites, mixed use | Starts as a per-file ceiling from the triage, not a ban; a flat site carries a comment |
+| Light's deeper text tiers change every dim label | The far-corner test forces `textTertiary` five to seven levels deeper (and Classic `textSecondary` four) | The change is toward more contrast; the tiers keep their 5 L\* step; the tour shows it |
+| A source-scan lint is too blunt and flags a legitimate flat fill | 65 sites, mixed use | A per-file ceiling per category from the triage, not a ban; it can only go down |
 
 ## 11. Out of scope
 

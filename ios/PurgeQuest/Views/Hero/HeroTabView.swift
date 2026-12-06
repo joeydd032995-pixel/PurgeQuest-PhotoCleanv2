@@ -76,7 +76,7 @@ struct HeroTabView: View {
                         .foregroundStyle(.textPrimary)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.combatCrimson.opacity(0.4), lineWidth: 1)))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.dungeonStone).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.combatCrimson.opacity(0.4), lineWidth: 1)))
             }
         }
         .padding(.vertical, 18)
@@ -103,9 +103,9 @@ struct HeroTabView: View {
                 .font(.callout.weight(.bold))
                 .frame(maxWidth: .infinity, minHeight: 44)
                 .background(
-                    RoundedRectangle(cornerRadius: 10)
+                    RoundedRectangle(cornerRadius: DungeonRadius.card)
                         .fill(Color.questAmber.opacity(0.15))
-                        .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.questAmber.opacity(0.6), lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.questAmber.opacity(0.6), lineWidth: 1))
                 )
                 .foregroundStyle(.questAmber)
         }
@@ -128,7 +128,7 @@ struct HeroTabView: View {
                     Label("Armory", systemImage: "shield.lefthalf.filled")
                         .font(.callout.weight(.semibold))
                         .padding(.horizontal, 12).padding(.vertical, 7)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Color.questAmber.opacity(0.15)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.questAmber.opacity(0.5), lineWidth: 1)))
+                        .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.questAmber.opacity(0.15)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.questAmber.opacity(0.5), lineWidth: 1)))
                         .foregroundStyle(.questAmber)
                 }
             }
@@ -149,9 +149,9 @@ struct HeroTabView: View {
                 .foregroundStyle(item != nil ? AnyShapeStyle(Color.questAmber) : AnyShapeStyle(Color.dungeonAsh))
                 .frame(width: 44, height: 44)
                 .background(
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: DungeonRadius.chip)
                         .fill(Color.dungeonStoneLight)
-                        .overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.dungeonAsh, lineWidth: 1))
+                        .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.dungeonAsh, lineWidth: 1))
                 )
             VStack(alignment: .leading, spacing: 2) {
                 Text(slot.displayName.uppercased())
@@ -168,11 +168,7 @@ struct HeroTabView: View {
                 .foregroundStyle(.dungeonAsh)
         }
         .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
-        )
+        .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
         .contentShape(Rectangle())
         .onTapGesture { appState.selectedTab = .shop }
     }

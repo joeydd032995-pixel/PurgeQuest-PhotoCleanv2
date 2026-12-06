@@ -20,11 +20,16 @@ falls along the light.
    or `HeroStageView`. A hero should never be a small sprite in a large empty frame.
 2. **One primary action per screen, above the fold, on the gold plate** (`.buttonStyle(.gold(…))`).
    Everything else is a quiet panel button.
-3. **One panel surface.** `.background(DungeonPanelBackground())`. Pass `accent:` when the panel
-   belongs to something (a race, a finished quest, an unlocked trophy); it tints the border only.
-   Do not hand-roll `RoundedRectangle().fill(Color.dungeonStone)`.
+3. **One panel surface, on four steps.** `.background(DungeonPanelBackground())` is a card. Pass `accent:` when the
+   panel belongs to something (a race, a finished quest, an unlocked trophy); it tints the border only. Pass
+   `elevated: false` for a control or anything under about 48 pt tall. `elevation: .overlay` is for what floats above a
+   screen (the glossary tip), and a bottom bar uses `DungeonBarBackground`. A sheet's ground stays the canvas. Light
+   lifts with a warm shadow along the torch's light; Dark lifts with a lit edge and a lighter step, and never casts a
+   shadow. Do not hand-roll `RoundedRectangle().fill(Color.dungeonStone)`: `repo_guard` counts them per file and only
+   lets the count fall. *(Amended 5 December 2026.)*
 4. **Three corner radii**: `DungeonRadius.chip` (8), `.card` (12), `.hero` (16, at most one per
-   screen). Continuous corners.
+   screen), written by name: `repo_guard` fails a literal of 5 or more. Continuous corners.
+   *(Amended 5 December 2026; 10, 9 and 14 are gone.)*
 5. **One progress bar**: `DungeonProgressBar`. Not `ProgressView`.
 6. **Numbers are the reward.** Bold, monospaced digits, larger than their label. Labels are small
    capitals in `.dungeonCaption`; explanations are `.pqMeta` (Dynamic Type `.caption`, 12 pt) in the secondary

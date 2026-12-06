@@ -104,8 +104,8 @@ private struct MonsterEntryCard: View {
                             .font(.caption2.weight(.black).monospaced())
                             .tracking(0.6)
                             .padding(.horizontal, 7).padding(.vertical, 3)
-                            .background(RoundedRectangle(cornerRadius: 5).fill(type.rarity.frameColor.opacity(0.18)))
-                            .overlay(RoundedRectangle(cornerRadius: 5).stroke(type.rarity.frameColor.opacity(0.7), lineWidth: 1))
+                            .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(type.rarity.frameColor.opacity(0.18)))
+                            .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(type.rarity.frameColor.opacity(0.7), lineWidth: 1))
                             .foregroundStyle(type.rarity.frameColor)
                         if type.rarity.hasCrownBadge {
                             Image(systemName: "crown.fill")
@@ -136,9 +136,9 @@ private struct MonsterEntryCard: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
-            RoundedRectangle(cornerRadius: 12)
+            RoundedRectangle(cornerRadius: DungeonRadius.card)
                 .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: 12).stroke(type.rarity.frameColor.opacity(isDiscovered ? 0.7 : 0.25), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(type.rarity.frameColor.opacity(isDiscovered ? 0.7 : 0.25), lineWidth: 1))
         )
         .accessibilityElement(children: .combine)
         .accessibilityLabel(
@@ -150,10 +150,10 @@ private struct MonsterEntryCard: View {
 
     private var silhouette: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: 10)
+            RoundedRectangle(cornerRadius: DungeonRadius.card)
                 .fill(Color.dungeonVoid)
                 .frame(width: 56, height: 56)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(type.rarity.frameColor.opacity(0.4), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(type.rarity.frameColor.opacity(0.4), lineWidth: 1))
             if isDiscovered, let sheet = SpriteArt.monsterSheet(for: type) {
                 SpriteSheetView(sheet: sheet, height: 46)
             } else {

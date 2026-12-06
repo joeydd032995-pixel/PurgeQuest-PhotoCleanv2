@@ -210,7 +210,7 @@ struct ShopView: View {
                     Label("Restore", systemImage: "arrow.clockwise")
                         .font(.caption.weight(.bold))
                         .padding(.horizontal, 10).padding(.vertical, 6)
-                        .background(RoundedRectangle(cornerRadius: 8).stroke(Color.dungeonAsh, lineWidth: 1))
+                        .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.dungeonAsh, lineWidth: 1))
                         .foregroundStyle(.textSecondary)
                 }
             }
@@ -228,8 +228,8 @@ struct ShopView: View {
                             .font(.callout.weight(.semibold))
                             .padding(.horizontal, 14).padding(.vertical, 8)
                             .background(
-                                RoundedRectangle(cornerRadius: 8).fill(filter == f ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStone))
-                                    .overlay(RoundedRectangle(cornerRadius: 8).stroke(filter == f ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
+                                RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(filter == f ? AnyShapeStyle(Color.goldFill) : AnyShapeStyle(Color.dungeonStone))
+                                    .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(filter == f ? Color.goldRim : Color.dungeonAsh, lineWidth: 1))
                             )
                             .foregroundStyle(filter == f ? .goldInk : .textPrimary)
                     }
@@ -263,7 +263,7 @@ struct ShopView: View {
                     .foregroundStyle(.textSecondary)
                     .padding(12)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(RoundedRectangle(cornerRadius: 10).fill(Color.dungeonStone))
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.card).fill(Color.dungeonStone))
             } else {
                 VStack(spacing: 10) {
                     ForEach(store.products, id: \.id) { product in
@@ -430,14 +430,14 @@ private struct IAPRow: View {
     var body: some View {
         HStack(spacing: 12) {
             ZStack {
-                RoundedRectangle(cornerRadius: 10)
+                RoundedRectangle(cornerRadius: DungeonRadius.card)
                     .fill(Color.dungeonStoneLight)
                 Image(systemName: symbol)
                     .font(.title2.weight(.bold))
                     .foregroundStyle(accent)
             }
             .frame(width: 52, height: 52)
-            .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
+            .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.dungeonAsh, lineWidth: 1))
 
             VStack(alignment: .leading, spacing: 2) {
                 Text(product.displayName)
@@ -461,7 +461,7 @@ private struct IAPRow: View {
                 }
             } label: {
                 ZStack {
-                    RoundedRectangle(cornerRadius: 8)
+                    RoundedRectangle(cornerRadius: DungeonRadius.chip)
                         .fill(accent)
                     if working || isPurchasing {
                         ProgressView().tint(.onAccent)
@@ -473,16 +473,12 @@ private struct IAPRow: View {
                     }
                 }
                 .frame(width: 88, height: 36)
-                .overlay(RoundedRectangle(cornerRadius: 8).stroke(accent.opacity(0.6), lineWidth: 1))
+                .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(accent.opacity(0.6), lineWidth: 1))
             }
             .disabled(working || isPurchasing)
         }
         .padding(10)
-        .background(
-            RoundedRectangle(cornerRadius: 10)
-                .fill(Color.dungeonStone)
-                .overlay(RoundedRectangle(cornerRadius: 10).stroke(Color.dungeonAsh, lineWidth: 1))
-        )
+        .background(DungeonPanelBackground(cornerRadius: DungeonRadius.card))
     }
 }
 
@@ -593,7 +589,7 @@ private struct CosmeticTile: View {
 
     /// Stone plate with the status border and an inner hairline.
     private var tileBackground: some View {
-        RoundedRectangle(cornerRadius: 12)
+        RoundedRectangle(cornerRadius: DungeonRadius.card)
             .fill(Color.dungeonStone)
             .overlay(tileBorder)
             .overlay(tileInnerHairline)
@@ -601,13 +597,13 @@ private struct CosmeticTile: View {
 
     /// Emerald when equipped, amber when it is the next goal, otherwise ash.
     private var tileBorder: some View {
-        RoundedRectangle(cornerRadius: 12)
+        RoundedRectangle(cornerRadius: DungeonRadius.card)
             .stroke(borderColor, lineWidth: borderWidth)
             .animation(.easeOut(duration: 0.3), value: isNextGoal)
     }
 
     private var tileInnerHairline: some View {
-        RoundedRectangle(cornerRadius: 10)
+        RoundedRectangle(cornerRadius: DungeonRadius.card)
             .stroke(innerHairlineColor, lineWidth: 1)
             .padding(2)
     }
@@ -647,11 +643,11 @@ private struct CosmeticTile: View {
     /// Wearable slots show a live mini-avatar preview wearing the item;
     /// non-wearable slots keep the large symbol on the stone backdrop.
     private var photoStage: some View {
-        RoundedRectangle(cornerRadius: 12)
+        RoundedRectangle(cornerRadius: DungeonRadius.card)
             .fill(Color.dungeonStoneLight)
             .frame(height: 110)
             .overlay(
-                RoundedRectangle(cornerRadius: 12)
+                RoundedRectangle(cornerRadius: DungeonRadius.card)
                     .stroke(Color.dungeonAsh, lineWidth: 1)
             )
             .overlay {
@@ -684,14 +680,14 @@ private struct CosmeticTile: View {
                 Label("Owned", systemImage: "checkmark.seal.fill")
                     .font(.caption.weight(.bold))
                     .padding(.vertical, 6).padding(.horizontal, 10)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.gemEmerald.opacity(0.18)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gemEmerald.opacity(0.5), lineWidth: 1)))
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.gemEmerald.opacity(0.18)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.gemEmerald.opacity(0.5), lineWidth: 1)))
                     .foregroundStyle(.gemEmerald)
             } else if isGateLocked {
                 Label(DyeGate.requirementText(for: DyeGate.titanWeaponAchievementID), systemImage: "lock.fill")
                     .font(.caption.weight(.bold))
                     .lineLimit(1)
                     .padding(.vertical, 6).padding(.horizontal, 10)
-                    .background(RoundedRectangle(cornerRadius: 8).fill(Color.dungeonStoneLight).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.dungeonAsh, lineWidth: 1)))
+                    .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.dungeonStoneLight).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.dungeonAsh, lineWidth: 1)))
                     .foregroundStyle(.textSecondary)
             } else {
                 priceChip
@@ -700,20 +696,20 @@ private struct CosmeticTile: View {
             Label("Equipped", systemImage: "checkmark.seal.fill")
                 .font(.caption.weight(.bold))
                 .padding(.vertical, 6).padding(.horizontal, 10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.gemEmerald.opacity(0.18)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gemEmerald.opacity(0.5), lineWidth: 1)))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.gemEmerald.opacity(0.18)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.gemEmerald.opacity(0.5), lineWidth: 1)))
                 .foregroundStyle(.gemEmerald)
         } else if item.isUnlocked {
             Text("Tap to equip")
                 .font(.caption.weight(.bold))
                 .padding(.vertical, 6).padding(.horizontal, 10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.questAmber.opacity(0.18)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.questAmber.opacity(0.5), lineWidth: 1)))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.questAmber.opacity(0.18)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.questAmber.opacity(0.5), lineWidth: 1)))
                 .foregroundStyle(.questAmber)
         } else if let eventName = seasonalLockEventName {
             Label("Returns with \(eventName)", systemImage: "calendar.badge.clock")
                 .font(.caption.weight(.bold))
                 .lineLimit(1)
                 .padding(.vertical, 6).padding(.horizontal, 10)
-                .background(RoundedRectangle(cornerRadius: 8).fill(Color.dungeonStoneLight).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.dungeonAsh, lineWidth: 1)))
+                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.dungeonStoneLight).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.dungeonAsh, lineWidth: 1)))
                 .foregroundStyle(.textSecondary)
         } else {
             priceChip
@@ -726,7 +722,7 @@ private struct CosmeticTile: View {
             Text("\(item.priceGems)").font(.caption.monospacedDigit().weight(.bold))
         }
         .padding(.vertical, 6).padding(.horizontal, 10)
-        .background(RoundedRectangle(cornerRadius: 8).fill(gems >= item.priceGems ? Color.gemEmerald.opacity(0.18) : Color.dungeonStoneLight).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.gemEmerald.opacity(0.5), lineWidth: 1)))
+        .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(gems >= item.priceGems ? Color.gemEmerald.opacity(0.18) : Color.dungeonStoneLight).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.gemEmerald.opacity(0.5), lineWidth: 1)))
         .foregroundStyle(gems >= item.priceGems ? .gemEmerald : .textSecondary)
     }
 }
@@ -764,7 +760,7 @@ private struct GearPreviewOverlay: View {
                         .font(.caption.weight(.bold))
                         .tracking(1)
                         .padding(.horizontal, 10).padding(.vertical, 5)
-                        .background(RoundedRectangle(cornerRadius: 8).fill(Color.questAmber.opacity(0.16)).overlay(RoundedRectangle(cornerRadius: 8).stroke(Color.questAmber, lineWidth: 1)))
+                        .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.questAmber.opacity(0.16)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.questAmber, lineWidth: 1)))
                         .foregroundStyle(.questAmber)
                     Text(item.name)
                         .font(.dungeonHeader)

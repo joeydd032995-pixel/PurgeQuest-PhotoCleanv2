@@ -46,10 +46,21 @@ struct AdaptiveColorTests {
         }
     }
 
+    @Test func everyElevationFillResolvesToTheRuleForTheCurrentPalette() {
+        let neutrals = ThemePalette.neutrals(for: ThemeStore.shared.current)
+        for step in Elevation.allCases {
+            let expected = step.fill(in: neutrals)
+            let color = UIColor(Color.dungeonFill(step))
+            #expect(matches(resolve(color, dark: false), expected.light), "\(step) light")
+            #expect(matches(resolve(color, dark: true), expected.dark), "\(step) dark")
+        }
+    }
+
     @Test(arguments: ColorTheme.allCases)
     func canvasIsLightInLightAndDarkInDark(theme: ColorTheme) {
         let canvas = UIColor.adaptive(ThemePalette.neutrals(for: theme).canvas)
-        #expect(resolve(canvas, dark: false).r > 0.9)
+        // 7a deepened the Light ground (Verdigris Light's red channel is 0.894); "light" still means well above the middle.
+        #expect(resolve(canvas, dark: false).r > 0.85)
         #expect(resolve(canvas, dark: true).r < 0.15)
     }
 
