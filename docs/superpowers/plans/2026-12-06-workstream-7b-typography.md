@@ -301,4 +301,21 @@ A named SF scale (headline, body, meta); the 76 `.caption` and 57 `.callout` swe
 
 ## 9. As built
 
-*(filled in at the end of Task 6)*
+**Counts.** Eight roles and the wordmark constant. 47 `.pqText(` calls. Cinzel: 39 uses moved onto `display`, `title`, `plate` and the wordmark. `.caption2`: 49 sites moved to `.pqMeta` or to `eyebrow` and `subhead` (3a 4, 3b 18, 3c 14, 3d 13), none left in the app. Figures: 3 `figureM` and 4 `figureS`. The Linux harness is 553 tests in 42 suites (537 in 41 before; `TypeRoleTests` adds 16 tests and one suite). `Cinzel-Regular` and the seven old `dungeon*` names are deleted, and check 20 holds the floor.
+
+**What changed on the way.**
+
+1. **The dye label was removed, not moved.** Task 3c said to put the 8 pt requirement under the swatch row. The code already shows the requirement in a 12 pt `lockBanner` when the swatch is tapped, and the swatch's accessibility label names it, so the label is gone and only the lock icon stays.
+2. **A role is a modifier.** `Font` cannot carry tracking or capitals, so `.pqText(_:)` sets font, tracking and `textCase` together. Where a site keeps its own tracking (the nameplate's name), it uses `TypeRole.title.font` and keeps its `.tracking`, so no modifier order decides the result.
+3. **The hero name** on the Dashboard moved to `title` (22 pt) and gained `.minimumScaleFactor(0.75)`, which bottoms out at 16.5 pt, well above the floor.
+4. **The COMBO label** lost its `.minimumScaleFactor(0.8)`: at 12 pt it would have shrunk to 9.6 pt. The combo figure is `figureM`.
+5. **"Next dive" is sentence case** now (`subhead`), not a capitals string. A name in small type is not an eyebrow.
+6. **The lint** has five art files, not two: expression sizes (`size * 0.14` and the like) are drawing, not text, in `MiniAvatar+Heads`, `MiniAvatar+Pets`, `ParticleEffectView`, `CharacterAvatarView` and `HeroSpriteView`. Check 20 was proved against probe lines for each of its four failures before the commit.
+
+**Left alone, on purpose.**
+
+- Two `minimumScaleFactor(0.8)` that were already in the app take 12 pt text under 12 pt: the nameplate's family line (caption, down to 9.6 pt) and the Dates sheet's footnote picks (13 pt, down to 10.4 pt). They are not in the lint's reach and not changed here; the large-text shots show the Dates sheet's neighbours, not the nameplate (it is on the combat card).
+- The widget's three `.caption2` sites. The widget has its own fonts and is outside the app target.
+- Accessibility text sizes (no shot is taken there) and anything on a device.
+
+**Verification.** Recorded in the PR description, from the CI runs on the pushed head: the harness count above is from `swift-pure-logic`; the compile and the `DungeonFontTests` are `build-and-analyze` and `unit-tests`; the pictures are the `ui-snapshots-tour` artifact.
