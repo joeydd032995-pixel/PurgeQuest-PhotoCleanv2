@@ -117,7 +117,7 @@ private struct LevelUpLookForm: View {
     private var header: some View {
         HStack(alignment: .center, spacing: 12) {
             Text(LookOffer.title)
-                .font(.dungeonTitle)
+                .pqText(.title)
                 .foregroundStyle(.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Spacer(minLength: 0)

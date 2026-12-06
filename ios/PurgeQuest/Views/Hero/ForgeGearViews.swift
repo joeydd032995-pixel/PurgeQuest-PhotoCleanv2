@@ -74,7 +74,7 @@ struct ForgeGearPicker: View {
                     }
                     if owned.isEmpty {
                         Text("Nothing owned for this body yet. Find more in the Armory.")
-                            .font(.caption2)
+                            .font(.pqMeta)
                             .foregroundStyle(.textTertiary)
                     }
                 }
@@ -131,7 +131,7 @@ struct ForgeColorSection: View {
                 group(title: "Body colors", regions: bodyRegions, set: $bodyMaterials, emptyNote: "This look has no body regions to color.")
             } else {
                 Text("Body colors unlock when this look's art has been approved. Until then, the Skin, Hair and Armor Dye swatches recolor your hero.")
-                    .font(.caption2)
+                    .font(.pqMeta)
                     .foregroundStyle(.textTertiary)
             }
         }
@@ -145,7 +145,7 @@ struct ForgeColorSection: View {
                 .tracking(0.8)
                 .foregroundStyle(.textSecondary)
             if regions.isEmpty {
-                Text(emptyNote).font(.caption2).foregroundStyle(.textTertiary)
+                Text(emptyNote).font(.pqMeta).foregroundStyle(.textTertiary)
             }
             ForEach(MaterialPalette.displayOrder.filter { regions.contains($0) }, id: \.self) { region in
                 HStack(spacing: 12) {
