@@ -53,7 +53,7 @@ struct CreditsSheet: View {
     private var fontLicense: some View {
         DisclosureGroup {
             Text(verbatim: cinzelLicenseText)
-                .font(.caption2)
+                .font(.pqMeta)
                 .foregroundStyle(.textSecondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, 6)

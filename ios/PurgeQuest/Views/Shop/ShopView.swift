@@ -197,7 +197,7 @@ struct ShopView: View {
     private var header: some View {
         HStack(alignment: .top) {
             VStack(alignment: .leading, spacing: 4) {
-                Text("Armory").font(.dungeonTitle).foregroundStyle(.textPrimary)
+                Text("Armory").pqText(.title).foregroundStyle(.textPrimary)
                 Text("Spend storage gems on gear. Core gameplay stays free.")
                     .font(.caption).foregroundStyle(.textSecondary)
             }
@@ -580,7 +580,7 @@ private struct CosmeticTile: View {
 
     private var shortfallLabel: some View {
         Text(Wording.moreGems(gemShortfall))
-            .font(.caption2.weight(.bold).monospacedDigit())
+            .font(.pqMeta.weight(.bold).monospacedDigit())
             .foregroundStyle(Color.questAmber)
             .accessibilityLabel("You need \(gemShortfall) more gems")
     }
@@ -718,7 +718,7 @@ private struct CosmeticTile: View {
 
     private var priceChip: some View {
         HStack(spacing: 4) {
-            Image(systemName: "diamond.fill").font(.caption2)
+            Image(systemName: "diamond.fill").font(.pqMeta)
             Text("\(item.priceGems)").font(.caption.monospacedDigit().weight(.bold))
         }
         .padding(.vertical, 6).padding(.horizontal, 10)
@@ -763,7 +763,7 @@ private struct GearPreviewOverlay: View {
                         .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.questAmber.opacity(0.16)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.questAmber, lineWidth: 1)))
                         .foregroundStyle(.questAmber)
                     Text(item.name)
-                        .font(.dungeonHeader)
+                        .pqText(.title)
                         .foregroundStyle(.textPrimary)
                         .multilineTextAlignment(.center)
                     Text("Release or tap anywhere to close — nothing is equipped.")

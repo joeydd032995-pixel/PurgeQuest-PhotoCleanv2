@@ -70,7 +70,7 @@ struct OnboardingView: View {
                 .frame(maxWidth: 180)
             VStack(spacing: 10) {
                 Text("Reclaim your storage.")
-                    .font(.dungeonTitle)
+                    .pqText(.title)
                     .foregroundStyle(.textPrimary)
                     .multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
@@ -94,7 +94,7 @@ struct OnboardingView: View {
                 .frame(width: 84, height: 84)
                 .foregroundStyle(.questAmber)
             Text("Allow photo access")
-                .font(.dungeonHeader)
+                .pqText(.title)
                 .foregroundStyle(.textPrimary)
             Text("PurgeQuest reads your photo library to find clutter. Items you choose to delete are moved to **Recently Deleted** in Photos. You can restore them for 30 days.")
                 .font(.callout)

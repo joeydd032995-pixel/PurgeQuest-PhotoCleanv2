@@ -52,7 +52,7 @@ struct FamilyTileView: View {
     private var titleBlock: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text(family.displayName)
-                .font(.dungeonTileTitle)
+                .pqText(.subhead)
                 .foregroundStyle(Color.textPrimary)
                 .lineLimit(2)
                 .fixedSize(horizontal: false, vertical: true)
