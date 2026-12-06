@@ -91,7 +91,7 @@ struct DatesSheet: View {
     private var header: some View {
         VStack(alignment: .leading, spacing: 4) {
             Text("Dates")
-                .font(.dungeonHeader)
+                .pqText(.title)
                 .foregroundStyle(.textPrimary)
             Text("Choose which photos and videos dives can show, by the date each was taken.")
                 .font(.caption)
@@ -134,7 +134,7 @@ struct DatesSheet: View {
     private var quickPicks: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("QUICK PICKS")
-                .font(.dungeonCaption.weight(.bold))
+                .pqText(.eyebrow)
                 .foregroundStyle(.textSecondary)
             LazyVGrid(columns: [GridItem(.adaptive(minimum: 140), spacing: 8)], spacing: 8) {
                 ForEach(DateQuickPick.allCases, id: \.self) { pick in
@@ -154,7 +154,7 @@ struct DatesSheet: View {
                 }
             }
             Text("Quick picks fill in today's dates. They don't move as time passes.")
-                .font(.caption2)
+                .font(.pqMeta)
                 .foregroundStyle(.textSecondary)
         }
     }

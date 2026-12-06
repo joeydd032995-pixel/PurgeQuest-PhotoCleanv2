@@ -62,8 +62,7 @@ private struct GoldButtonBody: View {
     /// Engraved ink on the plate; padding makes the whole plate the tap target.
     private var label: some View {
         configuration.label
-            .font(.dungeonButton)
-            .tracking(0.4)
+            .pqText(.plate)
             .foregroundStyle(Color.goldInk)
             .tint(Color.goldInk)
             .frame(maxWidth: maxWidth)

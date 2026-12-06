@@ -18,11 +18,11 @@ struct XPBarView: View {
             if !compact {
                 HStack {
                     Text("LV \(level)")
-                        .font(.dungeonCaption.weight(.bold))
+                        .pqText(.eyebrow)
                         .foregroundStyle(.questAmber)
                     Spacer()
                     Text("\(Int(progress * 100))%")
-                        .font(.caption2.monospacedDigit())
+                        .font(.pqMeta.monospacedDigit())
                         .foregroundStyle(.textSecondary)
                 }
             }
@@ -45,7 +45,7 @@ struct HPBarView: View {
         VStack(alignment: .leading, spacing: 4) {
             HStack(spacing: 6) {
                 Image(systemName: "heart.fill")
-                    .font(.caption2)
+                    .font(.pqMeta)
                     .foregroundStyle(.combatCrimson)
                 Text("\(label)  \(current)/\(max)")
                     .font(.caption.monospacedDigit().weight(.semibold))

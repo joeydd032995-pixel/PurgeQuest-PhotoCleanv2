@@ -50,7 +50,7 @@ struct Nameplate: View {
             }
             if needsCarefulReview {
                 Label("Review carefully", systemImage: "eye.fill")
-                    .font(.caption2.weight(.bold))
+                    .font(.pqMeta.weight(.bold))
                     .foregroundStyle(Color.textPrimary)
                     .accessibilityHint("This monster deserves a close look before deciding")
             }
@@ -78,7 +78,7 @@ struct Nameplate: View {
         let glow: CGFloat = CGFloat(tone?.glow ?? 0)
         let glowOpacity: Double = glow > 0 ? 0.7 : 0
         return baseName(at: time)
-            .font(.dungeonHeader)
+            .font(TypeRole.title.font)
             .tracking(tracking)
             .foregroundStyle(Color.textPrimary)
             .shadow(color: glowColor.opacity(glowOpacity), radius: glow)
