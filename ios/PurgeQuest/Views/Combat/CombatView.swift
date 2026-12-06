@@ -193,7 +193,7 @@ struct CombatView: View {
             Image(systemName: "checkmark.seal")
                 .font(.system(size: 64)).foregroundStyle(.gemEmerald)
             Text(scope.isActive ? "Nothing left in these dates" : access.emptyDiveTitle)
-                .font(.dungeonTitle).foregroundStyle(.textPrimary)
+                .pqText(.title).foregroundStyle(.textPrimary)
                 .multilineTextAlignment(.center)
             Text(scope.isActive
                  ? "\(scope.summary()) has nothing left to review.\nChange the dates from the Library."
@@ -394,10 +394,10 @@ struct CombatView: View {
                 .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(combat.theme.tintColor.opacity(0.5), lineWidth: 1))
             VStack(alignment: .leading, spacing: 2) {
                 Text(combat.theme.displayName)
-                    .font(.dungeonCaption.weight(.bold))
+                    .pqText(.subhead)
                     .foregroundStyle(.textPrimary)
                 Text(combat.theme.tagline)
-                    .font(.caption2)
+                    .font(.pqMeta)
                     .foregroundStyle(.textSecondary)
                     .lineLimit(1)
             }
@@ -426,7 +426,7 @@ struct CombatView: View {
                         .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.questAmber.opacity(0.3), lineWidth: 1).padding(3))
                 )
             Text("Dungeon Complete")
-                .font(.dungeonTitle)
+                .pqText(.title)
                 .foregroundStyle(.textPrimary)
             VStack(spacing: 8) {
                 summaryRow(label: "Photos deleted", value: "\(combat.sessionPhotosDeleted)", tint: .questAmber)
@@ -484,7 +484,7 @@ struct CombatView: View {
                         .overlay(RoundedRectangle(cornerRadius: DungeonRadius.card).stroke(Color.combatCrimson.opacity(0.3), lineWidth: 1).padding(3))
                 )
             Text("Salvage")
-                .font(.dungeonTitle)
+                .pqText(.title)
                 .foregroundStyle(.textPrimary)
             Text("Your hero fell — but every confirmed deletion is already yours.")
                 .font(.callout).foregroundStyle(.textSecondary)
@@ -552,7 +552,7 @@ struct CombatView: View {
         return VStack(spacing: 16) {
             Image(systemName: blockedByAccess ? "lock.fill" : "exclamationmark.triangle.fill")
                 .font(.system(size: 48)).foregroundStyle(.combatCrimson)
-            Text(blockedByAccess ? access.title : "Something went wrong").font(.dungeonHeader).foregroundStyle(.textPrimary)
+            Text(blockedByAccess ? access.title : "Something went wrong").pqText(.title).foregroundStyle(.textPrimary)
             Text(msg).font(.callout).foregroundStyle(.textSecondary).multilineTextAlignment(.center).padding(.horizontal, 24)
             if blockedByAccess, let action = access.actionTitle {
                 Button(action) { fixAccess(access) }

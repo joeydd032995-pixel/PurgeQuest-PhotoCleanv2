@@ -54,7 +54,7 @@ struct DuplicateGroupCard: View {
             if let guidance = group.representative.flatMap({ $0.classification?.reviewNote }),
                group.classification?.requiresCarefulReview != true {
                 Label(guidance, systemImage: "checkmark.circle.fill")
-                    .font(.caption2.weight(.bold))
+                    .font(.pqMeta.weight(.bold))
                     .foregroundStyle(Color.textSecondary)
                     .padding(.horizontal, 6)
             }
@@ -91,7 +91,7 @@ struct DuplicateGroupCard: View {
             .frame(minHeight: 140, maxHeight: 250)
 
             Text("Copy \(indexOfSelected + 1) of \(group.members.count)")
-                .font(.caption2.weight(.bold).monospacedDigit())
+                .font(.pqMeta.weight(.bold).monospacedDigit())
                 .foregroundStyle(.textSecondary)
         }
         .padding(.horizontal, 12)
@@ -142,7 +142,7 @@ struct DuplicateGroupCard: View {
                     HStack {
                         Spacer()
                         Label("Suggested keep", systemImage: "star.fill")
-                            .font(.caption2.weight(.black))
+                            .font(.pqMeta.weight(.black))
                             .padding(.horizontal, 8).padding(.vertical, 5)
                             .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.goldFill))
                             .foregroundStyle(.goldInk)
@@ -157,17 +157,17 @@ struct DuplicateGroupCard: View {
                 HStack {
                     if member.kind == .video, !member.formattedDuration.isEmpty {
                         Text(member.formattedDuration)
-                            .font(.caption2.monospacedDigit().weight(.bold))
+                            .font(.pqMeta.monospacedDigit().weight(.bold))
                             .padding(.horizontal, 7).padding(.vertical, 3)
                             .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(.black.opacity(0.6)))
                             .foregroundStyle(.white)
                     }
                     Label(member.formattedSize, systemImage: "internaldrive.fill")
-                        .font(.caption2.weight(.bold))
+                        .font(.pqMeta.weight(.bold))
                         .foregroundStyle(Color.patinaOnGlass)
                     Text("·").foregroundStyle(Color.onGlassMuted)
                     Text(member.ageDescription)
-                        .font(.caption2)
+                        .font(.pqMeta)
                         .foregroundStyle(Color.onGlass)
                     Spacer()
                     decisionBadge(willDelete: willDelete)
@@ -186,9 +186,9 @@ struct DuplicateGroupCard: View {
     private func decisionBadge(willDelete: Bool) -> some View {
         HStack(spacing: 4) {
             Image(systemName: willDelete ? "xmark" : "shield.fill")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
             Text(willDelete ? "DELETE" : "KEEP")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
                 .tracking(0.6)
                 .lineLimit(1)
                 .fixedSize()
@@ -204,7 +204,7 @@ struct DuplicateGroupCard: View {
         VStack(spacing: 8) {
             if let survivor = group.recommendedSurvivor, selectedMember != nil {
                 Text("Star marks the sharpest copy. The choice is always yours.")
-                    .font(.caption2)
+                    .font(.pqMeta)
                     .foregroundStyle(.textSecondary)
             }
             HStack(spacing: 12) {

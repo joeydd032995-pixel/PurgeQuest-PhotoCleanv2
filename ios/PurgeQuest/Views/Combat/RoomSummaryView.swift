@@ -57,7 +57,7 @@ struct RoomSummaryView: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("Room \(combat.roomNumber)")
-                    .font(.dungeonScreenTitle)
+                    .pqText(.display)
                     .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Text(Wording.roomVerdict(marked: markedCount, kept: keptCount))
@@ -73,7 +73,7 @@ struct RoomSummaryView: View {
     private var lookOffer: some View {
         VStack(alignment: .leading, spacing: 10) {
             Text(LookOffer.title)
-                .font(.dungeonHeader)
+                .pqText(.title)
                 .foregroundStyle(.textPrimary)
             Text(LookOffer.message)
                 .font(.callout)
