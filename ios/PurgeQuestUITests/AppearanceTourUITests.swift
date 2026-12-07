@@ -396,6 +396,23 @@ final class AppearanceTourUITests: XCTestCase {
         if summaryTitle.waitForExistence(timeout: 10) {
             settle(1.0)
             shot("\(mode)-14-room-summary")
+            // One tile flipped to Keep, so the shield badge on the glass is in a shot (every card is marked for deletion
+            // above, which shows no shield). Nothing is confirmed: the app is terminated below.
+            let tile = app.buttons.matching(NSPredicate(format: "label == 'Photo' OR label == 'Video'")).firstMatch
+            if tile.exists {
+                tile.tap()
+                settle(0.8)
+                shot("\(mode)-14b-room-summary-kept")
+                // The shield badge (the glass) now sits where that tap landed. A second tap there must still reach the
+                // tile's button and flip it back: the glass is not a tap target. Reported, like the rest of this test.
+                let first = tile.value as? String ?? "?"
+                tile.tap()
+                settle(0.6)
+                let second = tile.value as? String ?? "?"
+                note("room summary (\(mode)): tile value '\(first)' after the first tap, '\(second)' after a second tap over the glass badge")
+            } else {
+                note("room summary (\(mode)): no tile to flip, so no kept-badge shot")
+            }
         } else {
             note("room summary (\(mode)): never reached the Room Summary")
         }

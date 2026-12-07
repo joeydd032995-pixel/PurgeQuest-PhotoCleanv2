@@ -300,7 +300,7 @@ private struct DecisionTile: View {
                             Image(systemName: "play.fill")
                                 .font(.pqMeta.weight(.bold))
                                 .padding(4)
-                                .background(Circle().fill(Color.glassFill))
+                                .background { GlassBackground(in: Circle()) }
                                 .foregroundStyle(Color.onGlass)
                             Spacer()
                         }
@@ -310,7 +310,7 @@ private struct DecisionTile: View {
                             Text(decision.item.formattedDuration)
                                 .font(.pqMeta.monospacedDigit().weight(.bold))
                                 .padding(.horizontal, 6).padding(.vertical, 2)
-                                .background(Capsule().fill(Color.glassFill))
+                                .background { GlassBackground(in: Capsule()) }
                                 .foregroundStyle(Color.onGlass)
                         }
                     }
@@ -324,7 +324,7 @@ private struct DecisionTile: View {
                         .font(.title3)
                         .foregroundStyle(Color.patinaOnGlass)
                         .padding(8)
-                        .background(Circle().fill(Color.glassFill))
+                        .background { GlassBackground(in: Circle()) }
                 } else {
                     VStack(spacing: 3) {
                         Spacer()

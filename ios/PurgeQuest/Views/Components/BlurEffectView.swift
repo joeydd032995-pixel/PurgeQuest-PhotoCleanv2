@@ -4,7 +4,8 @@
 //
 //  UIKit's UIVisualEffectView wrapped for SwiftUI — the real system blur,
 //  used to frost media overlays so text stays readable over any photo or
-//  video frame.
+//  video frame. Draw it through `GlassBackground`, which adds the tint;
+//  `repo_guard` (check 21) fails any other use.
 //
 
 import SwiftUI

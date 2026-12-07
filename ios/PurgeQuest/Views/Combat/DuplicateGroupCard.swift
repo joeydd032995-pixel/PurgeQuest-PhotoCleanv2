@@ -173,10 +173,7 @@ struct DuplicateGroupCard: View {
                     decisionBadge(willDelete: willDelete)
                 }
                 .padding(10)
-                .background {
-                    BlurEffectView(style: .systemUltraThinMaterialDark)
-                        .clipShape(RoundedRectangle(cornerRadius: DungeonRadius.card))
-                }
+                .background { GlassBackground(in: RoundedRectangle(cornerRadius: DungeonRadius.card)) }
                 .padding(6)
             }
         }

@@ -63,6 +63,14 @@ falls along the light.
     A dive can be dressed for what it clears (`DiveEnvironment`): Blur's haze, Clutter's ragged edge, Large Video's
     heavier vignette, Archive's stronger torch. No tint (D9) and no motes (D11): between rooms the canvas holds
     still. In the Light appearance only what lightens, or leaves its corner alone, applies.
+12. **One glass over photographs.** Text that sits on a photo or a video frame sits on
+    `.background { GlassBackground(in: shape) }`: the system's dark ultra-thin blur under a fixed dark tint (82% of
+    `#080C0A`), the same in both palettes and both appearances, because a photo can be white. Its text colors
+    (`onGlass`, `onGlassMuted`, `brassOnGlass`, `patinaOnGlass`) clear 4.5:1 over a white photo. The blur has no radius
+    to set, so what is fixed is the tint, which is what keeps the text readable. `BlurEffectView` is drawn by
+    `GlassBackground` alone, and `repo_guard` (check 21) fails a file that draws on-glass text without the glass and any
+    other use of the blur. `UndoPill` is the one material that stays on the system's `.ultraThinMaterial`: it floats
+    over the canvas, not a photo, and follows the appearance. *(Added 7 December 2026, workstream 7c.)*
 
 ## Seeing a change
 
@@ -75,7 +83,7 @@ cap raised in `ui-snapshots.yml`.
 ## Not yet brought into line
 
 - The combat card and the Room Summary: now visible in the tour's `11-combat` screenshot, not yet
-  redesigned.
+  redesigned (their glass is on the one token, rule 12).
 - Armory tiles and the Forge's small previews still size the canvas, so the hero is small there.
 - Trophies and Settings use the system navigation title; Library, Bestiary and Armory use Cinzel.
 - Shop, Forge, Onboarding, Settings and Combat still hand-roll some panel backgrounds.

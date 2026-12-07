@@ -509,6 +509,27 @@ for f in sorted((IOS / "PurgeQuest").rglob("*.swift")):
             elif f.name not in ART_SIZE_FILES:
                 failures.append(f"type: {where}:{number} sizes a system font by an expression; only {sorted(ART_SIZE_FILES)} may")
 
+# 21. one glass (workstream 7c)
+# (a) A view that draws text in a color made for the glass strip over a photograph (onGlass, onGlassMuted,
+#     brassOnGlass, patinaOnGlass) draws the glass in the same file: `GlassBackground`, or at least the tint
+#     (`glassFill`). The duplicate card's strip once had the blur and no tint under that text, so the 4.5:1 that
+#     ThemePaletteTests proves for the glass was not true there.
+# (b) The blur is drawn by `GlassBackground` alone: `BlurEffectView` is named in no other view, so a blur without
+#     the tint cannot be written again.
+GLASS_TEXT = re.compile(r"\b(onGlass|onGlassMuted|brassOnGlass|patinaOnGlass)\b")
+GLASS_DRAWN = re.compile(r"\b(GlassBackground|glassFill)\b")
+BLUR_VIEW = re.compile(r"\bBlurEffectView\b")
+GLASS_OWNERS = {"Color+Theme.swift", "GlassBackground.swift", "BlurEffectView.swift"}
+for f in sorted((IOS / "PurgeQuest").rglob("*.swift")):
+    if f.name in GLASS_OWNERS:
+        continue
+    where = f.relative_to(ROOT)
+    code = strip_comments(f.read_text())
+    if GLASS_TEXT.search(code) and not GLASS_DRAWN.search(code):
+        failures.append(f"glass: {where} draws on-glass text but not the glass; put it on GlassBackground(in:)")
+    if BLUR_VIEW.search(code):
+        failures.append(f"glass: {where} draws BlurEffectView directly; use GlassBackground(in:), which adds the tint")
+
 if failures:
     print("repo_guard FAILED:")
     for f in failures:

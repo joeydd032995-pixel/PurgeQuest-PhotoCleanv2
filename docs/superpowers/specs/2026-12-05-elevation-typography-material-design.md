@@ -1,6 +1,6 @@
 # Elevation, typography and material (design)
 
-**Status:** Approved on 5 December 2026 (the owner accepted the defaults for O1 to O3 and merged it in #57). **Amended 5 December 2026**, while the 7a plan was written, because its feasibility check against the existing tests found three things the first version missed; each amended passage says so. **7a is built and merged (#58).** **Amended 6 December 2026**, while the 7b plan was written: section 6 was re-measured on `main` at `2ddf78a` and five things changed (6.0). 7c is not built.
+**Status:** Approved on 5 December 2026 (the owner accepted the defaults for O1 to O3 and merged it in #57). **Amended 5 December 2026**, while the 7a plan was written, because its feasibility check against the existing tests found three things the first version missed; each amended passage says so. **7a is built and merged (#58).** **Amended 6 December 2026**, while the 7b plan was written: section 6 was re-measured on `main` at `2ddf78a` and five things changed (6.0). **7b is built and merged (#59).** **Amended 7 December 2026**, while the 7c plan was written: section 4 said three photo-overlay sites and section 7.2 lists four, so it is four. 7c is built in the PR that carries `docs/superpowers/plans/2026-12-07-workstream-7c-material.md`.
 
 **Source:** the seventh of the seven workstreams in the owner's "Deep-dive UI/UX specification" of 27 November 2026 ("Elevation, typography and material systems"), read against `docs/design/UI_ASSESSMENT.md` sections 7.4 (type scale), 7.5 (spacing and radius) and 7.6 (elevation), and `docs/design/DESIGN_SYSTEM.md` rules 3, 4, 6, 8, 9 and 11. Workstreams 1 (the combat card) and 2 (atmosphere and light) are built and merged, and so is Phase 1.5 of the assessment's roadmap (onboarding and the first room, #54 to #56), so this work starts from a settled `main`.
 
@@ -82,7 +82,7 @@ The shape the combat card and atmosphere work used: **pure, Foundation-only mode
 |---|---|---|
 | 7a | Elevation | The neutrals' retune, the `Elevation` rule, `DungeonPanelBackground(elevation:)`, the overlay treatment, the radii fold, the migration of hand-built panels, repo-guard lints |
 | 7b | Typography | The `TypeRole` map, Cinzel cut to three roles, `eyebrow` and `figure` styles, the `caption2` migration, repo-guard lints |
-| 7c | Material | `GlassBackground`, the three photo-overlay sites moved onto it, the one site that lacked its tint fixed |
+| 7c | Material | `GlassBackground`, the four photo-overlay sites moved onto it (section 7.2; this row said three), the one site that lacked its tint fixed |
 
 7a comes first because it changes the grounds every later check measures against. 7b and 7c do not depend on each other.
 
