@@ -118,13 +118,7 @@ struct ExhibitFrame<Photo: View>: View {
             .foregroundStyle(Color.onGlass)
             .lineLimit(1)
             .padding(.horizontal, 10).padding(.vertical, 5)
-            .background {
-                ZStack {
-                    BlurEffectView(style: .systemUltraThinMaterialDark)
-                    Color.glassFill
-                }
-                .clipShape(Capsule())
-            }
+            .background { GlassBackground(in: Capsule()) }
             .padding(8)
             .accessibilityHidden(true)
     }

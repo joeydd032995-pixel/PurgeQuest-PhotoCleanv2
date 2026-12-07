@@ -31,13 +31,7 @@ struct CoachMarkOverlay: View {
         }
         .foregroundStyle(Color.onGlass)
         .padding(.horizontal, 14).padding(.vertical, 10)
-        .background {
-            ZStack {
-                BlurEffectView(style: .systemUltraThinMaterialDark)
-                Color.glassFill
-            }
-            .clipShape(Capsule())
-        }
+        .background { GlassBackground(in: Capsule()) }
         .overlay(Capsule().stroke(Color.white.opacity(0.18), lineWidth: 1))
     }
 }
