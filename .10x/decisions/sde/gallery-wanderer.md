@@ -1,3 +1,6 @@
 # SDE: gallery-wanderer
 Built (no Swift toolchain; CI is the compile): MonsterType.galleryWanderer with all switch cases; classifier fallback returns it; Blur Beast copy, Blur Beast Hunter quest text and widget sample text now say "out of focus"; QuestRulesTests pins updated. Tests: ClassifierRulesTests, RoomTargetingBridgeTests, MonsterTypeCountingTests, BestiaryTests (37 monsters), ContentReachabilityTests witness. README: 37 monsters, Clutter Undead (9), Open Item 1 closed, harness count 554 (one new harness test; confirm against CI). docs/appstore/SCREENSHOTS.md count 37.
 Deviation: quest text and signalDescription changed (tests pinned the old "blurry or sharp" wording). No tech debt created.
+
+## README review (2026-12-07, docs only)
+Checked against code: 243 Swift files / 38,468 lines (was "27,000 / 151"); 17 classes, 8 races, 7 quests (4 a day), 11 achievements, 41 catalog items, 6 tabs, 4 widgets, 9 SwiftData models, 5 rooms x 20 items, 150-item fetch, x2.0 combo cap: all correct. Fixed: file/line counts, "spare" -> "keep", deletion-log button (removed), ui-snapshots.yml missing from the workflow list. Added a "Look and feel" section for workstreams 1, 2 and 7 (card depth, six skins, FXGate, atmosphere, elevation/type/glass, first-run, undo).

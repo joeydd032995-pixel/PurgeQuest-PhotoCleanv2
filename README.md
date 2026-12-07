@@ -5,7 +5,7 @@
 Photos and videos in your library appear as monsters. Swipe left to delete or right to keep. Nothing is ever permanently destroyed by the app: every deletion moves the item to Photos' **Recently Deleted**, where it stays recoverable for 30 days, and nothing moves until you confirm the room.
 
 - **Platform:** iOS 18.0+, iPhone only, portrait
-- **Language:** Swift (language mode 5, built with the Swift 6.2 toolchain), about 27,000 lines across 151 files, tests included
+- **Language:** Swift (language mode 5, built with the Swift 6.2 toolchain), about 38,000 lines across 243 Swift files, tests included
 - **UI:** SwiftUI · **Persistence:** SwiftData · **Dependencies:** none, first-party Apple frameworks only
 - **Bundle ID:** `com.purgequest.app` · **Version:** 1.0.0
 - **Network activity:** none. No analytics, ads, accounts or third-party SDKs. `tools/ci/repo_guard.py` fails the build if that changes.
@@ -37,7 +37,7 @@ Photos and videos in your library appear as monsters. Swipe left to delete or ri
 - **A date range narrows every dive.** The dashboard's **Dates** row sets one standing range on the photos' capture dates: **Only** a range, or **Exclude** one (all dates is the default). A range is a first and a last day, counted as whole days in your time zone, and either end can be left open ("Oct 12 onward", "through Mar 3"). It is saved, so it survives a relaunch, and the row names it for as long as it is on. It applies to Enter the Dungeon and every Focused Dive, and it narrows the fetch itself, so the 150 oldest unseen items are the oldest *inside* the range; the dashboard's opportunity figure and next-dive theme follow it too. Hand-picked hunts ignore it, and a photo with no capture date sits out while a range is on. The rule is `Services/DateScope.swift`; `PhotoLibraryService` filters with it and then checks every fetched asset against it again, so an excluded range is never dealt even if PhotoKit's predicate misbehaves.
 - Each item is classified into one of **37 monsters in six families** (below) and rendered as a swipeable combat card (`Views/Combat/SwipeMediaCard.swift`): swipe left to delete (queue for deletion), right to keep. Duplicates are dealt as one group card with a suggested keeper (`Views/Combat/DuplicateGroupCard.swift`).
 - A **combo multiplier** builds as you slay: it rises 0.1 for each item in a row, from ×1.0 to ×2.0 (reached at ten). Keeping an item costs nothing: no HP, no penalty. It takes 12% off the multiplier rather than ending it, so one careful keep never erases a streak.
-- Before anything is deleted, a **Room Summary** screen lists every queued item and requires explicit confirmation (`Views/Combat/RoomSummaryView.swift`). Individual items can be flipped from delete to spare right up until that point. Photos then shows its own delete prompt; rewards are booked only after that succeeds.
+- Before anything is deleted, a **Room Summary** screen lists every queued item and requires explicit confirmation (`Views/Combat/RoomSummaryView.swift`). Individual items can be flipped from delete to keep right up until that point. Photos then shows its own delete prompt; rewards are booked only after that succeeds.
 
 ### Monster classification (on-device)
 
@@ -105,6 +105,15 @@ What this does **not** show:
 - **Anti-farm ledger**: an item deleted once never pays again if it is restored and deleted a second time.
 - **Bestiary**: every monster met, with its signal, lore and review guidance (`Views/Bestiary/`).
 
+### Look and feel
+Procedural SwiftUI only: no image assets, no Metal, no dependencies for any of it. The rules are in [`docs/design/DESIGN_SYSTEM.md`](docs/design/DESIGN_SYSTEM.md).
+- **The combat card** tilts and lifts with the finger under one light source, 15 degrees off vertical from the top left (`Models/CardFX.swift`, `Views/Combat/CardFX/`). A tear and a barrier cue the delete and keep sides at the screen's edges, and the card commits past a line 110 pt out. At rest the photo is never tinted, blurred or covered.
+- **Six family skins** dress only the card's frame rim and two 10 pt side bands: Duplicate Dragons, Clutter Undead, Archive Relics, Storage Behemoths, Video Phantoms and Glitchborn (`Models/CardSkin.swift`; a test fails if a skin draws over the photo). A combo rim grows with the streak, and video and Live Photo cards get their own dressing.
+- **Reduce Motion or Low Power Mode** turns every decorative effect into a still (`FXGate`). Gameplay timing does not change.
+- **Atmosphere:** one torch lights the canvas, a dive darkens over its five rooms, and a Focused Dive picks one of four environments (Blur, Clutter, Large Video, Archive; `DiveEnvironment`). Environments change light and weight, never hue.
+- **One system for surfaces and type:** four elevation steps (canvas, surface, raised, overlay; Dark gets a lit edge instead of a shadow), eight type roles with nothing under 12 pt, three radii, and one glass token under the text laid over photographs. Each is pinned by a contrast or "no new literal" test (`Models/Elevation.swift`, `Models/TypeRole.swift`, `Views/Components/GlassBackground.swift`).
+- **First run and plain words:** two first-run screens, three sample cards for a player who denies photo access, coach-mark arrows on the first card (shown once), an Undo pill (one step, five seconds), a one-line glossary note the first time a game word appears (dismissable, never repeated), and a "Level up your look" offer. Quest lines and monster notes state their numbers in the classifier's own terms.
+
 ### Cosmetics & avatar
 - A **41-item cosmetic catalog** (skin, head, armor, legs, hands, weapon, shield, pet, effect, upgrade), bought with gems earned by deleting: 2 per photo and 3 per video. Prices are the catalog base times 2.5 (`Models/ShopPricing.swift`).
 - The hero is drawn from layered sprite art with skin, hair, eye and armor-dye recoloring, held weapons and shields, and a **Forge** for editing a look as a draft until saved (`Views/Hero/`). A hand-drawn vector avatar (`MiniAvatarView` and its `MiniAvatar+…` files) serves compact contexts.
@@ -122,10 +131,10 @@ What this does **not** show:
 
 ### Other features
 - **Apple Intelligence flavor text** (iOS 26+): the system's on-device model writes a one-line taunt per monster, with fixed strings when it is unavailable (`Services/FoundationFlavorService.swift`).
-- **7-day deletion log** in Settings, with a button that opens Photos.
+- **7-day deletion log** in Settings. Recovery is in Photos → Recently Deleted; the app has no button that opens it, because the only way to do that was an undocumented URL scheme.
 - **Kept-photo memory**: re-entering the dungeon skips photos you already kept; resettable in Settings ("Show kept photos again").
 - **Muted, looping video previews** on combat cards from a single pooled player (`Services/VideoPreviewService.swift`).
-- **Haptics** for delete, spare and combo, respecting Reduce Motion.
+- **Haptics** for delete, keep and combo, respecting Reduce Motion.
 - **Hero Card** in Settings, a view-only summary of the hero. It has no share or save button on purpose: the hero art is CraftPix's, and its license does not let an app export the art.
 - **Credits** in Settings > About: the third-party art and the Cinzel typeface, with the SIL Open Font License text that the font asks to travel with it (`Views/Settings/CreditsSheet.swift`, `Models/ThirdPartyCredits.swift`).
 - **Storage measurement**: free space is read before and after a purge, so the dashboard separates what was measured from what is estimated (`Services/StorageMeasurementService.swift`).
@@ -173,7 +182,7 @@ PurgeQuest-PhotoCleanv2/
 ├── LICENSE                       proprietary notice
 ├── rork.json                     Rork manifest
 ├── .agents/skills/               working notes for agents on this codebase
-├── .github/workflows/            ios.yml (unit + UI tests), objective-c-xcode.yml (build + analyze),
+├── .github/workflows/            ios.yml (unit + UI tests), ui-snapshots.yml (screenshot tour), objective-c-xcode.yml (build + analyze),
 │                                 modular-assets.yml (asset checks + Linux harness), repo-guard.yml
 ├── docs/
 │   ├── appstore/                 submission checklist, review notes, privacy answers, screenshot plan
