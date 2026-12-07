@@ -1,0 +1,2 @@
+# SDE: app-store-readiness
+Removed CombatLiveActivityService.swift (91 lines) and its 13 call sites/helper in CombatViewModel (endSessionActivity kept, now only finalizeSession). Removed the Settings photos-redirect button. Widget "freed" -> "moved". Docs: README open items 7 and 8 closed, appstore README/checklist/review notes/screenshots updated. No Swift toolchain: CI is the compile. Not done: Configuration.storekit exclusion (owner declined scope), all owner-only items.

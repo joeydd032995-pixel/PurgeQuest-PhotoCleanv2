@@ -27,6 +27,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
 
     // MARK: Clutter Undead (existing + stage 2)
     case blurBeast
+    case galleryWanderer
     case screenshotSpecter
     case lowQualityLich
     case darkWraith
@@ -77,6 +78,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         case .albumEcho:           return "Album Echo"
         case .hoardHydra:          return "Hoard Hydra"
         case .blurBeast:           return "Blur Beast"
+        case .galleryWanderer:     return "Gallery Wanderer"
         case .screenshotSpecter:   return "Screenshot Specter"
         case .lowQualityLich:      return "Low-Quality Lich"
         case .darkWraith:          return "Dark Wraith"
@@ -118,6 +120,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         case .albumEcho:           return "square.stack.3d.down.right.fill"
         case .hoardHydra:          return "square.stack.3d.up.fill"
         case .blurBeast:           return "drop.halffull"
+        case .galleryWanderer:     return "figure.walk"
         case .screenshotSpecter:   return "rectangle.dashed"
         case .lowQualityLich:      return "minus.magnifyingglass"
         case .darkWraith:          return "moon.stars.fill"
@@ -152,7 +155,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         switch self {
         case .perfectPairWyrmling, .duplicateDragon, .burstHydra, .cloneChimera,
              .screenshotTwin, .downloadDrake, .albumEcho, .hoardHydra,
-             .blurBeast, .screenshotSpecter, .lowQualityLich, .darkWraith,
+             .blurBeast, .galleryWanderer, .screenshotSpecter, .lowQualityLich, .darkWraith,
              .thumbGoblin, .livePhotoLycan, .ancientArchive, .panoramaColossus,
              .nullPortrait, .staticHusk, .tomeWraith, .sigilSpecter:
             return .photo
@@ -166,7 +169,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         case .perfectPairWyrmling, .duplicateDragon, .burstHydra, .cloneChimera,
              .screenshotTwin, .downloadDrake, .albumEcho, .hoardHydra:
             return .duplicateDragons
-        case .blurBeast, .screenshotSpecter, .lowQualityLich, .darkWraith,
+        case .blurBeast, .galleryWanderer, .screenshotSpecter, .lowQualityLich, .darkWraith,
              .thumbGoblin, .livePhotoLycan, .tomeWraith, .sigilSpecter:
             return .clutterUndead
         case .ancientArchive:
@@ -195,7 +198,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
              .darkWraith, .livePhotoLycan, .timelapsePhantom,
              .screenRecordingShade, .flickerWraith, .nullPortrait,
              .tomeWraith, .tatterWraith:                     return .uncommon
-        case .perfectPairWyrmling, .blurBeast, .lowQualityLich,
+        case .perfectPairWyrmling, .blurBeast, .galleryWanderer, .lowQualityLich,
              .thumbGoblin, .shakyGhost, .boringBlooper,
              .pocketPoltergeist, .framedPhantom, .mistWraith: return .common
         }
@@ -252,6 +255,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         case .perfectPairWyrmling: return 25
         case .screenshotSpecter:   return 25
         case .thumbGoblin:         return 20
+        case .galleryWanderer:     return 20
         case .pocketPoltergeist:   return 20
         }
     }
@@ -282,7 +286,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         case .downloadDrake:       return "The same image downloaded repeatedly"
         case .albumEcho:           return "The same capture saved on different days"
         case .hoardHydra:          return "A hoard of six or more copies"
-        case .blurBeast:           return "Photos that no other monster claims, blurry or sharp"
+        case .blurBeast:           return "Photos that are out of focus"
         case .screenshotSpecter:   return "Screenshots of interfaces long gone"
         case .lowQualityLich:      return "Oddly proportioned saves from elsewhere"
         case .darkWraith:          return "Near-black frames where light never arrived"
@@ -310,6 +314,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         case .staticHusk:          return "A file with nothing inside"
         case .tomeWraith:          return "A photo dense with text"
         case .sigilSpecter:        return "A QR or barcode hiding in the frame"
+        case .galleryWanderer:     return "A photo with nothing wrong and nothing special"
         }
     }
 
@@ -326,6 +331,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
             return "Keep the best copy — the star is only a suggestion."
         case .screenshotTwin, .downloadDrake: return "Keep whichever copy opens fastest."
         case .blurBeast:           return "Some blurry shots are the only ones of a moment."
+        case .galleryWanderer:     return "Nothing is wrong with it. Keep it if it still means something."
         case .darkWraith:          return "Check for hidden details before striking."
         case .thumbGoblin:         return "Tiny files are already cheap to keep."
         case .panoramaColossus:    return "Wide scenes are rare — weigh the space against the view."
@@ -371,6 +377,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         case .albumEcho:           return "A memory that returned in another season, wearing the same face."
         case .hoardHydra:          return "The Hoard's elder. Six heads or more, each convinced it is the original."
         case .blurBeast:           return "A smear of motion from a hand long forgotten."
+        case .galleryWanderer:     return "Drifts through the camera roll with no quarrel and no claim. Most of your shots are its kin."
         case .screenshotSpecter:   return "Phantoms of UIs you no longer recall."
         case .lowQualityLich:      return "Drains your storage drop by drop."
         case .darkWraith:          return "Lurks in shadows where the light didn't reach."
@@ -413,6 +420,7 @@ enum MonsterType: String, CaseIterable, Codable, Sendable {
         case .albumEcho:           return "Echo Chaser"
         case .hoardHydra:          return "Hoard Breaker"
         case .blurBeast:           return "Focus Finder"
+        case .galleryWanderer:     return "Roll Walker"
         case .screenshotSpecter:   return "Screen Sweeper"
         case .lowQualityLich:      return "Quality Warden"
         case .darkWraith:          return "Lightbringer"

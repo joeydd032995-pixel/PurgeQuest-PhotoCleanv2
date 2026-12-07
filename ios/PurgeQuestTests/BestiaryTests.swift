@@ -86,7 +86,7 @@ struct BestiaryExpansionTests {
     // MARK: - Roster
 
     @Test func rosterHasSixFamiliesAndCompleteMetadata() {
-        #expect(MonsterType.allCases.count == 36)
+        #expect(MonsterType.allCases.count == 37)
         #expect(MonsterFamily.allCases.count == 6)
         for type in MonsterType.allCases {
             #expect(!type.lore.isEmpty)
@@ -103,10 +103,12 @@ struct BestiaryExpansionTests {
         #expect(MonsterType(rawValue: "duplicateDragon") == .duplicateDragon)
         #expect(MonsterType(rawValue: "corruptedCodec") == .corruptedCodec)
         #expect(MonsterType(rawValue: "ancientArchive") == .ancientArchive)
+        #expect(MonsterType(rawValue: "galleryWanderer") == .galleryWanderer)
     }
 
     @Test func legacyMonstersAreRehomedIntoFamilies() {
         #expect(MonsterType.blurBeast.family == .clutterUndead)
+        #expect(MonsterType.galleryWanderer.family == .clutterUndead)
         #expect(MonsterType.screenshotSpecter.family == .clutterUndead)
         #expect(MonsterType.lowQualityLich.family == .clutterUndead)
         #expect(MonsterType.darkWraith.family == .clutterUndead)
@@ -265,6 +267,11 @@ struct BestiaryExpansionTests {
         #expect(classify([item], fingerprints: [makeFingerprint(from: item)])["n"]?.monsterType == .lowQualityLich)
     }
 
+    @Test func aSharpOrdinaryPhotoSummonsAGalleryWandererNotABlurBeast() {
+        let item = makeItem(id: "ok", sharpness: 60)
+        #expect(classify([item], fingerprints: [makeFingerprint(from: item)])["ok"]?.monsterType == .galleryWanderer)
+    }
+
     @Test func blurryImageSummonsBlurBeast() {
         let item = makeItem(id: "bl", sharpness: 3)
         #expect(classify([item], fingerprints: [makeFingerprint(from: item)])["bl"]?.monsterType == .blurBeast)
@@ -345,6 +352,7 @@ struct BestiaryExpansionTests {
         #expect(!MonsterType.screenshotSpecter.defaultsToCarefulReview)
         #expect(!MonsterType.tomeWraith.defaultsToCarefulReview)
         #expect(!MonsterType.blurBeast.defaultsToCarefulReview)
+        #expect(!MonsterType.galleryWanderer.defaultsToCarefulReview)
     }
 
     // MARK: - Stages 3–5: deep signals

@@ -91,11 +91,11 @@ struct QuestRulesTests {
         #expect(type(video(bytes: 20_000_000, seconds: 121, width: 3840, height: 2160)) == .fourKKraken)
     }
 
-    @Test func aBlurBeastIsAPhotoNothingElseClaimsBlurryOrSharp() {
+    @Test func aBlurBeastIsAnOutOfFocusPhotoNothingElseClaims() {
         #expect(type(photo(sharpness: 40)) == .blurBeast)
-        // The catch-all: a sharp, ordinary photo that matches no other rule is also a Blur Beast.
-        #expect(type(photo(sharpness: 90)) == .blurBeast)
-        #expect(type(photo(sharpness: nil)) == .blurBeast)
+        // The catch-all is the Gallery Wanderer: a sharp, ordinary photo, or one nobody could judge, is not a Blur Beast.
+        #expect(type(photo(sharpness: 90)) == .galleryWanderer)
+        #expect(type(photo(sharpness: nil)) == .galleryWanderer)
         // A blurry photo from years ago is still blurry, not an Ancient Archive.
         #expect(type(photo(sharpness: 40, date: fiveYearsAgo)) == .blurBeast)
         // Anything another rule claims is not one, however blurry: Live Photos and screenshots are checked
@@ -177,9 +177,9 @@ struct QuestRulesTests {
         #expect(text.contains("not duplicates"), "\(text)")
     }
 
-    @Test func theBlurBeastQuestSaysItTakesAnyPhotoNothingElseClaims() throws {
+    @Test func theBlurBeastQuestSaysItTakesOnlyOutOfFocusPhotos() throws {
         let text = try line(.blurBeast)
-        #expect(text.contains("photos that no other monster claims, blurry or sharp"), "\(text)")
+        #expect(text.contains("photos that are out of focus"), "\(text)")
         #expect(text.contains("A Live Photo, a screenshot or a duplicate is a different monster"), "\(text)")
     }
 
@@ -246,6 +246,6 @@ struct QuestRulesTests {
         #expect(MonsterType.videoVampire.signalDescription == "Videos of \(megabytes(MonsterClassifier.hundredMegabyte)) or more but under \(half) that fit no other monster")
         #expect(MonsterType.longTakeLeviathan.signalDescription == "Videos over two minutes, under \(half), not 4K and not duplicates")
         #expect(MonsterType.fourKKraken.signalDescription == "4K videos (3840 pixels or more on the long side) under \(half), not duplicates")
-        #expect(MonsterType.blurBeast.signalDescription == "Photos that no other monster claims, blurry or sharp")
+        #expect(MonsterType.blurBeast.signalDescription == "Photos that are out of focus")
     }
 }

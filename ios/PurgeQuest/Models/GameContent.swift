@@ -61,7 +61,7 @@ enum QuestCatalog {
     ///
     /// XP rewards are unchanged.
     static let daily: [QuestTemplate] = [
-        QuestTemplate(title: "Blur Beast Hunter", subtitle: "Delete 8 Blur Beasts: photos that no other monster claims, blurry or sharp. A Live Photo, a screenshot or a duplicate is a different monster.",
+        QuestTemplate(title: "Blur Beast Hunter", subtitle: "Delete 8 Blur Beasts: photos that are out of focus. A Live Photo, a screenshot or a duplicate is a different monster.",
                       kind: .photoSlay, monsterType: .blurBeast, targetCount: 8, rewardXP: 120, rewardGems: 25),
         QuestTemplate(title: "Duplicate Dragon Slayer", subtitle: "Delete 5 items from duplicate groups, photos or videos. Copies, bursts, edits and repeats all count.",
                       kind: .photoSlay, monsterType: .duplicateDragon, targetCount: 5, rewardXP: 160, rewardGems: 25),

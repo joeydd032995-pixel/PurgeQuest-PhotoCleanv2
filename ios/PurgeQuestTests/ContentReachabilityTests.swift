@@ -105,6 +105,7 @@ struct ContentReachabilityTests {
 
         // Photos on their own.
         w.append((.blurBeast, alone(item(sharpness: 3))))
+        w.append((.galleryWanderer, alone(item(sharpness: 60))))
         w.append((.screenshotSpecter, alone(item(screenshot: true))))
         w.append((.lowQualityLich, alone(item(width: 1_000, height: 3_000))))
         w.append((.darkWraith, alone(item(luminance: 0.1))))

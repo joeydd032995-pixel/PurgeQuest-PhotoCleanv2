@@ -5,7 +5,7 @@
 Photos and videos in your library appear as monsters. Swipe left to delete or right to keep. Nothing is ever permanently destroyed by the app: every deletion moves the item to Photos' **Recently Deleted**, where it stays recoverable for 30 days, and nothing moves until you confirm the room.
 
 - **Platform:** iOS 18.0+, iPhone only, portrait
-- **Language:** Swift (language mode 5, built with the Swift 6.2 toolchain), about 27,000 lines across 151 files, tests included
+- **Language:** Swift (language mode 5, built with the Swift 6.2 toolchain), about 38,000 lines across 243 Swift files, tests included
 - **UI:** SwiftUI · **Persistence:** SwiftData · **Dependencies:** none, first-party Apple frameworks only
 - **Bundle ID:** `com.purgequest.app` · **Version:** 1.0.0
 - **Network activity:** none. No analytics, ads, accounts or third-party SDKs. `tools/ci/repo_guard.py` fails the build if that changes.
@@ -35,9 +35,9 @@ Photos and videos in your library appear as monsters. Swipe left to delete or ri
 - Your Camera Roll is split into **dungeon dives**: 5 rooms per session, 20 items per room (`ViewModels/CombatViewModel.swift`).
 - **Rooms lean toward clutter, without going predictable.** A dive loads the 150 oldest unseen items. Before each room is dealt it counts what is left in four buckets: blurry photos, screenshots, videos over 100 MB or 2 minutes, and photos three or more years old. It then fills 30–50% of the room from the largest bucket and the rest at random. A bucket with nothing left means a pure random room (`Services/RoomTargeting.swift`). The dashboard's **Focused Dive** menu (Blur / Screenshots / Large Video / Old) names a bucket instead and fills rooms from it first; it applies to that one dive, and "Enter the Dungeon" stays the mixed default. A focus can only lean on what the dive's 150 items hold, and hand-picked hunts are dealt exactly as chosen.
 - **A date range narrows every dive.** The dashboard's **Dates** row sets one standing range on the photos' capture dates: **Only** a range, or **Exclude** one (all dates is the default). A range is a first and a last day, counted as whole days in your time zone, and either end can be left open ("Oct 12 onward", "through Mar 3"). It is saved, so it survives a relaunch, and the row names it for as long as it is on. It applies to Enter the Dungeon and every Focused Dive, and it narrows the fetch itself, so the 150 oldest unseen items are the oldest *inside* the range; the dashboard's opportunity figure and next-dive theme follow it too. Hand-picked hunts ignore it, and a photo with no capture date sits out while a range is on. The rule is `Services/DateScope.swift`; `PhotoLibraryService` filters with it and then checks every fetched asset against it again, so an excluded range is never dealt even if PhotoKit's predicate misbehaves.
-- Each item is classified into one of **36 monsters in six families** (below) and rendered as a swipeable combat card (`Views/Combat/SwipeMediaCard.swift`): swipe left to delete (queue for deletion), right to keep. Duplicates are dealt as one group card with a suggested keeper (`Views/Combat/DuplicateGroupCard.swift`).
+- Each item is classified into one of **37 monsters in six families** (below) and rendered as a swipeable combat card (`Views/Combat/SwipeMediaCard.swift`): swipe left to delete (queue for deletion), right to keep. Duplicates are dealt as one group card with a suggested keeper (`Views/Combat/DuplicateGroupCard.swift`).
 - A **combo multiplier** builds as you slay: it rises 0.1 for each item in a row, from ×1.0 to ×2.0 (reached at ten). Keeping an item costs nothing: no HP, no penalty. It takes 12% off the multiplier rather than ending it, so one careful keep never erases a streak.
-- Before anything is deleted, a **Room Summary** screen lists every queued item and requires explicit confirmation (`Views/Combat/RoomSummaryView.swift`). Individual items can be flipped from delete to spare right up until that point. Photos then shows its own delete prompt; rewards are booked only after that succeeds.
+- Before anything is deleted, a **Room Summary** screen lists every queued item and requires explicit confirmation (`Views/Combat/RoomSummaryView.swift`). Individual items can be flipped from delete to keep right up until that point. Photos then shows its own delete prompt; rewards are booked only after that succeeds.
 
 ### Monster classification (on-device)
 
@@ -46,7 +46,7 @@ Classification is two steps with a hard line between them. **Signals** are measu
 | Family | Monsters | What summons them |
 |---|---|---|
 | Duplicate Dragons (8) | Perfect Pair Wyrmling, Duplicate Dragon, Burst Hydra, Clone Chimera, Screenshot Twin, Download Drake, Album Echo, Hoard Hydra | A cluster of look-alikes: identical files, a burst seconds apart, cropped or edited copies, the same picture saved again later, six or more copies |
-| Clutter Undead (8) | Screenshot Specter, Live Photo Lycan, Tome Wraith, Sigil Specter, Thumb Goblin, Low-Quality Lich, Blur Beast, Dark Wraith | The screenshot flag; a Live Photo; dense text (a photographed document); a QR or barcode; a long edge under 640 px; a tall, small image saved from elsewhere; a focus score under 55; a frame that is dark even at its highlights |
+| Clutter Undead (9) | Screenshot Specter, Live Photo Lycan, Tome Wraith, Sigil Specter, Thumb Goblin, Low-Quality Lich, Blur Beast, Dark Wraith, Gallery Wanderer | The screenshot flag; a Live Photo; dense text (a photographed document); a QR or barcode; a long edge under 640 px; a tall, small image saved from elsewhere; a focus score under 55; a frame that is dark even at its highlights; a photo with none of these becomes the neutral Gallery Wanderer |
 | Archive Relics (1) | Ancient Archive | A photo at least three years old **with none of the defects above** |
 | Storage Behemoths (5) | Gigabyte Gorgon, Memory Hog Minotaur, 4K Kraken, LongTake Leviathan, Panorama Colossus | A video of 1 GB or more; 500 MB or more; a 3840 px edge; over two minutes. A panorama (Photos' flag, or 2.5 times wider than tall) |
 | Video Phantoms (11) | Screen Recording Shade, Timelapse Phantom, Flicker Wraith, Framed Phantom, Pocket Poltergeist, Shaky Ghost, Boring Blooper, Video Vampire, Mist / Tatter / Void Wraith | Photos' screen-recording flag (or the file names iOS gives recordings); a time-lapse, slow-motion or looping clip; brightness strobing between sampled frames; sampled frames that hold still; near-black or under two seconds; a large brightness jump between samples; under five seconds; 100 MB or more; otherwise a Wraith by length (under 20 s, under 60 s, longer) |
@@ -105,6 +105,15 @@ What this does **not** show:
 - **Anti-farm ledger**: an item deleted once never pays again if it is restored and deleted a second time.
 - **Bestiary**: every monster met, with its signal, lore and review guidance (`Views/Bestiary/`).
 
+### Look and feel
+Procedural SwiftUI only: no image assets, no Metal, no dependencies for any of it. The rules are in [`docs/design/DESIGN_SYSTEM.md`](docs/design/DESIGN_SYSTEM.md).
+- **The combat card** tilts and lifts with the finger under one light source, 15 degrees off vertical from the top left (`Models/CardFX.swift`, `Views/Combat/CardFX/`). A tear and a barrier cue the delete and keep sides at the screen's edges, and the card commits past a line 110 pt out. At rest the photo is never tinted, blurred or covered.
+- **Six family skins** dress only the card's frame rim and two 10 pt side bands: Duplicate Dragons, Clutter Undead, Archive Relics, Storage Behemoths, Video Phantoms and Glitchborn (`Models/CardSkin.swift`; a test fails if a skin draws over the photo). A combo rim grows with the streak, and video and Live Photo cards get their own dressing.
+- **Reduce Motion or Low Power Mode** turns every decorative effect into a still (`FXGate`). Gameplay timing does not change.
+- **Atmosphere:** one torch lights the canvas, a dive darkens over its five rooms, and a Focused Dive picks one of four environments (Blur, Clutter, Large Video, Archive; `DiveEnvironment`). Environments change light and weight, never hue.
+- **One system for surfaces and type:** four elevation steps (canvas, surface, raised, overlay; Dark gets a lit edge instead of a shadow), eight type roles with nothing under 12 pt, three radii, and one glass token under the text laid over photographs. Each is pinned by a contrast or "no new literal" test (`Models/Elevation.swift`, `Models/TypeRole.swift`, `Views/Components/GlassBackground.swift`).
+- **First run and plain words:** two first-run screens, three sample cards for a player who denies photo access, coach-mark arrows on the first card (shown once), an Undo pill (one step, five seconds), a one-line glossary note the first time a game word appears (dismissable, never repeated), and a "Level up your look" offer. Quest lines and monster notes state their numbers in the classifier's own terms.
+
 ### Cosmetics & avatar
 - A **41-item cosmetic catalog** (skin, head, armor, legs, hands, weapon, shield, pet, effect, upgrade), bought with gems earned by deleting: 2 per photo and 3 per video. Prices are the catalog base times 2.5 (`Models/ShopPricing.swift`).
 - The hero is drawn from layered sprite art with skin, hair, eye and armor-dye recoloring, held weapons and shields, and a **Forge** for editing a look as a draft until saved (`Views/Hero/`). A hand-drawn vector avatar (`MiniAvatarView` and its `MiniAvatar+…` files) serves compact contexts.
@@ -118,14 +127,14 @@ What this does **not** show:
 
 ### Widgets
 - **Home Screen widgets** (Daily Quest, Streak) and two **Lock Screen** widgets, fed by a small snapshot in the App Group (`Services/WidgetSnapshotService.swift`, `PurgeQuestWidget/`). They show level, streak, gems and the current quest, never photos.
-- **Live Activities are not shipped.** `CombatLiveActivityService` requests one, but the widget extension declares no activity UI and the app lacks the `NSSupportsLiveActivities` key, so nothing appears. See [Open Items](#open-items).
+- **No Live Activities.** The unused Live Activity service was removed for 1.0; a future version would add the widget-side UI and the `NSSupportsLiveActivities` key together, tested on a device.
 
 ### Other features
 - **Apple Intelligence flavor text** (iOS 26+): the system's on-device model writes a one-line taunt per monster, with fixed strings when it is unavailable (`Services/FoundationFlavorService.swift`).
-- **7-day deletion log** in Settings, with a button that opens Photos.
+- **7-day deletion log** in Settings. Recovery is in Photos → Recently Deleted; the app has no button that opens it, because the only way to do that was an undocumented URL scheme.
 - **Kept-photo memory**: re-entering the dungeon skips photos you already kept; resettable in Settings ("Show kept photos again").
 - **Muted, looping video previews** on combat cards from a single pooled player (`Services/VideoPreviewService.swift`).
-- **Haptics** for delete, spare and combo, respecting Reduce Motion.
+- **Haptics** for delete, keep and combo, respecting Reduce Motion.
 - **Hero Card** in Settings, a view-only summary of the hero. It has no share or save button on purpose: the hero art is CraftPix's, and its license does not let an app export the art.
 - **Credits** in Settings > About: the third-party art and the Cinzel typeface, with the SIL Open Font License text that the font asks to travel with it (`Views/Settings/CreditsSheet.swift`, `Models/ThirdPartyCredits.swift`).
 - **Storage measurement**: free space is read before and after a purge, so the dashboard separates what was measured from what is estimated (`Services/StorageMeasurementService.swift`).
@@ -173,7 +182,7 @@ PurgeQuest-PhotoCleanv2/
 ├── LICENSE                       proprietary notice
 ├── rork.json                     Rork manifest
 ├── .agents/skills/               working notes for agents on this codebase
-├── .github/workflows/            ios.yml (unit + UI tests), objective-c-xcode.yml (build + analyze),
+├── .github/workflows/            ios.yml (unit + UI tests), ui-snapshots.yml (screenshot tour), objective-c-xcode.yml (build + analyze),
 │                                 modular-assets.yml (asset checks + Linux harness), repo-guard.yml
 ├── docs/
 │   ├── appstore/                 submission checklist, review notes, privacy answers, screenshot plan
@@ -259,7 +268,7 @@ Full steps, the StoreKit configuration and the device test pass are in [`ios/REA
 | UI tests: Forge draft/save/cancel, the two onboarding screens after a reset into the first room and a hero on the Hero tab, a denied player's three sample cards and the way back to the permission screen, a name typed into Level up your look, a Light/Dark screenshot tour (artifact `ui-snapshots`) | `ios/PurgeQuestUITests/` | `ios.yml` |
 | Build and static analysis | | `.github/workflows/objective-c-xcode.yml` |
 | Screenshots of every screen, Light and Dark, with a synthetic photo library in the simulator (artifact `ui-snapshots-tour`; not a merge gate) | `tools/ci/make_library_fixtures.py` | `.github/workflows/ui-snapshots.yml`, on pull requests that touch the app |
-| **Linux harness**: the pure-Foundation sources and their suites, no Xcode or simulator. 553 tests in 42 suites, including the date range, the classifier, the audit that every monster named by a quest or event can be summoned, capture rules, rule precedence, video frame signals, the scan's bounded-concurrency and deadline helpers, what the app may say about photo access, the dive's keep and combo rules and room count, the wording of its numbers, the glossary of game words, the plain wording of the quests, what each quest counts (pinned to the classifier's own thresholds), the undo rule (one step, five seconds), the two first-run screens and what their one plate says (install to the first card in three of the app's own taps), the three sample cards a player without photo access is offered and the check that their view cannot record, pay or delete anything, the Level up your look offer, its saved flag and the race, class and look rules behind its sheet, the gem price and ownership of each race (every race but the Valkyrie is bought once), the combat card's swipe arming, tilt, lift, light direction and overlay limits, the torch's strength, how the canvas goes down with a dive's rooms and is dressed for what it clears, the four elevation steps (Dark never casts a shadow) and the contrast between them, and the text contrast under all of it, the eight type roles (face, size, weight, tracking, capitals, tabular digits and Dynamic Type style, with nothing under 12 pt and only three Cinzel), and the family skins (every particle stays in the side bands, never over the photo), the glitch timing, and the combo tier and cue | `tools/swift_harness/run.sh` | `.github/workflows/modular-assets.yml` |
+| **Linux harness**: the pure-Foundation sources and their suites, no Xcode or simulator. 554 tests in 42 suites, including the date range, the classifier, the audit that every monster named by a quest or event can be summoned, capture rules, rule precedence, video frame signals, the scan's bounded-concurrency and deadline helpers, what the app may say about photo access, the dive's keep and combo rules and room count, the wording of its numbers, the glossary of game words, the plain wording of the quests, what each quest counts (pinned to the classifier's own thresholds), the undo rule (one step, five seconds), the two first-run screens and what their one plate says (install to the first card in three of the app's own taps), the three sample cards a player without photo access is offered and the check that their view cannot record, pay or delete anything, the Level up your look offer, its saved flag and the race, class and look rules behind its sheet, the gem price and ownership of each race (every race but the Valkyrie is bought once), the combat card's swipe arming, tilt, lift, light direction and overlay limits, the torch's strength, how the canvas goes down with a dive's rooms and is dressed for what it clears, the four elevation steps (Dark never casts a shadow) and the contrast between them, and the text contrast under all of it, the eight type roles (face, size, weight, tracking, capitals, tabular digits and Dynamic Type style, with nothing under 12 pt and only three Cinzel), and the family skins (every particle stays in the side bands, never over the photo), the glitch timing, and the combo tier and cue | `tools/swift_harness/run.sh` | `.github/workflows/modular-assets.yml` |
 | Asset checks: manifests, masks, fits, the approval gate (content-pinned), catalog drift, generated docs up to date. 72 tests | `tools/modular_assets/` | `modular-assets.yml` |
 | The three sample cards, redrawn by their script and compared pixel by pixel with what is committed | `tools/ci/make_sample_cards.py` | `.github/workflows/modular-assets.yml` |
 | Repository contracts: offline, no dependencies, recoverable deletion, StoreKit IDs, App Group and snapshot agreement, privacy manifests, versions | `tools/ci/repo_guard.py` | `.github/workflows/repo-guard.yml` |
@@ -275,7 +284,7 @@ What is known to be unfinished or weak, checked against the source. The submissi
 
 **Classification**
 
-1. **An ordinary photo is called a Blur Beast.** A sharp, recent photo with no signal falls back to the Blur Beast with the reason "no strong signals". It then counts toward the "Blur Beast Hunter" quest and the Valentine's bonus. Videos have three Wraiths for this case; photos need a neutral monster of their own. Not done because it adds a monster (name, lore, art), which is a content decision.
+1. ~~An ordinary photo is called a Blur Beast.~~ Fixed: a photo with no signals is now a Gallery Wanderer, so the Blur Beast Hunter quest and the Valentine's bonus count only out-of-focus photos.
 2. **The Shaky Ghost does not measure shake.** It fires when average brightness jumps by 0.14 between sampled frames. Real shake needs adjacent frames and motion between them.
 3. **Video rules are unmeasured.** The photo rules have a benchmark; the video thresholds (flicker, dark, the brightness jump) have never been run against real footage.
 4. **Dense text is read from a thumbnail.** A photographed page whose text is small at thumbnail size may not reach the 60-character line and so will not become a Tome Wraith.
@@ -284,8 +293,8 @@ What is known to be unfinished or weak, checked against the source. The submissi
 
 **Product**
 
-7. **Live Activities are not wired** (see Widgets). Either build the widget-side UI and add the plist key, tested on a device, or remove the service.
-8. **`photos-redirect://`.** Settings opens Photos with an undocumented URL scheme, under a label that promises Recently Deleted.
+7. ~~Live Activities are not wired.~~ Closed for 1.0: the unused service was removed.
+8. ~~`photos-redirect://`.~~ Closed: the Settings button that used the undocumented scheme was removed; the instruction text stays.
 9. **Modular characters: 0 of 27 packs approved.** The path, the tooling and the review guide exist; the looking has to be done by a person.
 
 **Repository**

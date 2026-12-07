@@ -4,7 +4,7 @@
 //
 //  Three widget kinds:
 //   • DailyQuestWidget — homescreen small/medium showing featured daily quest progress
-//   • StreakWidget     — homescreen small with flame + streak count + total MB freed
+//   • StreakWidget     — homescreen small with flame + streak count + total MB moved
 //   • LockScreenWidget — accessoryCircular gem counter + accessoryRectangular streak/quest
 //
 
@@ -204,7 +204,7 @@ struct StreakWidgetView: View {
             HStack(spacing: 4) {
                 Image(systemName: "internaldrive.fill")
                     .font(.caption2)
-                Text(freedString + " freed")
+                Text(freedString + " moved")
                     .font(.caption.weight(.semibold))
             }
             .foregroundStyle(Color.widgetTextSecondary)

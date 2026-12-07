@@ -222,7 +222,7 @@ enum MonsterClassifier {
         }
         // No strong signal — routine gallery wanderer.
         return MonsterClassification(
-            monsterType: .blurBeast, confidence: 0.4,
+            monsterType: .galleryWanderer, confidence: 0.4,
             reasons: [.noStrongSignal], estimatedBytes: bytes
         )
     }

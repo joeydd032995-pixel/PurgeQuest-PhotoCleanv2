@@ -58,7 +58,15 @@ struct ClassifierRulesTests {
         #expect(v.whyText == "Looks out of focus")
     }
 
+    @Test func aPhotoWithNoSignalsIsAGalleryWandererNotABlurBeast() {
+        let v = verdict(photo(sharpness: 90))
+        #expect(v.monsterType == .galleryWanderer)
+        #expect(v.reasons == [.noStrongSignal])
+        #expect(!v.requiresCarefulReview)
+    }
+
     @Test func aPhotoAtTheLineOrAboveIsNotCalledBlurry() {
+        #expect(verdict(photo(sharpness: MonsterClassifier.blurSharpness)).monsterType == .galleryWanderer)
         #expect(verdict(photo(sharpness: MonsterClassifier.blurSharpness)).reasons == [.noStrongSignal])
         #expect(verdict(photo(sharpness: 90)).reasons == [.noStrongSignal])
     }
