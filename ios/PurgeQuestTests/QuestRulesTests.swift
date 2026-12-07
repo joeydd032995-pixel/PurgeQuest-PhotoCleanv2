@@ -91,11 +91,11 @@ struct QuestRulesTests {
         #expect(type(video(bytes: 20_000_000, seconds: 121, width: 3840, height: 2160)) == .fourKKraken)
     }
 
-    @Test func aBlurBeastIsAPhotoNothingElseClaimsBlurryOrSharp() {
+    @Test func aBlurBeastIsAnOutOfFocusPhotoNothingElseClaims() {
         #expect(type(photo(sharpness: 40)) == .blurBeast)
-        // The catch-all: a sharp, ordinary photo that matches no other rule is also a Blur Beast.
-        #expect(type(photo(sharpness: 90)) == .blurBeast)
-        #expect(type(photo(sharpness: nil)) == .blurBeast)
+        // The catch-all is the Gallery Wanderer: a sharp, ordinary photo, or one nobody could judge, is not a Blur Beast.
+        #expect(type(photo(sharpness: 90)) == .galleryWanderer)
+        #expect(type(photo(sharpness: nil)) == .galleryWanderer)
         // A blurry photo from years ago is still blurry, not an Ancient Archive.
         #expect(type(photo(sharpness: 40, date: fiveYearsAgo)) == .blurBeast)
         // Anything another rule claims is not one, however blurry: Live Photos and screenshots are checked
