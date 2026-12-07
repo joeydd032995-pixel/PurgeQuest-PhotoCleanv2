@@ -28,6 +28,8 @@ struct MonsterTypeCountingTests {
     @Test func everyOtherTargetMeansExactlyThatMonster() {
         #expect(MonsterType.blurBeast.counts(as: .blurBeast))
         #expect(!MonsterType.darkWraith.counts(as: .blurBeast))
+        #expect(!MonsterType.galleryWanderer.counts(as: .blurBeast))
+        #expect(MonsterType.galleryWanderer.counts(as: .galleryWanderer))
         #expect(!MonsterType.burstHydra.counts(as: .hoardHydra))
         #expect(MonsterType.hoardHydra.counts(as: .hoardHydra))
     }
@@ -48,6 +50,7 @@ struct MonsterTypeCountingTests {
         let quest = Quest(title: "Blur Beast Hunter", subtitle: "", kind: .photoSlay,
                           monsterType: .blurBeast, targetCount: 2, rewardXP: 1, rewardGems: 1)
         GameDataService.updateQuests([quest], for: .burstHydra)
+        GameDataService.updateQuests([quest], for: .galleryWanderer)
         #expect(quest.currentCount == 0)
         GameDataService.updateQuests([quest], for: .blurBeast)
         #expect(quest.currentCount == 1)

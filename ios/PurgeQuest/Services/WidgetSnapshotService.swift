@@ -37,7 +37,7 @@ nonisolated struct PurgeQuestWidgetSnapshot: Codable, Hashable {
         streakDays: 3,
         totalMBFreed: 1842,
         questTitle: "Blur Beast Hunter",
-        questSubtitle: "Delete 8 Blur Beasts: photos that no other monster claims, blurry or sharp. A Live Photo, a screenshot or a duplicate is a different monster.",
+        questSubtitle: "Delete 8 Blur Beasts: photos that are out of focus. A Live Photo, a screenshot or a duplicate is a different monster.",
         questCurrent: 3,
         questTarget: 8,
         questIsVideo: false,

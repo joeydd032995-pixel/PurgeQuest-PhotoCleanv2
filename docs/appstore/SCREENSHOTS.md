@@ -12,7 +12,7 @@ Six screenshots, in this order. The first two carry the listing: they are all mo
 | 2 | Room Summary | The list of marked items and the confirm button | Nothing goes until you say so |
 | 3 | Dashboard | Storage reclaimed, the daily quests, Enter the Dungeon | See what you have freed |
 | 4 | Duplicate group card | Several copies with the suggested keeper starred | Finds the copies. You pick the keeper |
-| 5 | Bestiary, one family open | Monsters met, with the signal that summons each | 36 monsters, each a kind of clutter |
+| 5 | Bestiary, one family open | Monsters met, with the signal that summons each | 37 monsters, each a kind of clutter |
 | 6 | Hero tab or Forge | The hero with gear equipped | Earn gear by clearing space |
 
 Rules for every shot:

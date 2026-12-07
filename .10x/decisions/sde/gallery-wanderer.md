@@ -1,0 +1,3 @@
+# SDE: gallery-wanderer
+Built (no Swift toolchain; CI is the compile): MonsterType.galleryWanderer with all switch cases; classifier fallback returns it; Blur Beast copy, Blur Beast Hunter quest text and widget sample text now say "out of focus"; QuestRulesTests pins updated. Tests: ClassifierRulesTests, RoomTargetingBridgeTests, MonsterTypeCountingTests, BestiaryTests (37 monsters), ContentReachabilityTests witness. README: 37 monsters, Clutter Undead (9), Open Item 1 closed, harness count 554 (one new harness test; confirm against CI). docs/appstore/SCREENSHOTS.md count 37.
+Deviation: quest text and signalDescription changed (tests pinned the old "blurry or sharp" wording). No tech debt created.

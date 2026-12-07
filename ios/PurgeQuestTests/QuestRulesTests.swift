@@ -177,9 +177,9 @@ struct QuestRulesTests {
         #expect(text.contains("not duplicates"), "\(text)")
     }
 
-    @Test func theBlurBeastQuestSaysItTakesAnyPhotoNothingElseClaims() throws {
+    @Test func theBlurBeastQuestSaysItTakesOnlyOutOfFocusPhotos() throws {
         let text = try line(.blurBeast)
-        #expect(text.contains("photos that no other monster claims, blurry or sharp"), "\(text)")
+        #expect(text.contains("photos that are out of focus"), "\(text)")
         #expect(text.contains("A Live Photo, a screenshot or a duplicate is a different monster"), "\(text)")
     }
 
@@ -246,6 +246,6 @@ struct QuestRulesTests {
         #expect(MonsterType.videoVampire.signalDescription == "Videos of \(megabytes(MonsterClassifier.hundredMegabyte)) or more but under \(half) that fit no other monster")
         #expect(MonsterType.longTakeLeviathan.signalDescription == "Videos over two minutes, under \(half), not 4K and not duplicates")
         #expect(MonsterType.fourKKraken.signalDescription == "4K videos (3840 pixels or more on the long side) under \(half), not duplicates")
-        #expect(MonsterType.blurBeast.signalDescription == "Photos that no other monster claims, blurry or sharp")
+        #expect(MonsterType.blurBeast.signalDescription == "Photos that are out of focus")
     }
 }
