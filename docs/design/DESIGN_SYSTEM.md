@@ -31,10 +31,13 @@ falls along the light.
    screen), written by name: `repo_guard` fails a literal of 5 or more. Continuous corners.
    *(Amended 5 December 2026; 10, 9 and 14 are gone.)*
 5. **One progress bar**: `DungeonProgressBar`. Not `ProgressView`.
-6. **Numbers are the reward.** Bold, monospaced digits, larger than their label. Labels are small
-   capitals in `.dungeonCaption`; explanations are `.pqMeta` (Dynamic Type `.caption`, 12 pt) in the secondary
-   text color. New text is never set below 12 pt, so `.caption2` (11 pt) is not used; existing `.caption2` sites
-   move to `.pqMeta` when their screen is next touched. *(Amended 3 December 2026; it said `.caption2`.)*
+6. **Numbers are the reward.** Bold, tabular digits (`.pqText(.figureL)`, `.figureM`, `.figureS`), larger than
+   their label. Labels are small capitals in the system face, `.pqText(.eyebrow)` (12 pt, +1.0, set in capitals by the
+   modifier, so the source string stays in sentence case); explanations are `.pqMeta` (Dynamic Type `.caption`,
+   12 pt) in the secondary text color. Nothing is set below 12 pt: `.caption2` (11 pt) is gone and `repo_guard`
+   (check 20) fails it, a `Font.custom` outside `DungeonFont.swift`, and a literal `.system(size:)` under 12 pt.
+   A text that does not fit is fixed in its layout, never by `minimumScaleFactor` below 12 pt.
+   *(Amended 3 December 2026; it said `.caption2`. Amended 6 December 2026, workstream 7b: the roles exist.)*
 7. **Wording that says what is measured stays.** The storage ledger's titles and captions separate
    an estimate from a measurement; restyle them, never shorten them.
 8. **Motion is a spring when a value changes.** Nothing loops, drifts or pulses on its own, with two

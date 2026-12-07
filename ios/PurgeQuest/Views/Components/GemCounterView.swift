@@ -14,7 +14,7 @@ struct GemCounterView: View {
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.gemEmerald)
             Text("\(count)")
-                .font(.callout.weight(.bold).monospacedDigit())
+                .pqText(.figureS)
                 .foregroundStyle(.textPrimary)
                 .contentTransition(.numericText(value: Double(count)))
         }
@@ -36,7 +36,7 @@ struct StatTile: View {
                 .font(.subheadline.weight(.semibold))
                 .foregroundStyle(tint)
             Text(value)
-                .font(.title3.weight(.bold).monospacedDigit())
+                .pqText(.figureM)
                 .foregroundStyle(.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)

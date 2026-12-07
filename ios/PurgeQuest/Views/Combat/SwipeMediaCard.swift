@@ -298,9 +298,9 @@ struct SwipeMediaCard: View {
     private var eliteBadge: some View {
         HStack(spacing: 3) {
             Image(systemName: "crown.fill")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
             Text("ELITE")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
                 .tracking(0.6)
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
@@ -315,9 +315,9 @@ struct SwipeMediaCard: View {
     private var shadeBadge: some View {
         HStack(spacing: 3) {
             Image(systemName: "moon.zzz.fill")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
             Text("SHADE")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
                 .tracking(0.6)
         }
         .padding(.horizontal, 8).padding(.vertical, 5)
@@ -331,9 +331,9 @@ struct SwipeMediaCard: View {
     private var liveBadge: some View {
         HStack(spacing: 3) {
             Image(systemName: "livephoto")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
             Text("LIVE")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
                 .tracking(0.6)
         }
         .padding(.horizontal, 8).padding(.vertical, 5)

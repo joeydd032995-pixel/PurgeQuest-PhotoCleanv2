@@ -143,7 +143,7 @@ struct SampleRoomView: View {
                 .font(.system(size: 64))
                 .foregroundStyle(.gemEmerald)
             Text("That is how a room works")
-                .font(.dungeonTitle)
+                .pqText(.title)
                 .foregroundStyle(.textPrimary)
                 .multilineTextAlignment(.center)
             Text("These were samples, so nothing was deleted, kept or earned. Allow photo access and your own library becomes the rooms.")

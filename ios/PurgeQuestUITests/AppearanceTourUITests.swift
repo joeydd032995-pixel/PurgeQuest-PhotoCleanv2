@@ -463,6 +463,45 @@ final class AppearanceTourUITests: XCTestCase {
         }
     }
 
+    /// The type roles at a large Dynamic Type size: the Library, the Hero tab, the Hero Forge, the Armory and Settings in Light,
+    /// with the app launched at the largest non-accessibility size (`UICTContentSizeCategoryXXXL`, which is what the
+    /// Settings app calls the last step before the Accessibility sizes). SF roles scale with their iOS text style and the
+    /// Cinzel roles with `relativeTo:`, so this is where a clipped or overlapping title shows up. Nothing in the tour set
+    /// a content size before, so this is the only place the roles are seen scaled. Not a pass/fail check on the
+    /// layout: the pictures are the evidence, and a screen that cannot be reached is reported and skipped, like the
+    /// other tests here. The name starts with Z so it runs last, and `ios.yml` skips it in the gate job (whose time is
+    /// tight) and runs it only in the tour.
+    @MainActor
+    func testZLargeText() {
+        let prefix = "large-light"
+        let app = launch("light", phase: "main",
+                         extra: ["-UIPreferredContentSizeCategoryName", "UICTContentSizeCategoryXXXL"])
+        guard app.tabBars.firstMatch.waitForExistence(timeout: 25) else {
+            XCTFail("tab bar did not appear (large text)")
+            app.terminate()
+            return
+        }
+        dismissPhotoPrompt()
+        requireLibraryPhotos(in: app, prefix)
+        settle(1.5)
+        shot("\(prefix)-10-library")
+
+        if open(tab: "Hero", in: app) {
+            settle(1.5)
+            shot("\(prefix)-20-hero")
+            captureForge(app, prefix)
+        }
+        if open(tab: "Armory", in: app) {
+            settle(1.5)
+            shot("\(prefix)-22-armory")
+        }
+        if open(tab: "Settings", in: app) {
+            settle(1.5)
+            shot("\(prefix)-31-settings")
+        }
+        app.terminate()
+    }
+
     /// Launches, enters the dungeon, waits out the scan with a plain sleep and shoots the first card. Nothing asks the
     /// app anything while it scans: a scanning app can stop answering accessibility queries.
     @MainActor

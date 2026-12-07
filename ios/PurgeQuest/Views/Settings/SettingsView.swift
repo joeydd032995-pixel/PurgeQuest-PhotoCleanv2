@@ -47,7 +47,7 @@ struct SettingsView: View {
         return ScrollView {
             VStack(alignment: .leading, spacing: 16) {
                 Text("Settings")
-                    .font(.dungeonScreenTitle)
+                    .pqText(.display)
                     .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
 
@@ -113,7 +113,7 @@ struct SettingsView: View {
                                         .font(.callout.weight(.semibold))
                                         .foregroundStyle(.textPrimary)
                                     Text("\(ByteCountFormatter.string(fromByteCount: rec.fileSizeBytes, countStyle: .file)) · \(rec.deletedAt.formatted(.relative(presentation: .named)))")
-                                        .font(.caption2)
+                                        .font(.pqMeta)
                                         .foregroundStyle(.textSecondary)
                                 }
                                 Spacer()
@@ -239,7 +239,7 @@ struct SettingsView: View {
             Image(systemName: icon).foregroundStyle(tint).frame(width: 22)
             Text(label).foregroundStyle(.textPrimary)
             Spacer()
-            Text(value).font(.callout.monospacedDigit().weight(.semibold)).foregroundStyle(tint)
+            Text(value).pqText(.figureS).foregroundStyle(tint)
         }
     }
 
@@ -290,7 +290,7 @@ private struct HeroCardArtwork: View {
         VStack(spacing: 14) {
             HeroSpriteView(hero: hero, size: 170)
                 .frame(height: 170)
-            Text(hero.name).font(.dungeonTitle).foregroundStyle(.textPrimary)
+            Text(hero.name).pqText(.title).foregroundStyle(.textPrimary)
             Text("\(hero.race.displayName) · \(hero.heroClass.displayName) · LV \(hero.level)").font(.headline).foregroundStyle(.textSecondary)
             HStack(spacing: 10) {
                 StatTile(icon: "internaldrive.fill", label: "Total moved",
@@ -303,8 +303,7 @@ private struct HeroCardArtwork: View {
                 StatTile(icon: "video.fill", label: "Videos", value: "\(hero.totalVideosPurged)", tint: .videoSapphire)
             }
             Text("PurgeQuest")
-                .font(.dungeonCaption.weight(.bold))
-                .tracking(1.2)
+                .pqText(.eyebrow)
                 .foregroundStyle(.questAmber)
                 .padding(.top, 4)
         }

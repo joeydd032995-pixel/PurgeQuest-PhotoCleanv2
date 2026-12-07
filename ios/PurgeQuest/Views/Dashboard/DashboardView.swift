@@ -129,7 +129,7 @@ struct DashboardView: View {
     private var libraryOverview: some View {
         VStack(alignment: .leading, spacing: 12) {
             Text("Library")
-                .font(.dungeonScreenTitle)
+                .pqText(.display)
                 .foregroundStyle(.textPrimary)
 
             // Anything short of full access: say so here, for as long as it holds. A library the app
@@ -139,7 +139,7 @@ struct DashboardView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HStack(alignment: .firstTextBaseline) {
                     Text("Storage")
-                        .font(.dungeonHeader)
+                        .pqText(.title)
                         .foregroundStyle(.textPrimary)
                     Spacer()
                     Text("\(libraryStats.photoCount) photos · \(libraryStats.videoCount) videos")
@@ -204,7 +204,7 @@ struct DashboardView: View {
                 HStack(spacing: 6) {
                     Circle().fill(tint).frame(width: 6, height: 6)
                     Text(title.uppercased())
-                        .font(.dungeonCaption.weight(.bold))
+                        .pqText(.eyebrow)
                         .foregroundStyle(.textSecondary)
                 }
                 Text(caption)
@@ -214,7 +214,7 @@ struct DashboardView: View {
             }
             Spacer(minLength: 8)
             Text(value)
-                .font(.title3.weight(.bold).monospacedDigit())
+                .pqText(.figureM)
                 .foregroundStyle(isPlaceholder ? Color.textTertiary : Color.textPrimary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
@@ -288,9 +288,10 @@ struct DashboardView: View {
                     VStack(alignment: .leading, spacing: 8) {
                         HStack(alignment: .firstTextBaseline, spacing: 8) {
                             Text(hero.name)
-                                .font(.dungeonHeader)
+                                .pqText(.title)
                                 .foregroundStyle(.textPrimary)
                                 .lineLimit(1)
+                                .minimumScaleFactor(0.75)
                             LevelChip(level: hero.level)
                         }
                         Text("\(hero.race.displayName) · \(hero.heroClass.displayName)")
@@ -326,8 +327,8 @@ struct DashboardView: View {
                     .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.dungeonStoneLight))
                     .overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(theme.tintColor.opacity(0.5), lineWidth: 1))
                 VStack(alignment: .leading, spacing: 3) {
-                    Text("NEXT DIVE · \(theme.displayName)")
-                        .font(.dungeonCaption.weight(.bold))
+                    Text("Next dive · \(theme.displayName)")
+                        .pqText(.subhead)
                         .foregroundStyle(.textPrimary)
                     Text(theme.tagline)
                         .font(.caption)
@@ -349,7 +350,7 @@ struct DashboardView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Daily Quests")
-                    .font(.dungeonHeader)
+                    .pqText(.title)
                     .foregroundStyle(.textPrimary)
                 Spacer()
                 Image(systemName: "scroll.fill").foregroundStyle(.questAmber)
@@ -474,7 +475,7 @@ struct DashboardView: View {
                         .frame(width: 24)
                     VStack(alignment: .leading, spacing: 2) {
                         Text("DATES")
-                            .font(.dungeonCaption.weight(.bold))
+                            .pqText(.eyebrow)
                             .foregroundStyle(.textSecondary)
                         Text(scope.summary())
                             .font(.subheadline.weight(.semibold))

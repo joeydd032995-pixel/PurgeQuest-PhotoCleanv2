@@ -87,7 +87,7 @@ struct BestiaryHeaderView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Bestiary")
-                .font(.dungeonScreenTitle)
+                .pqText(.display)
                 .foregroundStyle(Color.textPrimary)
                 .accessibilityAddTraits(.isHeader)
             Capsule()

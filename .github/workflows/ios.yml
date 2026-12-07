@@ -87,8 +87,8 @@ jobs:
       - name: Capture Light/Dark appearance tour
         # Opt-in screenshots of the real app; never fails the build. It gates nothing but it runs before the
         # onboarding reset regression test below, which does gate, so its length is this job's budget: the card
-        # drag poses, the family skin shots and the combo rim shots (about 16 minutes between them, 24 more app launches) are left to
-        # the "UI snapshots" workflow, which exists to produce screenshots. The job's 45 minutes were used up
+        # drag poses, the family skin shots, the combo rim shots and the large-text shots (about 16 minutes between them, 25 more app
+        # launches) are left to the "UI snapshots" workflow, which exists to produce screenshots. The job's 45 minutes were used up
         # with the poses alone (43 of 45), and with the skins added the tour was cancelled and the reset test skipped.
         continue-on-error: true
         env:
@@ -107,6 +107,7 @@ jobs:
             -skip-testing:PurgeQuestUITests/AppearanceTourUITests/testZCardDragPoses \
             -skip-testing:PurgeQuestUITests/AppearanceTourUITests/testZFamilySkins \
             -skip-testing:PurgeQuestUITests/AppearanceTourUITests/testZComboRim \
+            -skip-testing:PurgeQuestUITests/AppearanceTourUITests/testZLargeText \
             CODE_SIGNING_ALLOWED=NO \
             test
       - name: Run onboarding reset regression test

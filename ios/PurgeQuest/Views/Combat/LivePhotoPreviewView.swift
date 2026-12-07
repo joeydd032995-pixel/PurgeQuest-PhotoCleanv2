@@ -29,7 +29,7 @@ struct LivePhotoPreviewView: View {
                         Image(systemName: "livephoto.slash")
                             .font(.title2)
                         Text("Live Photo unavailable")
-                            .font(.caption2.weight(.semibold))
+                            .font(.pqMeta.weight(.semibold))
                     }
                     .foregroundStyle(.white.opacity(0.85))
                 }

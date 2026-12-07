@@ -40,7 +40,7 @@ struct AchievementsView: View {
         return HStack {
             VStack(alignment: .leading, spacing: 4) {
                 Text("Trophies")
-                    .font(.dungeonScreenTitle)
+                    .pqText(.display)
                     .foregroundStyle(.textPrimary)
                     .accessibilityAddTraits(.isHeader)
                 Text("\(unlocked) of \(total) unlocked")
@@ -99,7 +99,7 @@ private struct AchievementCard: View {
                 height: 6
             )
             Text("\(min(achievement.progress, achievement.goal)) / \(achievement.goal)")
-                .font(.caption2.monospacedDigit())
+                .font(.pqMeta.monospacedDigit())
                 .foregroundStyle(.textSecondary)
         }
         .padding(14)

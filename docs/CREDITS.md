@@ -40,7 +40,7 @@ confirmed on 13 November 2026 that they are the CraftPix packs.
 
 | Used for | Font | Author | License | Status |
 |---|---|---|---|---|
-| Titles and headings (Regular, SemiBold and Bold, in `ios/PurgeQuest/Assets.xcassets/Cinzel-*.dataset`) | Cinzel | Natanael Gama and The Cinzel Project Authors | SIL Open Font License 1.1, copied in [`licenses/cinzel-OFL.txt`](licenses/cinzel-OFL.txt) | The fonts are used unmodified. The license asks that its notice and text travel with the font: the files carry the copyright line and a license URL, and the Credits screen in Settings shows the full text (the `Cinzel-OFL` data asset, kept identical to `licenses/cinzel-OFL.txt` by `repo_guard.py` check 16) |
+| Titles and headings (SemiBold and Bold, in `ios/PurgeQuest/Assets.xcassets/Cinzel-*.dataset`) | Cinzel | Natanael Gama and The Cinzel Project Authors | SIL Open Font License 1.1, copied in [`licenses/cinzel-OFL.txt`](licenses/cinzel-OFL.txt) | The fonts are used unmodified. The license asks that its notice and text travel with the font: the files carry the copyright line and a license URL, and the Credits screen in Settings shows the full text (the `Cinzel-OFL` data asset, kept identical to `licenses/cinzel-OFL.txt` by `repo_guard.py` check 16) |
 
 ## Made for this app
 

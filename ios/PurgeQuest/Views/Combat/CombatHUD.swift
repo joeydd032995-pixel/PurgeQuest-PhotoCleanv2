@@ -81,14 +81,13 @@ struct CombatHUD: View {
             : (comboMultiplier.tenths > ComboMultiplier.floorTenths ? .textPrimary : .textSecondary)
         return VStack(spacing: 1) {
             Text(comboMultiplier.display)
-                .font(.title3.weight(.black).monospacedDigit())
+                .pqText(.figureM)
                 .foregroundStyle(tint)
                 .contentTransition(.numericText(value: comboMultiplier.value))
             Text("COMBO")
-                .font(.caption2.weight(.bold))
+                .font(.pqMeta.weight(.bold))
                 .foregroundStyle(.textSecondary)
                 .lineLimit(1)
-                .minimumScaleFactor(0.8)
         }
         .frame(width: 76)
         .padding(.vertical, 5)

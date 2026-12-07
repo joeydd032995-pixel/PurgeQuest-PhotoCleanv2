@@ -26,8 +26,7 @@ struct SeasonalEventBanner: View {
                 // On its own line: beside the title it squeezed both into two-line wraps next to the art.
                 // Primary text on the event tint, not the event hue, which measured under 4.5:1 there.
                 Text("LIMITED EVENT")
-                    .font(.dungeonCaption)
-                    .tracking(0.8)
+                    .pqText(.eyebrow)
                     .lineLimit(1)
                     .padding(.horizontal, 6).padding(.vertical, 2)
                     .background(RoundedRectangle(cornerRadius: 4).fill(event.primary.opacity(0.18)))

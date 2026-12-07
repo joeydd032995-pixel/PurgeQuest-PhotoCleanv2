@@ -33,7 +33,7 @@ struct StreakChip: View {
                 .font(.caption.weight(.bold))
                 .foregroundStyle(.combatCrimson)
             Text("\(days)")
-                .font(.callout.weight(.bold).monospacedDigit())
+                .pqText(.figureS)
                 .foregroundStyle(.textPrimary)
                 .contentTransition(.numericText(value: Double(days)))
         }

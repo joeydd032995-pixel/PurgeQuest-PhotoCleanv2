@@ -30,7 +30,7 @@ struct EmblemView: View {
 struct WordmarkView: View {
     var body: some View {
         Text("PurgeQuest")
-            .font(.dungeonDisplay)
+            .font(.pqWordmark)
             .tracking(1)
             .foregroundStyle(Color.goldTitle)
             .lineLimit(1)

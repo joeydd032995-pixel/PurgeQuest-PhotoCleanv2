@@ -29,6 +29,10 @@ Checks:
      asset is byte-identical to the copy kept in docs/licenses.
  17. Visible wording: nothing the player reads says "spare" (keeping a photo is free, D1, so there is
      nothing to be spared from). Names in code, such as SparedMediaRecord, are not visible and stay.
+ 18. "Purge" is a name, not an action: the player-facing word for removing a photo is "delete".
+ 19. One surface system (workstream 7a): three corner radii by name, and a per-file ratchet on hand-built panel fills.
+ 20. One type system (workstream 7b): no `.caption2` (11 pt), `Font.custom` only in DungeonFont.swift, and no literal
+     `.system(size:)` under 12 pt.
 """
 import json
 import plistlib
@@ -476,6 +480,34 @@ for name, count in allowed.items():
     reason = baseline.get("why", {}).get(name, "").strip()
     if not reason or reason.startswith("UNSET"):
         failures.append(f"hand-built panel: {name} has no reason in {UI_BASELINE.relative_to(ROOT)}")
+
+# 20. one type system (workstream 7b)
+# (a) Nothing in the app is set in .caption2 (11 pt): the smallest text is `pqMeta` (12 pt, design rule 6). The widget is its
+#     own target with its own layout and is not checked here.
+# (b) `Font.custom` is called in DungeonFont.swift only: a view names a type role (`.pqText(.title)`), never a face.
+# (c) A literal `.system(size:)` is 12 pt or more (an icon glyph). A size written as an expression (`5.5 * u`, `size * 0.14`)
+#     is avatar, sprite or particle art and lives in the files below.
+CAPTION2 = re.compile(r"\.caption2\b")
+FONT_CUSTOM = re.compile(r"\bFont\.custom\(|\.custom\(\s*\"")
+SYSTEM_SIZE_CALL = re.compile(r"\.system\(size:")
+SYSTEM_SIZE_LITERAL = re.compile(r"\.system\(size:\s*([0-9]+(?:\.[0-9]+)?)\s*[,)]")
+ART_SIZE_FILES = {"MiniAvatar+Heads.swift", "MiniAvatar+Pets.swift", "ParticleEffectView.swift",
+                  "CharacterAvatarView.swift", "HeroSpriteView.swift"}
+for f in sorted((IOS / "PurgeQuest").rglob("*.swift")):
+    where = f.relative_to(ROOT)
+    for number, line in enumerate(f.read_text().splitlines(), 1):
+        code = re.sub(r"//.*", "", line)
+        if CAPTION2.search(code):
+            failures.append(f"type: {where}:{number} uses .caption2 (11 pt); use .pqMeta (12 pt)")
+        if f.name != "DungeonFont.swift" and FONT_CUSTOM.search(code):
+            failures.append(f"type: {where}:{number} calls Font.custom; name a type role (.pqText) in DungeonFont.swift instead")
+        for call in SYSTEM_SIZE_CALL.finditer(code):
+            literal = SYSTEM_SIZE_LITERAL.match(code, call.start())
+            if literal:
+                if float(literal.group(1)) < 12:
+                    failures.append(f"type: {where}:{number} sets a {literal.group(1)} pt system font; nothing is set under 12 pt")
+            elif f.name not in ART_SIZE_FILES:
+                failures.append(f"type: {where}:{number} sizes a system font by an expression; only {sorted(ART_SIZE_FILES)} may")
 
 if failures:
     print("repo_guard FAILED:")

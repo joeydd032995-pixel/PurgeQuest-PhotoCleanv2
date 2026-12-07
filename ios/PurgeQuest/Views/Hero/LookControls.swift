@@ -40,7 +40,7 @@ struct LookUnavailableNote: View {
     var body: some View {
         if case .unavailable(let reason) = availability {
             Text(reason)
-                .font(.caption2)
+                .font(.pqMeta)
                 .foregroundStyle(.textTertiary)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }

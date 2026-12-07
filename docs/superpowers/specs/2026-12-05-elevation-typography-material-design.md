@@ -1,6 +1,6 @@
 # Elevation, typography and material (design)
 
-**Status:** Approved on 5 December 2026 (the owner accepted the defaults for O1 to O3 and merged it in #57). **Amended 5 December 2026**, while the 7a plan was written, because its feasibility check against the existing tests found three things the first version missed; each amended passage says so. Nothing here is built.
+**Status:** Approved on 5 December 2026 (the owner accepted the defaults for O1 to O3 and merged it in #57). **Amended 5 December 2026**, while the 7a plan was written, because its feasibility check against the existing tests found three things the first version missed; each amended passage says so. **7a is built and merged (#58).** **Amended 6 December 2026**, while the 7b plan was written: section 6 was re-measured on `main` at `2ddf78a` and five things changed (6.0). 7c is not built.
 
 **Source:** the seventh of the seven workstreams in the owner's "Deep-dive UI/UX specification" of 27 November 2026 ("Elevation, typography and material systems"), read against `docs/design/UI_ASSESSMENT.md` sections 7.4 (type scale), 7.5 (spacing and radius) and 7.6 (elevation), and `docs/design/DESIGN_SYSTEM.md` rules 3, 4, 6, 8, 9 and 11. Workstreams 1 (the combat card) and 2 (atmosphere and light) are built and merged, and so is Phase 1.5 of the assessment's roadmap (onboarding and the first room, #54 to #56), so this work starts from a settled `main`.
 
@@ -17,6 +17,8 @@ D7 and D8 (`docs/design/UI_ASSESSMENT.md`) still govern: the owner's spec supers
 | D16 | Cinzel | **Three roles** (display, title, plate) plus an SF `eyebrow` (12/16, semibold, +1.0 tracking, capitals) that replaces small Cinzel capitals | 5 Dec 2026 |
 | D17 | `caption2` (11 pt) | **Move all 49 sites to `pqMeta` (12 pt)**; where a line then wraps, fix the layout, not the size | 5 Dec 2026 |
 | D18 | Material | **One theme-invariant glass token** (82% dark tint over a blur) with a contrast test over a white photo; **move the photo overlays onto it** | 5 Dec 2026 |
+| D19 | How 7b checks large text | **A large-text tour phase** (`testZLargeText`, about six screens at the largest non-accessibility size), run in the `UI snapshots` workflow only; the unit-tests job skips it like the other `testZ*` tests. The first version of 6.4 pointed at a Dynamic Type size "the UI tests already use"; none does | 6 Dec 2026 |
+| D20 | 7b scope and shape | **Section 6's scope, no named SF scale** (SF text keeps iOS's own text styles); **one PR, one commit per screen family** | 6 Dec 2026 |
 
 ## 2. Goal
 
@@ -177,42 +179,56 @@ Harness tests: `ElevationTests` (5.3) and the replacements for the two pinned-he
 
 ## 6. 7b: typography
 
+### 6.0 What the re-measurement found (6 December 2026, on `2ddf78a`)
+
+The counts in 3.3 hold (49 `.caption2` sites in 17 files; 39 Cinzel uses: `dungeonTitle` 10, `dungeonHeader` 13, `dungeonCaption` 8, `dungeonScreenTitle` 5, `dungeonTileTitle` 1, `dungeonDisplay` 1, `dungeonButton` 1). Five things in the first version of this section did not survive a read of the code:
+
+1. **One of the 22 `.system(size:)` sites is real text under the floor.** `HeroForgeView.swift:753` sets the locked-dye requirement in 8 pt inside a 50 pt cell. The lint in 6.5 would fail on it, so 7b fixes it (6.4). The other 21 are glyphs and art: 18 start with a number (14, 16, and `5.5 * u`, `16 * scale`) and three with a name (`size * 0.14`), all in avatar, sprite and particle files.
+2. **A role cannot be a `Font`.** Tracking and capitals are view modifiers (`View.tracking(_:)`, `View.textCase(_:)`), not parts of `Font`, and SwiftUI on iOS 18 has no line-height setter, only extra `lineSpacing`. A role is therefore a view modifier, `.pqText(_:)`, and the pinned table holds size, weight, tracking, case and text style. Line height stays design intent only.
+3. **The SF roles are iOS's own text styles.** The assessment's 34, 22, 15 and 12 are the default sizes of `largeTitle`, `title2`, `subheadline` and `caption`, so SF roles are those styles with a weight (and tabular digits for figures) and scale with Dynamic Type for free. Only the Cinzel roles need `Font.custom(_:size:relativeTo:)`.
+4. **The eight small Cinzel capitals are not all labels.** Six are labels (Quick picks, Dates, the Dashboard section titles, Limited event, LV n, the PurgeQuest footer): they become `eyebrow`. Two are names, a dive theme's name (`CombatView`) and the "Next dive" line (`DashboardView`): they become SF `subhead`, as the Bestiary tile does. Tracking is hand-set to 0.8 or 1.2 at three of the eight; `eyebrow` pins +1.0.
+5. **No UI test sets a Dynamic Type size**, so the check 6.4 promised did not exist. D19 adds one (6.6).
+
 ### 6.1 The map
 
-`DungeonFont` keeps **three** Cinzel roles, named as in 7.4, and the old names stay as deprecated aliases until the last family is migrated (then they are deleted, not kept) so the migration can be one family per commit:
+`DungeonFont.swift` keeps **three** Cinzel roles, named as in 7.4, plus the wordmark as a constant. The old names are not aliased: each family commit moves its sites, and the last commit deletes the old names, so a missed site is a compile error, not a warning.
 
 | Role | Face and size | Replaces (uses) |
 |---|---|---|
-| `display` | Cinzel Bold 34 / 40 | `dungeonScreenTitle` 30 (5) |
-| `title` | Cinzel SemiBold 22 / 28 | `dungeonTitle` 24 (10), `dungeonHeader` 17 (13) |
-| `plate` | Cinzel Bold 17 / 22, +0.4 | `dungeonButton` 17 (1) |
+| `display` | Cinzel Bold 34 (scales with `largeTitle`) | `dungeonScreenTitle` 30 (5) |
+| `title` | Cinzel SemiBold 22 (`title2`) | `dungeonTitle` 24 (10), `dungeonHeader` 17 (13) |
+| `plate` | Cinzel Bold 17, +0.4 (`headline`) | `dungeonButton` 17 (1) |
+| `wordmark` (a constant) | Cinzel Bold 44 (`largeTitle`) | `dungeonDisplay` 44 (1, `EmblemView`): a logo, not text (O2) |
 
-Moved to SF, because small Cinzel capitals are the legibility problem the assessment's A-05 names:
+SF, because small Cinzel capitals are the legibility problem A-05 names:
 
-| Style | Face and size | Replaces |
+| Role | Face and size | Replaces |
 |---|---|---|
-| `eyebrow` | SF 12 / 16, semibold, +1.0 tracking, capitals | `dungeonCaption` 12 (8) |
-| `subhead` semibold | SF 15 / 20 | `dungeonTileTitle` 15 (1, the Bestiary family tile) |
+| `eyebrow` | SF `caption` (12), semibold, +1.0 tracking, capitals | `dungeonCaption` labels (6) |
+| `subhead` | SF `subheadline` (15), semibold | `dungeonTileTitle` (1) and two theme names |
+| `figureL / M / S` | SF `largeTitle` (34) bold, `title2` (22) semibold, `subheadline` (15) semibold, tabular digits | hand-built numbers, at the sites 7b touches (6.3) |
 
-The wordmark (`dungeonDisplay` 44, one use, `EmblemView`) is a logo, not text. It becomes a named constant `wordmark` beside the roles, not a fourth role (open question O2). `Font.dungeon(_:relativeTo:)` has no caller and is deleted. `Cinzel-Regular` is then unused: the plan removes its registration and data asset after checking that nothing else loads it, and updates `docs/CREDITS.md` if it lists the faces.
-
-All styles keep scaling with Dynamic Type (`relativeTo:`), as today.
+`Font.custom` is used only inside `DungeonFont.swift`. `Font.dungeon(_:relativeTo:)` has no caller and goes. `Cinzel-Regular` served only `dungeonCaption`; its data asset and its registration go with it (guard check 16 pins only the license text, so it stays satisfied). All roles keep scaling with Dynamic Type.
 
 ### 6.2 The pure table
 
-`Models/TypeRole.swift` (in the harness) holds the table above as data: size, line height, weight, tracking, capitals, and the Dynamic Type text style each one scales with. `DungeonFont` reads from it, so the numbers exist once. Tests pin the table, that no role is under 12 pt, and that the three Cinzel roles are the only entries with a Cinzel face.
+`Models/TypeRole.swift` (in the harness) holds the table as data: face, default size, weight, tracking, capitals, tabular digits and the Dynamic Type text style (with that style's default size). `DungeonFont.swift` reads it, so each number exists once. `TypeRoleTests` pin the table; that no role is under 12 pt; that `display`, `title` and `plate` (and the wordmark) are the only entries with a Cinzel face; that a Cinzel role's weight matches its face; that an SF role's size equals its text style's default size; and that the faces the table names are the faces `registerAll` registers.
 
 ### 6.3 Figures
 
-A `figure` style set (large 34, medium 22, small 15; SF, tabular digits, bold) for numbers that must be bigger than their label (rule 6). The 31 hand-built sites are migrated where a screen is touched by the family commits, not in a sweep. *This one was not among the seven questions; it is in because rule 6 already asks for it and the assessment's 7.4 lists it. O3 lets the owner drop it.*
+Three figure roles, used where a number is the reward and 7b already touches the site: the three `title3` bold or black monospaced-digit numbers (`DashboardView:217`, `GemCounterView:39`, `CombatHUD:84`) take `figureM`, and the four `callout` ones (`SettingsView:242`, `GemCounterView:17`, `DungeonChips:36`, `HeroTabView:75`) take `figureS`. The sizes move by at most two points (20 to 22, 16 to 15). The other hand-built figure sites stay as they are; there is no sweep and no lint for them.
 
 ### 6.4 `caption2` to `pqMeta` (D17)
 
-All 49 sites move from `.caption2` (11 pt) to `pqMeta` (12 pt, Dynamic Type's `.caption`). At 12 pt some Forge gear rows and duplicate-card rows will wrap; the fix is layout (a second line, a shorter label, a flexible stack), **never a smaller size and never `minimumScaleFactor` below the 12 pt floor**. The plan lists the worst files first (`HeroForgeView`, `DuplicateGroupCard`, `FamilyDetailView`, `SwipeMediaCard`) and checks each against the tour at the default and at the largest Dynamic Type size the UI tests already use.
+All 49 sites move from `.caption2` (11 pt) to `pqMeta` (12 pt). Where a line then wraps, the fix is layout (a second line, a shorter label, a flexible stack), **never a smaller size and never `minimumScaleFactor` below the 12 pt floor**. Worst files first: `HeroForgeView` 9, `DuplicateGroupCard` 9, `FamilyDetailView` 8, `SwipeMediaCard` 6. The 8 pt locked-dye label cannot simply grow inside its 50 pt cell: its requirement moves to one 12 pt line under the swatch row, and the lock icon and VoiceOver label stay in the cell.
 
-### 6.5 Lints
+### 6.5 Lints (check 20 in `repo_guard.py`)
 
-In `repo_guard.py`: no `.caption2` in `ios/PurgeQuest/Views`; no `Font.custom` outside `DungeonFont.swift`; no `.system(size:)` under 12 pt, and none outside an allow-list of the files that hold the 22 icon-glyph sites.
+(a) no `.caption2` in `ios/PurgeQuest`; (b) no `Font.custom` outside `Extensions/DungeonFont.swift`; (c) no literal `.system(size:)` under 12 pt, and a size written as an expression (`5.5 * u`, `size * 0.14`) only in the five avatar, sprite and particle files that hold one today. The widget's three `.caption2` sites are outside this lint: the widget's own layout is out of scope (11), and they are reported in the PR, not changed.
+
+### 6.6 Verification
+
+The harness runs `TypeRoleTests` in seconds. A CI-only test checks that every Cinzel face the table names registers and loads. The look is judged on the existing tour (before and after contact sheets, as 7a). Large text is judged on `testZLargeText` (D19): the Forge, the duplicate card, the family detail, the Dashboard, Settings and the Armory at the largest non-accessibility size, in the `UI snapshots` workflow, which caps at 70 minutes; the unit-tests job (about 53 of 60) does not run it. Not verifiable here: how the 12 pt reflow and the 22 pt headers look on a device, and anything at an accessibility size.
 
 ## 7. 7c: material
 

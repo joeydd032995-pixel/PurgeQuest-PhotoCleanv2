@@ -212,10 +212,10 @@ struct HeroForgeView: View {
 
             VStack(spacing: 2) {
                 Text("Hero Forge")
-                    .font(.dungeonTitle)
+                    .pqText(.title)
                     .foregroundStyle(.textPrimary)
                 Text(tier.displayName + " gear")
-                    .font(.caption2.weight(.semibold))
+                    .font(.pqMeta.weight(.semibold))
                     .foregroundStyle(tier.labelColor)
             }
 
@@ -245,7 +245,7 @@ struct HeroForgeView: View {
 
                 VStack(alignment: .leading, spacing: 4) {
                     Text(hero.name)
-                        .font(.dungeonHeader)
+                        .pqText(.title)
                         .foregroundStyle(.textPrimary)
                     Text("LV \(hero.level)")
                         .font(.caption.weight(.bold).monospacedDigit())
@@ -276,7 +276,7 @@ struct HeroForgeView: View {
             .frame(maxWidth: 300)
             .accessibilityLabel("Preview size")
             Text("Gear and colors here are a draft until you tap Save Hero. Buy gear in the Armory.")
-                .font(.caption2)
+                .font(.pqMeta)
                 .foregroundStyle(.textTertiary)
         }
     }
@@ -485,7 +485,7 @@ struct HeroForgeView: View {
                             HeroSpriteView(hero: hero, appearance: .default(for: race), size: 76)
                                 .frame(height: 76)
                             Text(race.displayName)
-                                .font(.caption2.weight(.semibold))
+                                .font(.pqMeta.weight(.semibold))
                                 .lineLimit(1)
                                 .foregroundStyle(.textSecondary)
                             if !hero.ownsRace(race) {
@@ -527,7 +527,7 @@ struct HeroForgeView: View {
                             HeroSpriteView(hero: hero, appearance: paintPreview(variant), size: 84)
                                 .frame(height: 84)
                             Text("Paint \(variant)")
-                                .font(.caption2.weight(.semibold))
+                                .font(.pqMeta.weight(.semibold))
                                 .foregroundStyle(.textSecondary)
                         }
                         .frame(maxWidth: .infinity)
@@ -565,11 +565,11 @@ struct HeroForgeView: View {
                 in: -1...1
             )
             HStack {
-                Text("-180°").font(.caption2).foregroundStyle(.textTertiary)
+                Text("-180°").font(.pqMeta).foregroundStyle(.textTertiary)
                 Spacer()
-                Text("0°").font(.caption2).foregroundStyle(.textTertiary)
+                Text("0°").font(.pqMeta).foregroundStyle(.textTertiary)
                 Spacer()
-                Text("+180°").font(.caption2).foregroundStyle(.textTertiary)
+                Text("+180°").font(.pqMeta).foregroundStyle(.textTertiary)
             }
         }
     }
@@ -743,33 +743,28 @@ struct HeroForgeView: View {
                         .frame(width: 46, height: 46)
                         .overlay(Circle().stroke(Color.black.opacity(0.35), lineWidth: 1))
                         .opacity(lockedRequirement == nil ? 1 : 0.35)
-                    if let requirement = lockedRequirement {
+                    if lockedRequirement != nil {
+                        // The requirement is not written on the swatch: a tap shows it in the lock banner, and the
+                        // accessibility label names it. (It was 8 pt; nothing is set under 12 pt.)
                         Image(systemName: "lock.fill")
                             .font(.callout.weight(.bold))
                             .foregroundStyle(.textPrimary)
                             .shadow(color: .black.opacity(0.6), radius: 1)
                             .accessibilityHidden(true)
-                        Text(DyeGate.achievementTitle(for: requirement))
-                            .font(.system(size: 8, weight: .bold))
-                            .lineLimit(2)
-                            .multilineTextAlignment(.center)
-                            .foregroundStyle(.textSecondary)
-                            .frame(width: 50)
-                            .offset(y: 16)
                     }
                     if isSelected {
                         Circle()
                             .strokeBorder(Color.questAmber, lineWidth: 3)
                             .frame(width: 52, height: 52)
                         Image(systemName: "checkmark")
-                            .font(.caption2.weight(.black))
+                            .font(.pqMeta.weight(.black))
                             .foregroundStyle(.white)
                             .shadow(color: .black.opacity(0.6), radius: 1)
                     }
                 }
                 .frame(width: 54, height: 54)
                 Text(option.displayName)
-                    .font(.caption2.weight(.semibold))
+                    .font(.pqMeta.weight(.semibold))
                     .foregroundStyle(lockedRequirement == nil ? AnyShapeStyle(.textSecondary) : AnyShapeStyle(Color.dungeonAsh))
                     .lineLimit(1)
             }

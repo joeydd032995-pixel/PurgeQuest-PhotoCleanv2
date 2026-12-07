@@ -97,11 +97,11 @@ private struct MonsterEntryCard: View {
                 silhouette
                 VStack(alignment: .leading, spacing: 3) {
                     Text(isDiscovered ? type.displayName : "???")
-                        .font(.dungeonHeader)
+                        .pqText(.title)
                         .foregroundStyle(.textPrimary)
                     HStack(spacing: 6) {
                         Text(type.rarity.displayName)
-                            .font(.caption2.weight(.black).monospaced())
+                            .font(.pqMeta.weight(.black).monospaced())
                             .tracking(0.6)
                             .padding(.horizontal, 7).padding(.vertical, 3)
                             .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(type.rarity.frameColor.opacity(0.18)))
@@ -109,11 +109,11 @@ private struct MonsterEntryCard: View {
                             .foregroundStyle(type.rarity.frameColor)
                         if type.rarity.hasCrownBadge {
                             Image(systemName: "crown.fill")
-                                .font(.caption2.weight(.bold))
+                                .font(.pqMeta.weight(.bold))
                                 .foregroundStyle(.questAmber)
                         }
                         Text(type.kind == .photo ? "Photo" : "Video")
-                            .font(.caption2.weight(.semibold))
+                            .font(.pqMeta.weight(.semibold))
                             .foregroundStyle(.textSecondary)
                     }
                 }
@@ -174,7 +174,7 @@ private struct MonsterEntryCard: View {
     private var whySection: some View {
         VStack(alignment: .leading, spacing: 5) {
             Label("Why it appears", systemImage: "questionmark.circle.fill")
-                .font(.caption2.weight(.black))
+                .font(.pqMeta.weight(.black))
                 .tracking(0.5)
                 .foregroundStyle(.textSecondary)
             Text(type.signalDescription)
@@ -182,7 +182,7 @@ private struct MonsterEntryCard: View {
                 .foregroundStyle(.textPrimary)
             HStack(alignment: .top, spacing: 5) {
                 Image(systemName: type.defaultsToCarefulReview ? "eye.fill" : "checkmark.circle.fill")
-                    .font(.caption2)
+                    .font(.pqMeta)
                     .foregroundStyle(type.defaultsToCarefulReview ? .questAmber : .gemEmerald)
                 Text(type.reviewGuidance)
                     .font(.caption)
@@ -201,12 +201,12 @@ private struct MonsterEntryCard: View {
             }
             HStack(spacing: 8) {
                 Label(ByteCountFormatter.string(fromByteCount: stats.bytesReclaimed, countStyle: .file) + " moved", systemImage: "internaldrive.fill")
-                    .font(.caption2.weight(.bold))
+                    .font(.pqMeta.weight(.bold))
                     .foregroundStyle(.gemEmerald)
                 Text("·")
                     .foregroundStyle(.textTertiary)
                 Text(type.rarity.rewardProfile)
-                    .font(.caption2)
+                    .font(.pqMeta)
                     .foregroundStyle(.textSecondary)
             }
         }
@@ -218,7 +218,7 @@ private struct MonsterEntryCard: View {
                 .font(.subheadline.weight(.black).monospacedDigit())
                 .foregroundStyle(tint)
             Text(label)
-                .font(.caption2.weight(.bold))
+                .font(.pqMeta.weight(.bold))
                 .tracking(0.5)
                 .foregroundStyle(.textTertiary)
         }

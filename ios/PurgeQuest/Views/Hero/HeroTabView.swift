@@ -49,7 +49,7 @@ struct HeroTabView: View {
 
             VStack(spacing: 4) {
                 Text(hero.name)
-                    .font(.dungeonTitle)
+                    .pqText(.title)
                     .foregroundStyle(.textPrimary)
                 Text("\(hero.race.displayName) · \(hero.heroClass.displayName) · LV \(hero.level)")
                     .font(.subheadline)
@@ -72,7 +72,7 @@ struct HeroTabView: View {
                     Image(systemName: "flame.fill")
                         .foregroundStyle(.combatCrimson)
                     Text("\(hero.streakDays) day streak")
-                        .font(.callout.weight(.semibold).monospacedDigit())
+                        .pqText(.figureS)
                         .foregroundStyle(.textPrimary)
                 }
                 .padding(.horizontal, 10).padding(.vertical, 6)
@@ -119,7 +119,7 @@ struct HeroTabView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {
                 Text("Equipped Gear")
-                    .font(.dungeonHeader)
+                    .pqText(.title)
                     .foregroundStyle(.textPrimary)
                 Spacer()
                 Button {
@@ -155,7 +155,7 @@ struct HeroTabView: View {
                 )
             VStack(alignment: .leading, spacing: 2) {
                 Text(slot.displayName.uppercased())
-                    .font(.caption2.weight(.semibold))
+                    .font(.pqMeta.weight(.semibold))
                     .tracking(0.6)
                     .foregroundStyle(.textSecondary)
                 Text(item?.name ?? "Nothing equipped")
@@ -178,7 +178,7 @@ struct HeroTabView: View {
     private func lifetimeSection(_ hero: Hero) -> some View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Legend of \(hero.name)")
-                .font(.dungeonHeader)
+                .pqText(.title)
                 .foregroundStyle(.textPrimary)
             LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 10) {
                 StatTile(icon: "photo.fill", label: "Photos deleted", value: "\(hero.totalPhotosPurged)", tint: .questAmber)
