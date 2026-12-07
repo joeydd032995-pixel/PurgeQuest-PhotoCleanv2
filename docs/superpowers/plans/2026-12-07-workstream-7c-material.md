@@ -290,4 +290,20 @@ A blur radius, a Core Image or Metal pass; `UndoPill`; any new hue, any new tint
 
 ## 9. As built
 
-(Filled in when the PR is ready.)
+**Counts.** One new view (`GlassBackground`), six call sites on it: the exhibit chip, the coach mark's two chips, the duplicate strip, and the Room Summary's three badges (play, duration, keep shield). `BlurEffectView` is now named in two files (its own and `GlassBackground`'s) where it was named in four; `glassFill` is read by `GlassBackground` alone. One lint (check 21, two rules). One added tour shot per appearance (`14b-room-summary-kept`). No pure-logic test was added, so the harness count in the README is unchanged (553 tests in 42 suites).
+
+**What changed on the way.**
+
+1. **The token is not a hit target.** `GlassBackground` ends in `.allowsHitTesting(false)`. The two sites that already drew this are not tappable; the Room Summary's badges sit inside a `Button` label, and a UIKit view there should not take the tap. It is in the token, not at the call site, because a background is never a tap target.
+2. **The lint has a second rule.** The spec asks for one lint (on-glass text needs the glass in the file). Rule (b), `BlurEffectView` only inside `GlassBackground`, is added to it, because without it "one glass" is a convention: the duplicate strip's bug was a raw blur written beside on-glass text. Proved on the `79b63b6` tree: it names the duplicate card (both rules), the coach mark and the exhibit frame (rule b), and passes on this one.
+3. **Four sites, not three.** Spec section 4 said three; section 7.2 and the code say four. The spec's section 4 and status line are corrected.
+
+**What did not change.** The tint (`#080C0A` at 0.82), every on-glass text color, and `ThemePaletteTests`. `UndoPill` is on `.ultraThinMaterial`, as the spec says. The chip and the coach mark draw exactly what they drew.
+
+**Left alone, on purpose.**
+
+- A blur radius (see the constraints), and how the system draws the blur under Reduce Transparency.
+- The `.black.opacity(0.6)` duration chip and the `DELETE`/`KEEP` badge fill on the duplicate strip: they sit on the glass and are not the glass.
+- The tab bar and navigation chrome (system material, not over a photo).
+
+**Verification.** Recorded in the PR description from the CI runs on the pushed head, and the before and after pictures from the `ui-snapshots-tour` artifact. Not verified: the glass over a real photo on a device, and the cost of the Room Summary badges' blur while the grid scrolls.
