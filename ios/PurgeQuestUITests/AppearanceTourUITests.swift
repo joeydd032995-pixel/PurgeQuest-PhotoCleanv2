@@ -403,6 +403,13 @@ final class AppearanceTourUITests: XCTestCase {
                 tile.tap()
                 settle(0.8)
                 shot("\(mode)-14b-room-summary-kept")
+                // The shield badge (the glass) now sits where that tap landed. A second tap there must still reach the
+                // tile's button and flip it back: the glass is not a tap target. Reported, like the rest of this test.
+                let first = tile.value as? String ?? "?"
+                tile.tap()
+                settle(0.6)
+                let second = tile.value as? String ?? "?"
+                note("room summary (\(mode)): tile value '\(first)' after the first tap, '\(second)' after a second tap over the glass badge")
             } else {
                 note("room summary (\(mode)): no tile to flip, so no kept-badge shot")
             }

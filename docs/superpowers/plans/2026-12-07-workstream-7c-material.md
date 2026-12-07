@@ -197,6 +197,12 @@ This is the one visible change in the PR: the strip under `patinaOnGlass`, `onGl
                 tile.tap()
                 settle(0.8)
                 shot("\(mode)-14b-room-summary-kept")
+                // A second tap lands where the shield badge now sits: the glass must not take it.
+                let first = tile.value as? String ?? "?"
+                tile.tap()
+                settle(0.6)
+                let second = tile.value as? String ?? "?"
+                note("room summary (\(mode)): tile value '\(first)' after the first tap, '\(second)' after a second tap over the glass badge")
             } else {
                 note("room summary (\(mode)): no tile to flip, so no kept-badge shot")
             }
@@ -264,7 +270,7 @@ for f in sorted((IOS / "PurgeQuest").rglob("*.swift")):
 | Check 21 | `repo-guard` | on the new tree it passes; on `79b63b6`'s tree it names the four files above (Task 3, step 3) |
 | `ThemePaletteTests` | `swift-pure-logic`, `unit-tests` | the tint stays dark over white and every glass text color clears 4.5:1; unchanged by 7c |
 | The tour | `unit-tests`, `UI snapshots` | the duplicate strip is darker, the chip and the coach mark are unchanged, the kept shield (`14b`) sits on the glass |
-| Tap on a Room Summary tile still toggles it | `unit-tests` (the tour's `14b` taps a tile and the shot shows it kept) | the glass inside the button's label does not take the tap |
+| A tap over the glass badge still toggles the tile | `unit-tests`, `UI snapshots` (the tour's `14b` step taps a tile, then taps it again over the shield badge it now shows, and notes the tile's value after each tap: `Kept`, then `Marked to move to Recently Deleted`) | the glass inside the button's label does not take the tap |
 
 **Not verifiable here, and said so in the PR:** how the glass looks over a real photo on a device; whether the added blur on the Room Summary's badges costs anything while the grid scrolls (a room is 20 tiles and the grid is lazy, so at most the tiles on screen carry one to two small blurs each; nothing here can measure it); how the system treats the blur under Reduce Transparency.
 
@@ -272,7 +278,7 @@ for f in sorted((IOS / "PurgeQuest").rglob("*.swift")):
 
 | Risk | Why | What limits it |
 |---|---|---|
-| A UIKit blur inside a `Button` label takes the tap | the Room Summary badges are the first glass inside a button | `allowsHitTesting(false)` in the token; the tour's `14b` taps a tile and shows it kept |
+| A UIKit blur inside a `Button` label takes the tap | the Room Summary badges are the first glass inside a button | `allowsHitTesting(false)` in the token; the tour's second tap over the badge (Task 2, step 3), read from the log, not a gate (the tour is best-effort) |
 | Blur views in a scrolling grid cost frame time | up to 60 badges in a 20-tile room, in a lazy grid | the blur is small (a 24 to 40 pt badge) and only on-screen tiles exist; the fallback if a device shows a problem is a tint-only badge, one line in `DecisionTile`, recorded here and not taken without a measurement |
 | `clipShape` on a `UIVisualEffectView` renders differently on a small circle | a mask over a blur | the same clip is what the chip and coach mark use today, in capsules; the tour shows the circles |
 | The strip is darker than it was | the tint is the fix | it is what the glass tests assume; the tour shows it |
