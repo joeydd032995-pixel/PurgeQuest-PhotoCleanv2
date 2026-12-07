@@ -258,7 +258,6 @@ final class CombatViewModel {
         heroCurrentHP = hero.maxHP
         heroMaxHP = hero.maxHP
         hero.currentHP = hero.maxHP
-        CombatLiveActivityService.shared.start(heroName: hero.name)
 
         sessionContext = context
         let session = CombatSession()
@@ -387,7 +386,6 @@ final class CombatViewModel {
                 PendingDecision(item: item, willDelete: true, xpReward: 0, gemReward: 0, awardsProgress: false)
             )
             recordDecision(.delete, ids: [item.id], before: before)
-            pushLiveActivityUpdate()
             advance()
             return
         }
@@ -417,7 +415,6 @@ final class CombatViewModel {
         }
         if combo > 0 && combo % 5 == 0 { HapticsService.shared.comboBurst() }
 
-        pushLiveActivityUpdate()
         advance()
     }
 
@@ -474,7 +471,6 @@ final class CombatViewModel {
         }
         // Keeping is a calm choice, so it feels as light as deleting. It used to thump like a hit.
         HapticsService.shared.light()
-        pushLiveActivityUpdate()
         advance()
     }
 
@@ -551,7 +547,6 @@ final class CombatViewModel {
         } else {
             recordDecision(.group, ids: group.members.map(\.id), before: before, kept: keptIDs)
         }
-        pushLiveActivityUpdate()
         if heroCurrentHP <= 0 {
             enterDefeat(context: context)
             return
@@ -602,7 +597,6 @@ final class CombatViewModel {
         try? context.save()
         currentRoomIndex -= 1
         HapticsService.shared.light()
-        pushLiveActivityUpdate()
         return true
     }
 
@@ -638,7 +632,6 @@ final class CombatViewModel {
         comboCue = .none
         HapticsService.shared.warning()
         finalizeSession()
-        CombatLiveActivityService.shared.end()
         try? context.save()
     }
 
@@ -651,8 +644,6 @@ final class CombatViewModel {
         try? context.save()
         phase = .fighting
         HapticsService.shared.success()
-        CombatLiveActivityService.shared.start(heroName: hero.name)
-        pushLiveActivityUpdate()
     }
 
     private func advance() {
@@ -855,18 +846,6 @@ final class CombatViewModel {
         await proceedToNextRoom(hero: hero, context: context, quests: quests)
     }
 
-    private func pushLiveActivityUpdate() {
-        CombatLiveActivityService.shared.update(
-            heroHP: heroCurrentHP,
-            heroMaxHP: heroMaxHP,
-            combo: combo,
-            room: roomNumber,
-            total: Self.totalRoomsPerSession,
-            remaining: roomRemaining,
-            mb: Double(sessionBytesFreed) / 1_048_576.0
-        )
-    }
-
     /// True when the library queue still holds unseen monsters after a run ends —
     /// powers the "Continue Deeper" option on the session-complete screen.
     var hasMoreItems: Bool { queueIndex < allItems.count }
@@ -897,12 +876,10 @@ final class CombatViewModel {
             try? context.save()
         }
         loadNextRoom()
-        pushLiveActivityUpdate()
     }
 
     func endSessionActivity() {
         finalizeSession()
-        CombatLiveActivityService.shared.end()
     }
 
     private func proceedToNextRoom(hero: Hero, context: ModelContext, quests: [Quest]) async {
@@ -915,7 +892,6 @@ final class CombatViewModel {
             applyFullDiveBonus(hero: hero)
             phase = .sessionComplete
             finalizeSession()
-            CombatLiveActivityService.shared.end()
             return
         }
         loadNextRoom()

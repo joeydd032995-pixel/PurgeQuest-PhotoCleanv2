@@ -30,4 +30,4 @@ Paste the block below into the Notes field. It is written for a reviewer who has
 ## Before pasting, check these against the build you submit
 
 - The tab and button names quoted above (Library, Enter the Dungeon, Armory, Restore): they were read from the source at the time of writing.
-- If Live Activities are added before submission, add a line for them; as the code stands there are none, and the notes above correctly do not mention any.
+- There are no Live Activities in 1.0 (the service was removed). If they are added later, add a line for them here.

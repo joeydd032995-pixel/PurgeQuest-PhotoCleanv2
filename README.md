@@ -118,7 +118,7 @@ What this does **not** show:
 
 ### Widgets
 - **Home Screen widgets** (Daily Quest, Streak) and two **Lock Screen** widgets, fed by a small snapshot in the App Group (`Services/WidgetSnapshotService.swift`, `PurgeQuestWidget/`). They show level, streak, gems and the current quest, never photos.
-- **Live Activities are not shipped.** `CombatLiveActivityService` requests one, but the widget extension declares no activity UI and the app lacks the `NSSupportsLiveActivities` key, so nothing appears. See [Open Items](#open-items).
+- **No Live Activities.** The unused Live Activity service was removed for 1.0; a future version would add the widget-side UI and the `NSSupportsLiveActivities` key together, tested on a device.
 
 ### Other features
 - **Apple Intelligence flavor text** (iOS 26+): the system's on-device model writes a one-line taunt per monster, with fixed strings when it is unavailable (`Services/FoundationFlavorService.swift`).
@@ -284,8 +284,8 @@ What is known to be unfinished or weak, checked against the source. The submissi
 
 **Product**
 
-7. **Live Activities are not wired** (see Widgets). Either build the widget-side UI and add the plist key, tested on a device, or remove the service.
-8. **`photos-redirect://`.** Settings opens Photos with an undocumented URL scheme, under a label that promises Recently Deleted.
+7. ~~Live Activities are not wired.~~ Closed for 1.0: the unused service was removed.
+8. ~~`photos-redirect://`.~~ Closed: the Settings button that used the undocumented scheme was removed; the instruction text stays.
 9. **Modular characters: 0 of 27 packs approved.** The path, the tooling and the review guide exist; the looking has to be done by a person.
 
 **Repository**

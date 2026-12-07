@@ -120,16 +120,6 @@ struct SettingsView: View {
                             }
                             .padding(.vertical, 6)
                         }
-                        Button {
-                            if let url = URL(string: "photos-redirect://") { UIApplication.shared.open(url) }
-                        } label: {
-                            Label("Open Photos · Recently Deleted", systemImage: "photo.stack")
-                                .font(.callout.weight(.semibold))
-                                .frame(maxWidth: .infinity)
-                                .padding(.vertical, 10)
-                                .background(RoundedRectangle(cornerRadius: DungeonRadius.chip).fill(Color.questAmber.opacity(0.15)).overlay(RoundedRectangle(cornerRadius: DungeonRadius.chip).stroke(Color.questAmber.opacity(0.4), lineWidth: 1)))
-                                .foregroundStyle(.questAmber)
-                        }
                     }
                 }
 
